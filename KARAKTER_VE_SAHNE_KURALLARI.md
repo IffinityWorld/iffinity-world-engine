@@ -1,0 +1,14 @@
+# Tum senaryolarda gecerli karakter ve sahne kurallari
+
+- Alex (character_001) her zaman one cikar; hicbir karakter, esya veya arka plan onunla yarismaz.
+- Uc onayli karakter (Alex, Maya, Eli) kendi cizimleriyle kullanilir.
+- Ek karakterler ayni cizim dilinde (engine/src/extra.js): farkli cinsiyet, sac, kiyafet, aksesuar, boy, ten rengi.
+  Kol, el, bacak, ayak her zaman siyah ve belirlenen formda. Turuncu vizor yok. Alex'ten buyuk degil.
+- Her ten rengi arka plandan acikca ayrilmali.
+- Arka planda mor agirlik ve yanip sonen mor isik yok; hikaye gerektirmiyorsa aydinlik, gunduz sahneleri.
+- Hicbir karakter kadraj kenarinda yarim kalmaz. Kalabalik arkada ve kucuk.
+- Kamera sabit; yakinlasma yalnizca hikaye gerektirdiginde.
+- Meslek kiyafet ve arac ile anlatilir (doktor: beyaz onluk + steteskop, baslik yok).
+- Gozler referanstaki gibi: dolu siyah uzun oval ve ustunde duz kas cizgisi; goz aki yok.
+- Yuz ifadesi olaya gore degisir (neutral, surprised, determined, strain, worried, happy).
+- Sinema bantlari: normalde 62 px; yalnizca ana karakterin gucu basindayken 128 px (engine/src/bars.js).

@@ -1,10 +1,11 @@
-"""Ilk iki sahnenin seslendirmesi (yerel Piper, ucretsiz) + zamanlama.
-  python voice.py <libritts-high.onnx>
+"""Ilk iki sahnenin seslendirmesi (yerel Kokoro-82M, Apache 2.0, ucretsiz) + zamanlama.
+  python voice.py <kokoro-v1.0.onnx> <voices-v1.0.bin> [anlatici_sesi]
 Cikti: voice/satir/*.wav, voice/satirlar.json, timeline.json
 """
 import json, sys, wave, subprocess, pathlib
 import numpy as np
-from piper import PiperVoice, SynthesisConfig
+import soundfile as sf
+from kokoro_onnx import Kokoro
 
 HERE = pathlib.Path(__file__).resolve().parent
 # id, konusmaci, sonrasindaki bosluk (sn), metin  (story.json sahne 1-2 metni)
@@ -22,18 +23,17 @@ LINES = [
     ('b4', 'narrator', 0.60, 'The doctor lowered his clipboard.'),
     ('b5', 'narrator', 1.50, 'Nobody could explain what had changed, or what it might cost.'),
 ]
-# LibriTTS konusmaci numarasi, perde carpani, hiz (length_scale)
-VOICES = {'narrator': (6, 1.0, 1.18), 'eli': (60, 1.16, 1.0)}
+# Kokoro ses adi, perde carpani, hiz
+VOICES = {'narrator': (sys.argv[3] if len(sys.argv) > 3 else 'am_puck', 1.0, 1.12), 'eli': ('af_sky', 1.12, 1.05)}
 
-model = sys.argv[1]
-piper = PiperVoice.load(model, config_path=model + '.json')
+tts = Kokoro(sys.argv[1], sys.argv[2])
 out = HERE / 'voice/satir'
-timeline, t = [], 3.4
+timeline, t = [], 2.6
 for lid, who, gap, text in LINES:
-    sid, pitch, ls = VOICES[who]
+    voice, pitch, speed = VOICES[who]
     raw = out / f'{lid}.raw.wav'
-    with wave.open(str(raw), 'wb') as w:
-        piper.synthesize_wav(text, w, syn_config=SynthesisConfig(speaker_id=sid, length_scale=ls))
+    audio, rate = tts.create(text, voice=voice, speed=speed, lang='en-us')
+    sf.write(raw, audio, rate)
     af = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,aresample=48000'
     if pitch != 1.0:
         af += f',asetrate={int(48000*pitch)},aresample=48000,atempo={1/pitch:.4f}'

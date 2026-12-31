@@ -35,7 +35,7 @@ export async function createToon(parent, name, { order = 30 } = {}) {
     g.restore();
   }
 
-  function leg(g, hx, hy, l, dark) {
+  function leg(g, hx, hy, l) {
     const P = (p) => [hx + p.x, GY - ankleH - p.y];
     const knee = P(l.knee), foot = P(l.foot);
     g.lineCap = 'round'; g.lineJoin = 'round';
@@ -47,7 +47,6 @@ export async function createToon(parent, name, { order = 30 } = {}) {
     g.save(); g.translate(...foot); g.rotate(l.planted ? 0 : Math.min(0.35, l.foot.y / 120));
     g.drawImage(img.foot, rig.footOrigin[0] - ankX, rig.footOrigin[1] - ankY);
     g.restore();
-    if (dark) { /* arka bacak rengi card sirasiyla ayrilir */ }
   }
 
   function paintSide(g, s) {
@@ -72,12 +71,41 @@ export async function createToon(parent, name, { order = 30 } = {}) {
     g.translate(sx + dx, sy + dy); g.rotate(swing * Math.PI / 180); g.translate(-sx - dx, -sy - dy);
     g.drawImage(img.arm, dx, dy);
     g.restore();
-    if (s.mouth > 0.02) {
-      const [mx, my] = rig.mouth;
-      g.save(); g.translate(CX, hy); g.rotate(s.lean || 0); g.translate(-CX, -hy);
-      g.fillStyle = '#2a0c14'; g.beginPath(); g.ellipse(mx + dx, my + dy, 9 + 4 * s.mouth, 4 + 11 * s.mouth, -0.2, 0, Math.PI * 2); g.fill();
-      g.restore();
+    g.save(); g.translate(CX, hy); g.rotate(s.lean || 0); g.translate(-CX, -hy); g.translate(dx, dy);
+    face(g, s);
+    g.restore();
+  }
+
+  // Yuz ifadesi: 'neutral' orijinal cizimdir; digerlerinde yalnizca goz/agiz ayni cizgi diliyle yeniden cizilir.
+  function face(g, s) {
+    const f = rig.face, expr = s.expr || 'neutral';
+    if (!f) return;
+    const ink = '#0b0508';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const talking = (s.mouth || 0) > 0.02;
+    if (expr !== 'neutral') {
+      const [x, y, rx, ry] = f.eye;
+      g.fillStyle = f.eyeColor; g.beginPath(); g.ellipse(x, y - 3, rx + (f.patch || 8), ry + 10, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = ink; g.strokeStyle = ink;
+      const oval = (h, w = rx) => { g.beginPath(); g.ellipse(x, y, w, h, 0, 0, Math.PI * 2); g.fill(); };
+      const brow = (x0, y0, x1, y1) => { g.lineWidth = 9; g.beginPath(); g.moveTo(x + x0, y + y0); g.lineTo(x + x1, y + y1); g.stroke(); };
+      if (expr === 'surprised') { oval(ry * 1.12, rx * 1.2); brow(-18, -ry - 13, 18, -ry - 15); }
+      else if (expr === 'determined') { oval(ry * 0.72); brow(-20, -ry * 0.95, 19, -ry * 0.45); }
+      else if (expr === 'worried') { oval(ry * 0.82); brow(-19, -ry * 0.55, 17, -ry * 1.15); }
+      else if (expr === 'strain') { g.lineWidth = 10; g.beginPath(); g.moveTo(x - 13, y - 11); g.lineTo(x + 8, y); g.lineTo(x - 13, y + 11); g.stroke(); brow(-20, -ry * 0.95, 19, -ry * 0.5); }
+      else if (expr === 'happy') { g.lineWidth = 10; g.beginPath(); g.arc(x, y + 6, 13, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); brow(-17, -ry - 2, 17, -ry - 4); }
     }
+    if (expr === 'neutral' && !talking) return;
+    const [mx, my, mw, mh] = f.mouth;
+    g.fillStyle = f.skinColor; g.beginPath(); g.ellipse(mx, my, mw, mh, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = ink; g.lineWidth = 6;
+    const openMouth = (w, h) => { g.fillStyle = '#b8505c'; g.beginPath(); g.ellipse(mx, my, w, h, -0.15, 0, Math.PI * 2); g.fill(); g.stroke(); };
+    if (talking) openMouth(11, 4 + 9 * s.mouth);
+    else if (expr === 'surprised') openMouth(9, 11);
+    else if (expr === 'strain') { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(mx - 14, my - 7, 28, 14, 6); g.fill(); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(mx - 12, my); g.lineTo(mx + 12, my); g.stroke(); }
+    else if (expr === 'determined') { g.beginPath(); g.moveTo(mx - 12, my + 1); g.lineTo(mx + 12, my - 2); g.stroke(); }
+    else if (expr === 'worried') { g.beginPath(); g.moveTo(mx - 13, my + 5); g.quadraticCurveTo(mx, my - 7, mx + 13, my + 3); g.stroke(); }
+    else if (expr === 'happy') { g.beginPath(); g.moveTo(mx - 13, my - 4); g.quadraticCurveTo(mx, my + 10, mx + 13, my - 5); g.stroke(); }
   }
 
   const mesh = card(parent, CW * k, CH * k, paint, { px: 1 / k, order });
@@ -92,7 +120,7 @@ export async function createToon(parent, name, { order = 30 } = {}) {
     /** Bir yurume dongusunde alinan yol (dunya birimi): ayak kaymamasi icin. */
     cycleLength: (gaitOpt.stride / gaitOpt.stance) * k,
     setVisible(v) { mesh.visible = shadow.visible = v; },
-    /** pose: { x, y, z, view:'side'|'front'|'back', flip, walking, phase, lean, mouth, armAngle, crouch, spread, squash, t } */
+    /** pose: { x, y, z, view:'side'|'front'|'back', flip, walking, phase, lean, mouth, armAngle, crouch, spread, squash, expr, t } */
     set(pose) {
       for (const key of Object.keys(state)) delete state[key];
       Object.assign(state, { view: 'side', t: 0 }, pose);

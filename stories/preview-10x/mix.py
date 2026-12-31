@@ -18,14 +18,14 @@ def put(buf, t, x, g=1.0):
 voice = np.zeros(N)
 for l in TL['lines']:
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(D / f"voice/satir/{l['id']}.wav"), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-    w = band(np.frombuffer(raw, np.float32).astype(float), 70, 11000)
-    put(voice, l['start'], w * .12 / max(1e-6, np.sqrt(np.mean(w ** 2))))
+    w = band(np.frombuffer(raw, np.float32).astype(float), 90, 11000); w = w + .35 * band(w, 2500, 6000)
+    put(voice, l['start'], w * .14 / max(1e-6, np.sqrt(np.mean(w ** 2))))
 
 sfx = np.zeros(N)
 for c in cfg['cues']:
     t, s = c['t'], c['s']; d = c.get('end', t + 1) - t
     if s == 'city':
-        put(sfx, t, fade(band(noise(d), 900, 7000) * .045 + band(noise(d), 60, 300) * .05, .8, .5))
+        put(sfx, t, fade(band(noise(d), 500, 3000) * .006 + band(noise(d), 60, 300) * .035, .8, .5))
     elif s == 'brake':      # yaklasan motor + fren civiltisi
         x = tt(d); put(sfx, t, band(noise(d), 40, 220) * np.linspace(.02, .3, len(x)))
         sq = np.sin(2 * np.pi * np.cumsum(2100 + 250 * np.sin(x * 31)) / SR) * np.clip((x - d * .45) / (d * .5), 0, 1) * .05
@@ -58,6 +58,11 @@ def pad(t, notes, d, g):
 chords = [['D3', 'F3', 'A3'], ['Bb2', 'D3', 'F3'], ['G2', 'Bb2', 'D3'], ['A2', 'C3', 'E3']]
 k, i = 0.0, 0
 while k < DUR: pad(k, chords[i % 4], 5.2, .035); k += 4.2; i += 1
+B = 60 / 108; k, j = TL['lines'][0]['start'], 0
+while k < DUR - 1:
+    x = tt(.16); put(mus, k, np.sin(2 * np.pi * np.cumsum(55 + 90 * np.exp(-x * 30)) / SR) * np.exp(-x * 20) * (.11 if j % 2 == 0 else .05))
+    n = chords[int(k / 4.2) % 4][j % 3]; x = tt(.4); put(mus, k + B / 2, np.sin(2 * np.pi * hz(n) * 2 * x) * np.exp(-x * 9) * .045)
+    k += B; j += 1
 hit = next(c['t'] for c in cfg['cues'] if c['s'] == 'impact'); k = TL['lines'][0]['start']
 while k < hit - .4:                                  # gerilim nabzi
     x = tt(.3); put(mus, k, np.sin(2 * np.pi * hz('D2') * x) * np.exp(-x * 12) * .16); k += .42

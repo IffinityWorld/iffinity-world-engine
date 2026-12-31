@@ -12,12 +12,14 @@ LIB, OUT = ROOT / 'characters/library', ROOT / 'characters/toon'
 SPEC = {
     'alex': dict(lib='character_001', hem=645, hip=(212, 625), shoulder=(200, 425), ankle=(188, 872), ground=945,
                  foot=(120, 852, 306, 950), mouth=(262, 322), height=1.0,
+                 face=dict(eye=(267, 260, 10, 22), eyeBg=(245, 262), mouth=(265, 322, 19, 12), skin=(234, 322)),
                  arm=[(176,404),(222,400),(246,432),(256,540),(264,578),(250,604),(260,655),(236,692),(188,695),(162,660),(166,606),(146,590),(156,516),(164,440)]),
     'maya': dict(lib='character_002', hem=645, hip=(167, 625), shoulder=(160, 420), ankle=(147, 872), ground=945,
                  foot=(70, 846, 268, 950), mouth=(226, 320), height=0.98,
                  arm=[(148,400),(188,396),(202,432),(208,540),(214,578),(204,602),(218,652),(192,690),(144,692),(116,660),(122,606),(100,590),(112,480),(126,430)]),
     'eli':  dict(lib='character_003', hem=648, hip=(276, 640), shoulder=(248, 440), ankle=(254, 915), ground=993,
                  foot=(174, 896, 378, 998), mouth=(338, 316), height=0.74,
+                 face=dict(eye=(353, 272, 10, 30), patch=17, eyeBg=(328, 282), mouth=(334, 318, 17, 11), skin=(320, 318)),
                  arm=[(226,410),(282,412),(304,470),(322,603),(292,612),(292,650),(300,680),(270,716),(222,712),(204,672),(200,612),(196,470)]),
 }
 
@@ -79,7 +81,11 @@ for name, s in SPEC.items():
     side.crop((fx0, fy0, min(fx1, w), min(fy1, h))).save(d / 'foot.png')
     ax, ay = s['ankle']
     leg = side.getpixel((ax + 6, ay - 60))[:3]
-    rig[name] = dict(size=[w, h], hip=s['hip'], shoulder=s['shoulder'], ankle=s['ankle'], ground=s['ground'],
+    face = s.get('face')
+    if face:
+        col = lambda p: '#%02x%02x%02x' % side.getpixel(p)[:3]
+        face = dict(face, eyeColor=col(face['eyeBg']), skinColor=col(face['skin']))
+    rig[name] = dict(face=face, size=[w, h], hip=s['hip'], shoulder=s['shoulder'], ankle=s['ankle'], ground=s['ground'],
                      footOrigin=[fx0, fy0], mouth=s['mouth'], height=s['height'], legColor='#%02x%02x%02x' % leg)
 
 (OUT / 'rig.json').write_text(json.dumps(rig, indent=1))
