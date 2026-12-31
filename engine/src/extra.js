@@ -87,10 +87,10 @@ export function drawExtra(g, s, pose = {}) {
   g.beginPath(); g.ellipse(CX - 138, hy + 30, 28, 36, 0, 0, Math.PI * 2); shape(g, s.skin, 10);
   hairFront(g, s, hy, f);
   // gozler referanslardaki gibi: dolu siyah uzun oval + ustunde duz kas cizgisi (goz aki yok)
-  const ex = [CX - 2, CX + 84], ey = hy + 22, wide = pose.expr === 'surprised';
+  const ex = [CX - 2, CX + 84], ey = hy + 22, wide = pose.expr === 'surprised', shut = pose.blink || 0;
   g.lineCap = 'round';
   for (const x of ex) {
-    g.fillStyle = INK; g.beginPath(); g.ellipse(x, ey, wide ? 19 : 16, wide ? 42 : 36, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(x, ey, wide ? 18 : 16, Math.max(3, (wide ? 41 : 36) * (1 - shut)), 0, 0, Math.PI * 2); g.fill();
     const by = ey - (wide ? 54 : 34); g.strokeStyle = INK; g.lineWidth = 14; g.beginPath(); g.moveTo(x - 29, by + 2); g.lineTo(x + 29, by - 2); g.stroke();
   }
   if (s.glasses) { g.lineWidth = 8; for (const x of ex) { g.beginPath(); g.arc(x, ey, 41, 0, Math.PI * 2); g.stroke(); } g.beginPath(); g.moveTo(ex[0] + 41, ey); g.lineTo(ex[1] - 41, ey); g.stroke(); }

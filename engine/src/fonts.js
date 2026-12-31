@@ -1,4 +1,5 @@
 // Baslik stili: sicak isiltili iki satir + ince cizgi + aralikli alt baslik (Uykusuz basligi gibi). Fontlar acik lisansli.
+export const CHANNEL_NAME = 'IFFINITY WORLD';
 export const TITLE_STYLES = {
   montserrat: { file: 'montserrat-latin-900', family: 'Montserrat', weight: 900 },
   poppins: { file: 'poppins-latin-800', family: 'Poppins', weight: 800 },

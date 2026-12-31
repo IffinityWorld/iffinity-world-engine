@@ -1,8 +1,9 @@
 // On izleme: "What if you were 10x stronger?" sahne 1-2. Zamanlama timeline.json'dan (voice.py).
 // Kamera sabit: yakinlastirma yalnizca hikaye gerektirdiginde.
+import { expressionAt, blinkAt } from '/engine/src/expression.js';
 import { createToon } from '/engine/src/toon.js';
 import { createExtra, crowdSpec, DOCTOR } from '/engine/src/extra.js';
-import { loadFonts, drawTitle } from '/engine/src/fonts.js';
+import { loadFonts, drawTitle, CHANNEL_NAME } from '/engine/src/fonts.js';
 import { tightAt, BARS } from '/engine/src/bars.js';
 import { CamPath } from '/engine/src/camera.js';
 import { ramp, ease, lerp, rng } from '/engine/src/layer.js';
@@ -51,7 +52,6 @@ export async function setup(ctx) {
 // dar bant (128 px) yalnizca Alex'in gucu is basindayken (SKILL.md: 4 karede kapanir, 5 karede acilir)
 const TIGHT = [[HIT - .15, L.a4.end], [L.b3.start + 1.0, L.b3.end]];
 // yuz ifadeleri: [baslangic, ifade]
-const at = (list, t) => list.reduce((e, [from, v]) => t >= from ? v : e, 'neutral');
 const ALEX_FACE = [[L.a2.start, 'determined'], [HIT, 'strain'], [HIT + 1.3, 'determined'], [L.a5.start, 'surprised'], [L.a5.start + 2.0, 'worried'],
   [CLINIC, 'neutral'], [L.b2.start + .8, 'surprised'], [L.b3.start, 'determined'], [BEND, 'surprised'], [BEND + 1.2, 'worried']];
 const ELI_FACE = [[L.a1.start + .4, 'surprised'], [HIT + 1.5, 'neutral'], [L.a4.start + .8, 'happy']];
@@ -125,7 +125,7 @@ function cityShot(t) {
     x: ax, t, walking: running, phase: (ax0 + 8.2) / (alex.cycleLength * 1.25),
     lean: running ? .16 : t >= HIT && t < HIT + 1.3 ? .2 : 0,
     spread: t >= HIT - .4 && t < L.a5.start ? 55 : 0,
-    armAngle: t >= HIT - .35 ? arm : null, expr: at(ALEX_FACE, t),
+    armAngle: t >= HIT - .35 ? arm : null, expr: expressionAt(ALEX_FACE, t), blink: blinkAt(t, 1),
   });
   const bx = t < HIT ? lerp(14, 0.9 + CONTACT, ramp(t, L.a1.start, HIT)) : 0.9 + CONTACT - slide;   // otobusun on ucu
   sets.bus.position.set(bx + 3.95, 1.98 + (t < HIT ? Math.sin(t * 31) * .012 : 0), -0.05);
@@ -134,11 +134,11 @@ function cityShot(t) {
   const talking = t >= L.e1.start && t < L.e1.end;
   const m = talking ? L.e1.mouth[Math.floor((t - L.e1.start) * FPS)] ?? 0 : 0;
   eli.setVisible(true);
-  eli.set({ x: -1.75, t, expr: at(ELI_FACE, t), view: 'side', mouth: m, lean: t > L.a1.start + .6 && t < HIT ? -.07 : 0, squash: talking ? 1 + m * .02 : 1 });
+  eli.set({ x: -1.75, t, expr: expressionAt(ELI_FACE, t), blink: blinkAt(t, 2), view: 'side', mouth: m, lean: t > L.a1.start + .6 && t < HIT ? -.07 : 0, squash: talking ? 1 + m * .02 : 1 });
   const crowdOn = t >= L.a5.start - .15 && !(t >= L.a5.start + 2.0 && t < L.a6.start - .15);   // yakin planda yarim figur kalmasin
   crowd.forEach((c, i) => {
     const [x, z, face] = CROWD[i]; c.setVisible(crowdOn);
-    if (crowdOn) c.set({ x, z, t: t + i, expr: t < L.a6.start ? 'surprised' : 'neutral', facing: face, mouth: t >= L.a6.start && i === 2 ? Math.abs(Math.sin(t * 11)) * .5 : 0 });
+    if (crowdOn) c.set({ x, z, t: t + i, blink: blinkAt(t, i + 3), expr: t < L.a6.start ? 'surprised' : 'neutral', facing: face, mouth: t >= L.a6.start && i === 2 ? Math.abs(Math.sin(t * 11)) * .5 : 0 });
   });
   cityFx(t, ax, bx);
 }
@@ -151,12 +151,12 @@ function clinicShot(t) {
   const lift = ease(ramp(t, L.b3.start + 1.0, BEND)) * (1 - ease(ramp(t, L.b3.start + 3.4, L.b3.end)));
   const look = ease(ramp(t, L.b5.start + .9, L.b5.start + 1.7));
   alex.setVisible(true);
-  alex.set({ x: ax, t, walking: moving, phase: (ax + 6.2) / alex.cycleLength, armAngle: moving ? null : -75 * lift - 95 * look, expr: at(ALEX_FACE, t) });
+  alex.set({ x: ax, t, walking: moving, phase: (ax + 6.2) / alex.cycleLength, armAngle: moving ? null : -75 * lift - 95 * look, expr: expressionAt(ALEX_FACE, t), blink: blinkAt(t, 1) });
   eli.setVisible(false); crowd.forEach(c => c.setVisible(false));
   sets.rig.position.set(1.9, 2.0, -0.15);
   const load = ease(ramp(t, L.b2.start + .4, L.b2.end - .3)) * (1 - .7 * ramp(t, L.b4.start, L.b4.start + 1));
   sets.rig.userData.set({ load, bend: ease(ramp(t, BEND, BEND + .3)), lift: lift * .75 });
-  doctor.set({ x: -2.4, z: -.1, t, clipboard: true, lower: ease(ramp(t, L.b4.start + .4, L.b4.start + 1.4)), expr: t > BEND && t < BEND + 2 ? 'surprised' : 'neutral' });
+  doctor.set({ x: -2.4, z: -.1, t, clipboard: true, blink: blinkAt(t, 9), lower: ease(ramp(t, L.b4.start + .4, L.b4.start + 1.4)), expr: t > BEND && t < BEND + 2 ? 'surprised' : 'neutral' });
   clinicFx(t);
 }
 
@@ -179,7 +179,7 @@ export function frame(t, ctx) {
 export function overlay(g, t, ctx, look) {
   const inset = (BARS.tight - BARS.rest) * (look?.tight || 0);
   if (t < L.a1.start + .3) {
-    drawTitle(g, TITLE_STYLE, 'WHAT IF YOU WERE', '10× STRONGER?', 'AN IFVERSE STORY', t, 1 - ramp(t, L.a1.start - .15, L.a1.start + .3));
+    drawTitle(g, TITLE_STYLE, 'WHAT IF YOU WERE', '10× STRONGER?', CHANNEL_NAME, t, 1 - ramp(t, L.a1.start - .15, L.a1.start + .3));
   }
   const line = T.lines.find(l => t >= l.start && t < l.end + .15);
   if (line) {

@@ -7,6 +7,10 @@
     10,
     22
    ],
+   "patch": 3,
+   "patchRy": 3,
+   "patchUp": 0,
+   "browMin": 240,
    "eyeBg": [
     245,
     262
@@ -91,6 +95,7 @@
     30
    ],
    "patch": 17,
+   "browAlways": true,
    "eyeBg": [
     328,
     282

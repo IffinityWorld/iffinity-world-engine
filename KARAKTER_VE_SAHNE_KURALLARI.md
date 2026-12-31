@@ -1,5 +1,7 @@
 # Tum senaryolarda gecerli karakter ve sahne kurallari
 
+- Kanal adi: Iffinity World. Baslik altinda her zaman IFFINITY WORLD yazar; baslik stili montserrat.
+- Ifadeler yumusak gecisli olur, karakterler dogal araliklarla goz kirpar (engine/src/expression.js).
 - Alex (character_001) her zaman one cikar; hicbir karakter, esya veya arka plan onunla yarismaz.
 - Uc onayli karakter (Alex, Maya, Eli) kendi cizimleriyle kullanilir.
 - Ek karakterler ayni cizim dilinde (engine/src/extra.js): farkli cinsiyet, sac, kiyafet, aksesuar, boy, ten rengi.
