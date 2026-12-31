@@ -1,0 +1,106 @@
+{
+  "01_back_left_leg": {
+    "source_size": [
+      79,
+      277
+    ],
+    "joint_y": 145,
+    "overlap": 24,
+    "upper": {
+      "file": "leftUpperLeg.png",
+      "crop": [
+        0,
+        0,
+        79,
+        157
+      ]
+    },
+    "lower": {
+      "file": "leftLowerLeg.png",
+      "crop": [
+        0,
+        133,
+        79,
+        277
+      ]
+    }
+  },
+  "02_back_right_leg": {
+    "source_size": [
+      79,
+      277
+    ],
+    "joint_y": 145,
+    "overlap": 24,
+    "upper": {
+      "file": "rightUpperLeg.png",
+      "crop": [
+        0,
+        0,
+        79,
+        157
+      ]
+    },
+    "lower": {
+      "file": "rightLowerLeg.png",
+      "crop": [
+        0,
+        133,
+        79,
+        277
+      ]
+    }
+  },
+  "03_back_left_arm": {
+    "source_size": [
+      146,
+      225
+    ],
+    "joint_y": 145,
+    "overlap": 24,
+    "upper": {
+      "file": "leftUpperArm.png",
+      "crop": [
+        0,
+        0,
+        146,
+        157
+      ]
+    },
+    "lower": {
+      "file": "leftForearm.png",
+      "crop": [
+        0,
+        133,
+        146,
+        225
+      ]
+    }
+  },
+  "04_back_right_arm": {
+    "source_size": [
+      144,
+      225
+    ],
+    "joint_y": 145,
+    "overlap": 24,
+    "upper": {
+      "file": "rightUpperArm.png",
+      "crop": [
+        0,
+        0,
+        144,
+        157
+      ]
+    },
+    "lower": {
+      "file": "rightForearm.png",
+      "crop": [
+        0,
+        133,
+        144,
+        225
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+data/tts-runtime/
+data/tts/
+data/ollama-runtime/
+data/ollama-models/
+data/ollama-linux-*.tar.zst

@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307111f'/%3E%3Cpath d='M13 44 31 12l20 32H13Z' fill='%2319c9d2'/%3E%3C/svg%3E">
+<title>Ifverse Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#07111f;color:#f4f7fb;font-family:Arial,sans-serif}
+main{width:min(900px,100%);margin:auto;padding:42px 24px 70px}
+.brand{color:#19c9d2;font-size:14px;font-weight:bold;letter-spacing:4px}
+h1{margin-top:48px;font-size:clamp(34px,7vw,58px);line-height:1.15}
+p{color:#9eacbd;line-height:1.7}
+.panel{margin-top:36px;padding:28px;background:#101e30;border:1px solid #24364d;border-radius:18px}
+.status{display:inline-block;padding:8px 12px;color:#54e2c0;background:#12382f;border-radius:20px;font-size:13px}
+h2{margin-top:24px}
+label{display:block;margin:24px 0 10px;font-weight:bold}
+select{width:100%;padding:14px;border-radius:10px;background:#091525;color:white;border:1px solid #34475e;font:inherit}
+textarea{width:100%;min-height:150px;padding:16px;border-radius:12px;border:1px solid #34475e;background:#091525;color:white;font:inherit;resize:vertical}
+textarea:focus{outline:2px solid #19c9d2}
+button{width:100%;margin-top:18px;padding:16px;border:0;border-radius:12px;background:#087caa;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+#result{display:none;margin-top:22px;padding:16px;background:#091525;border-radius:12px;overflow-wrap:anywhere}
+small{color:#8294a9}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">IFVERSE STUDIO</div>
+<h1>Hayal et.<br>Hikâyeni filme dönüştür.</h1>
+<p>Konu girin. Studio yerel modelle özgün İngilizce senaryo üretir; hikâye onayınız olmadan sahne aşamasına geçmez.</p>
+
+<section class="panel">
+<span class="status">● Sistem bağlantısı hazır</span>
+<h2>Sağlayıcı ayarları</h2>
+<p id="demoModeBadge" class="status">Hikâye: yalnızca yerel Ollama · bulut sağlayıcıları kapalı</p>
+<label for="provider">Hikâye sağlayıcısı</label>
+<select id="provider"><option value="ollama">Ollama (yerel)</option></select>
+<label for="storyModel">Yerel model kimliği</label>
+<input id="storyModel" readonly style="width:100%;padding:14px;border-radius:10px;background:#091525;color:#dce7f2;border:1px solid #34475e;font:inherit">
+<p id="providerStatus">Yerel model durumu denetleniyor…</p>
+
+<label for="voiceProvider">Seslendirme sağlayıcısı</label>
+<select id="voiceProvider"><option value="elevenlabs">ElevenLabs</option><option value="gemini">Gemini TTS</option><option value="piper">Piper</option></select>
+<label for="voiceModel">Ses modeli</label>
+<input id="voiceModel" readonly style="width:100%;padding:14px;border-radius:10px;background:#091525;color:#dce7f2;border:1px solid #34475e;font:inherit">
+<label for="voiceProfile">Ses profili</label>
+<textarea id="voiceProfile" readonly style="min-height:84px"></textarea>
+
+<small>Bu aşamada yalnızca daha önce kurulu yerel Ollama modeli kullanılabilir. Studio model indirmez; model yoksa üretim başlamaz.</small>
+
+<section id="dependencyPanel" style="margin:18px 0;padding:14px;border:1px solid #39465a;border-radius:10px">
+  <h3 style="margin-top:0">Studio bağımlılıkları</h3>
+  <div id="dependencyList">Yerel bileşenler denetleniyor…</div>
+  <p id="setupStatus">Studio kurulum veya model indirme başlatmaz.</p>
+  <progress id="setupProgress" max="100" value="0" hidden style="width:100%"></progress>
+</section>
+
+<section id="projectLibrary" style="margin:24px 0;padding:18px;border:1px solid #39465a;border-radius:12px">
+<h2>Projelerim</h2>
+<div id="projectList">Kayıtlı projeler yükleniyor...</div>
+</section>
+<h2>Yeni film oluştur</h2>
+<p>Önce tam senaryo üretilir ve incelenir. Sahne aşaması ancak kalite kontrollerinden geçen hikâyeyi onayladıktan sonra açılır.</p>
+
+<form id="projectForm">
+<label for="topic">Hikâye konusu</label>
+<textarea id="topic" minlength="10" maxlength="5000" required
+placeholder="Örneğin: Bir gece uyumamaya karar veren genç bir adamın hayatında neler değişir?"></textarea>
+<button id="submitButton" type="submit">İngilizce hikâyeyi üret</button>
+</form>
+
+<div id="result" aria-live="polite"></div>
+
+<section class="panel" id="backgroundLibrary" style="margin-top:24px">
+  <h2>Arka Plan Kütüphanesi</h2>
+  <p style="color:#b9b1c9">Projelerinde kullanabileceğin kayıtlı özgün arka planlar.</p>
+  <div id="backgroundGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
+    <p>Arka planlar yükleniyor...</p>
+  </div>
+</section>
+
+<section class="panel" id="characterLibrary" style="margin-top:24px"><h2>Karakter Kütüphanesi</h2><p style="color:#b9b1c9">Onaylanmış karakter referansları ve görünümleri.</p><div id="characterGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px"><p>Karakterler yükleniyor...</p></div></section>
+
+<section id="storyViewer" class="panel" hidden><h2>Hikâye inceleme</h2><div id="storyContent"></div><h2>Karakterler</h2><div id="characterContent"></div><h2>Sahneler</h2><div id="sceneContent"></div></section>
+</section>
+</main>
+
+<script>
+const providerSelect = document.getElementById('provider');
+const providerStatus = document.getElementById('providerStatus');
+const voiceProviderSelect = document.getElementById('voiceProvider');
+const storyModelField = document.getElementById('storyModel');
+const voiceModelField = document.getElementById('voiceModel');
+const voiceProfileField = document.getElementById('voiceProfile');
+
+let providerSettings = null;
+function showProviderModel() {
+  storyModelField.value = providerSettings?.story?.find(item => item.id === providerSelect.value)?.model || '';
+  voiceModelField.value = providerSettings?.voice?.find(item => item.id === voiceProviderSelect.value)?.model || '';
+}
+
+async function loadProviderSettings() {
+  try {
+    const response = await fetch('/api/studio/settings');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Ayarlar alınamadı.');
+    providerSettings = data;
+    const selectedVoice = data.voice.find(item => item.selected);
+    if (selectedStory) providerSelect.value = selectedStory.id;
+    if (selectedVoice) voiceProviderSelect.value = selectedVoice.id;
+    voiceProfileField.value = `${data.voiceProfile.presentation} · ${data.voiceProfile.language}\n${data.voiceProfile.direction}\n${data.voiceProfile.consistency}`;
+    showProviderModel();
+    providerStatus.textContent = 'Yalnız yerel Ollama modeli kullanılabilir. Bulut sağlayıcıları bu aşamada kapalıdır.';
+  } catch (error) { providerStatus.textContent = 'Ayarlar yüklenemedi: ' + error.message; }
+}
+
+async function saveProviderSettings(payload) {
+  const response = await fetch('/api/studio/settings', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Ayarlar kaydedilemedi.');
+  providerSettings = data;
+  showProviderModel();
+  return data;
+}
+
+voiceProviderSelect.addEventListener('change', async () => {
+  try {
+    const data = await saveProviderSettings({ voiceProvider: voiceProviderSelect.value });
+    providerStatus.textContent = 'Ses tercihi kaydedildi. Bu aşamada ses üretimi başlatılmaz.';
+  } catch (error) { providerStatus.textContent = error.message; }
+});
+
+loadProviderSettings();
+
+const dependencyList = document.getElementById('dependencyList');
+const setupStatus = document.getElementById('setupStatus');
+const setupProgress = document.getElementById('setupProgress');
+async function loadDependencies() {
+  try {
+    const response = await fetch('/api/dependencies');
+    const data = await response.json();
+    dependencyList.replaceChildren();
+    for (const [key, dependency] of Object.entries(data.dependencies || {})) {
+      if (key === 'platform') continue;
+      const row = document.createElement('p');
+      row.style.margin = '6px 0';
+      row.textContent = `${dependency.ready ? '✓' : '○'} ${key}: ${dependency.detail}`;
+      dependencyList.append(row);
+    }
+    setupStatus.textContent = data.dependencies?.model?.ready
+      ? 'Kurulu yerel model bulundu. Üretim yalnızca bu makinedeki Ollama üzerinden çalışır.'
+      : 'Yerel model hazır değil. Studio indirme yapmaz; kurulu model olmadan hikâye üretimi başarısız olur.';
+    setupProgress.hidden = true;
+  } catch (error) {
+    setupStatus.textContent = 'Bağımlılık durumu okunamadı: ' + error.message;
+  }
+}
+loadDependencies();
+
+const form = document.getElementById('projectForm');
+const button = document.getElementById('submitButton');
+const result = document.getElementById('result');
+let currentProjectId = null;
+
+async function loadProjects() {
+  const list = document.getElementById("projectList");
+  try {
+    const response = await fetch("/api/projects");
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Projeler alınamadı.");
+    list.replaceChildren();
+    if (!data.projects.length) {
+      list.textContent = "Henüz kayıtlı proje yok.";
+      return;
+    }
+    for (const project of data.projects) {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.style.textAlign = "left";
+      item.textContent = `${project.topic || "İsimsiz proje"} · ${project.status} · ${new Date(project.updatedAt || project.createdAt).toLocaleString("tr-TR")}`;
+      item.addEventListener("click", () => {
+        currentProjectId = project.id;
+        result.style.display = "block";
+        result.textContent = "Proje yükleniyor...";
+        refreshProjectStatus();
+      });
+      list.append(item);
+    }
+  } catch (error) {
+    list.textContent = "Proje listesi yüklenemedi: " + error.message;
+  }
+}
+loadProjects();
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  button.disabled = true;
+  button.textContent = 'Proje oluşturuluyor…';
+  result.style.display = 'block';
+  result.textContent = 'Proje kaydediliyor. Herhangi bir model veya API çağrısı yapılmayacak…';
+
+  try {
+    const response = await fetch('/api/projects', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: document.getElementById('topic').value })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Bir hata oluştu.');
+
+    currentProjectId = data.job.id;
+    result.textContent = `${data.message} Proje: ${data.job.id}`;
+    await refreshProjectStatus();
+  } catch (error) {
+    result.textContent = 'Hata: ' + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Proje oluştur';
+  }
+});
+
+function addRetryButton(projectId) {
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.textContent = 'Yerel hikâye üretimini tekrar dene';
+  retry.addEventListener('click', async () => {
+    retry.disabled = true;
+    retry.textContent = 'Hazırlanıyor...';
+
+    try {
+      const response = await fetch('/api/projects/' + projectId + '/generate', {
+        method: 'POST'
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Üretim hazırlığı yapılamadı.');
+
+      result.replaceChildren();
+      const heading = document.createElement('strong');
+      heading.textContent = data.message || 'Yerel hikâye üretimi başladı.';
+      result.append(heading);
+
+      if (response.status === 202) {
+        currentProjectId = projectId;
+        const status = document.createElement('p');
+        status.textContent = 'Yerel model tam senaryoyu hazırlıyor…';
+        result.append(status);
+        setTimeout(refreshProjectStatus, 1500);
+      } else {
+        const warning = document.createElement('p');
+        warning.textContent = data.error || 'Demo akışı başlatılamadı.';
+        result.append(warning);
+      }
+    } catch (error) {
+      const message = document.createElement('p');
+      message.textContent = 'Hata: ' + error.message;
+      result.append(message);
+      retry.disabled = false;
+      retry.textContent = 'Yerel hikâye üretimini tekrar dene';
+    }
+  });
+  result.append(retry);
+}
+
+function renderUsageReport(job) {
+  const records = job.usageRecords || [];
+  const section = document.createElement("section");
+  section.style.cssText = "margin:20px 0;padding:16px;background:#100B1D;border:1px solid #5A1FA4;border-radius:12px;color:#fff";
+
+  const title = document.createElement("h3");
+  title.textContent = "API Kullanım ve Maliyet Raporu";
+  title.style.color = "#C9B6FF";
+  section.append(title);
+
+  if (!records.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Bu projede henüz API kullanım kaydı bulunmuyor.";
+    section.append(empty);
+    return section;
+  }
+
+  for (const record of records) {
+    const item = document.createElement("article");
+    item.style.cssText = "padding:12px 0;border-top:1px solid #403052";
+
+    const heading = document.createElement("strong");
+    heading.textContent = `${record.operation || "İşlem"} · ${record.provider || "Sağlayıcı"} · ${record.model || "Model belirtilmedi"}`;
+
+    const state = document.createElement("p");
+    state.textContent = "İşlem durumu: " + (record.status || "bilinmiyor");
+
+    const usage = document.createElement("p");
+    if (record.usage) {
+      const u = record.usage;
+      usage.textContent = `Token: Giriş ${u.inputTokens ?? "bildirilmedi"} · Çıkış ${u.outputTokens ?? "bildirilmedi"} · Toplam ${u.totalTokens ?? "bildirilmedi"}`;
+    } else {
+      usage.textContent = "Token kullanımı: Sağlayıcı tarafından bildirilmedi.";
+    }
+
+    const cost = document.createElement("p");
+    cost.textContent = record.actualCost != null
+      ? "Gerçek maliyet: " + record.actualCost
+      : "Gerçek maliyet: Sağlayıcı tarafından bildirilmedi.";
+
+    const balance = document.createElement("p");
+    balance.textContent = record.reporting?.balanceAvailable
+      ? `Bakiye: ${record.balanceBefore} → ${record.balanceAfter} · Tüketilen kredi: ${record.creditsConsumed}`
+      : "Hesap bakiyesi ve tüketilen kredi: Sağlayıcı verisi mevcut değil.";
+
+    const note = document.createElement("p");
+    note.textContent = record.reporting?.note || "Ek bilgi yok.";
+    note.style.cssText = "color:#B9B1C9;font-size:13px";
+
+    item.append(heading, state, usage, cost, balance, note);
+    section.append(item);
+  }
+
+  return section;
+}
+
+function renderStory(job) {
+  const story = job.story;
+  if (!story) return;
+  const viewer = document.getElementById("storyViewer");
+  const content = document.getElementById("storyContent");
+  viewer.hidden = false;
+  content.innerHTML = "";
+  const characterContent = document.getElementById("characterContent");
+  characterContent.innerHTML = "";
+  const sceneContent = document.getElementById("sceneContent");
+  sceneContent.innerHTML = "";
+
+  const importPanel = document.createElement('section');
+  importPanel.style.cssText = 'margin:18px 0;padding:16px;border:1px solid #5A1FA4;border-radius:12px;background:#100B1D';
+  const importTitle = document.createElement('h2');
+  importTitle.textContent = 'ChatGPT hikâyesini içe aktar';
+  const importHelp = document.createElement('p');
+  importHelp.textContent = 'ChatGPT tarafından hazırlanan paketin tamamını, story ve editorialReview alanlarıyla birlikte aşağıya yapıştırın. İçe aktarma ücretli servis veya model çağrısı yapmaz.';
+  const importInput = document.createElement('textarea');
+  importInput.placeholder = '{ "story": { ... }, "editorialReview": { "checks": [ ... ] } }';
+  importInput.setAttribute('aria-label', 'ChatGPT hikâye ve kalite değerlendirme JSON paketi');
+  importInput.style.cssText = 'width:100%;min-height:260px;font:13px/1.5 ui-monospace,monospace;white-space:pre';
+  const filePicker = document.createElement('input');
+  filePicker.type = 'file';
+  filePicker.accept = '.json,application/json';
+  filePicker.setAttribute('aria-label', 'JSON hikâye dosyası seç');
+  filePicker.addEventListener('change', async () => {
+    const file = filePicker.files?.[0];
+    if (!file) return;
+    try {
+      importInput.value = await file.text();
+      importStatus.textContent = 'Dosya yüklendi: ' + file.name;
+    } catch {
+      importStatus.textContent = 'Dosya okunamadı.';
+    }
+  });
+
+  const importButton = document.createElement('button');
+  importButton.type = 'button';
+  importButton.textContent = 'Hikâye paketini içe aktar ve 17 kontrolü çalıştır';
+  const importStatus = document.createElement('p');
+  importButton.addEventListener('click', async () => {
+    importButton.disabled = true;
+    importStatus.textContent = 'Paket doğrulanıyor…';
+    try {
+      let bundle;
+      try { bundle = JSON.parse(importInput.value); }
+      catch { throw new Error('JSON biçimi geçersiz. Paketi eksiksiz yapıştırın.'); }
+      if (!bundle || !bundle.story || !bundle.editorialReview) {
+        throw new Error('Paket story ve editorialReview alanlarını birlikte içermeli.');
+      }
+      const response = await fetch(`/api/projects/${job.id}/import-story`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bundle)
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Hikâye içe aktarılamadı.');
+      importStatus.textContent = data.message;
+      await refreshProjectStatus();
+    } catch (error) {
+      importStatus.textContent = 'Hata: ' + error.message;
+    } finally {
+      importButton.disabled = false;
+    }
+  });
+  importPanel.append(importTitle, importHelp, filePicker, importInput, importButton, importStatus);
+  content.append(importPanel);
+
+  for (const scene of story.scenes || []) {
+    const heading = document.createElement("h3");
+    heading.textContent = (scene.title || scene.id) + (job.demoMode ? " — 2 saniyelik animasyon örneği" : " — " + scene.duration + " saniye");
+    const location = document.createElement("p");
+    location.textContent = "Mekân: " + (scene.location || "Belirtilmedi");
+    const narration = document.createElement("textarea");
+    narration.value = scene.narration || "";
+    narration.setAttribute("aria-label", (scene.title || scene.id) + " anlatımı");
+    narration.style.minHeight = "92px";
+    const saveScene = document.createElement("button");
+    saveScene.type = "button";
+    saveScene.textContent = "Sahne metnini kaydet";
+    saveScene.addEventListener("click", async () => {
+      saveScene.disabled = true;
+      try {
+        const response = await fetch(`/api/projects/${job.id}/scenes/${encodeURIComponent(scene.id)}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ narration: narration.value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Sahne kaydedilemedi.");
+        scene.narration = narration.value;
+        saveScene.textContent = "Kaydedildi · yeni önizleme gerekli";
+        await refreshProjectStatus();
+      } catch (error) {
+        saveScene.textContent = error.message;
+      } finally { saveScene.disabled = false; }
+    });
+    sceneContent.append(heading, location, narration, saveScene);
+  }
+  for (const character of story.characters || []) {
+    const heading = document.createElement("h3");
+    heading.textContent = character.name || character.id;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = [character.role, character.personality, character.backstory].filter(Boolean).join(" — ");
+    characterContent.append(heading, paragraph);
+  }
+  for (const [label, value] of [["Başlık", story.project?.title], ["Özet", story.story?.synopsis], ["Tam senaryo", story.story?.script], ["Final", story.story?.ending]]) {
+    const heading = document.createElement("h3");
+    heading.textContent = label;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = value || "Henüz oluşturulmadı.";
+    content.append(heading, paragraph);
+  }
+
+  if (job.qualityReport) {
+    const quality = document.createElement('section');
+    quality.style.cssText = 'margin:18px 0;padding:16px;border:1px solid #5A1FA4;border-radius:10px';
+    const title = document.createElement('h3');
+    title.textContent = `Otomatik kalite kontrolü · ${job.qualityReport.passed ? 'GEÇTİ' : 'DÜZELTME GEREKİYOR'}`;
+    quality.append(title);
+    for (const check of job.qualityReport.checks || []) {
+      const item = document.createElement('p');
+      item.textContent = `${check.passed ? '✓' : '✗'} ${check.label}: ${check.detail}`;
+      quality.append(item);
+    }
+    content.append(quality);
+  }
+
+  const editorTitle = document.createElement('h3');
+  editorTitle.textContent = 'Tam senaryo JSON · bütün alanları düzenleyebilirsiniz';
+  const editor = document.createElement('textarea');
+  editor.value = JSON.stringify(story, null, 2);
+  editor.setAttribute('aria-label', 'Tam senaryo JSON düzenleyicisi');
+  editor.style.cssText = 'min-height:520px;font:13px/1.5 ui-monospace,monospace;white-space:pre';
+  const saveStory = document.createElement('button');
+  saveStory.type = 'button';
+  saveStory.textContent = 'Senaryo düzenlemesini kaydet ve kaliteyi yeniden denetle';
+  saveStory.addEventListener('click', async () => {
+    saveStory.disabled = true;
+    try {
+      let edited;
+      try { edited = JSON.parse(editor.value); }
+      catch { throw new Error('JSON sözdizimi geçersiz. Düzenlemeyi kaydetmeden önce düzeltin.'); }
+      const data = await fetch(`/api/projects/${job.id}/story`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ story: edited })
+      }).then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || 'Senaryo kaydedilemedi.');
+        return payload;
+      });
+      saveStory.textContent = data.message;
+      await refreshProjectStatus();
+    } catch (error) { saveStory.textContent = error.message; }
+    finally { saveStory.disabled = false; }
+  });
+  content.append(editorTitle, editor, saveStory);
+
+  if (job.storyApproved) {
+    const approved = document.createElement('p');
+    approved.className = 'status';
+    approved.textContent = 'Hikâye kullanıcı tarafından onaylandı.';
+    content.append(approved);
+    renderProductionControls(job, sceneContent);
+  } else {
+    const approveStory = document.createElement('button');
+    approveStory.type = 'button';
+    approveStory.textContent = job.qualityReport?.passed
+      ? 'Hikâyeyi onayla ve sahne aşamasını aç'
+      : 'Kalite kontrolleri geçmeden onay verilemez';
+    approveStory.disabled = !job.qualityReport?.passed;
+    approveStory.addEventListener('click', async () => {
+      approveStory.disabled = true;
+      try {
+        await postJson(`/api/projects/${job.id}/approve-story`);
+        await refreshProjectStatus();
+      } catch (error) {
+        approveStory.disabled = !job.qualityReport?.passed;
+        approveStory.textContent = error.message;
+      }
+    });
+    content.append(approveStory);
+  }
+}
+
+async function postJson(url, body = {}) {
+  const response = await fetch(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "İşlem tamamlanamadı.");
+  return data;
+}
+
+function renderProductionControls(job, container) {
+  const section = document.createElement("section");
+  section.style.cssText = "margin-top:24px;padding:18px;border:1px solid #5A1FA4;border-radius:12px;background:#100B1D";
+  const title = document.createElement("h2");
+  title.textContent = "Önizleme, ses ve render";
+  section.append(title);
+
+  const previewButton = document.createElement("button");
+  previewButton.type = "button";
+  previewButton.textContent = "Animasyonlu sahne önizlemesini yenile";
+  previewButton.addEventListener("click", async () => {
+    previewButton.disabled = true;
+    previewButton.textContent = "Sahneler yerel olarak çiziliyor…";
+    try {
+      const data = await postJson(`/api/projects/${job.id}/preview`);
+      const frame = document.createElement("iframe");
+      frame.src = `/studio/animated-preview.html?project=${encodeURIComponent(job.id)}&version=${data.preview.version}`;
+      frame.title = "Oynatılabilir animasyonlu sahne önizlemesi";
+      frame.style.cssText = "width:100%;height:760px;max-height:85vh;min-height:560px;margin-top:14px;border:1px solid #443550;border-radius:10px;background:#080b13";
+      section.querySelectorAll("iframe.scene-animation-preview").forEach(old => old.remove());
+      frame.className = "scene-animation-preview";
+      section.append(frame);
+      previewButton.textContent = "Animasyonlu önizlemeyi yeniden yükle";
+      await refreshProjectStatus();
+    } catch (error) {
+      previewButton.textContent = "Önizleme hatası: " + error.message;
+    } finally { previewButton.disabled = false; }
+  });
+  section.append(previewButton);
+
+  const animatedFrame = document.createElement("iframe");
+  animatedFrame.className = "scene-animation-preview";
+  animatedFrame.src = `/studio/animated-preview.html?project=${encodeURIComponent(job.id)}&version=${job.autoPreviewVersion || 1}`;
+  animatedFrame.title = "Oynatılabilir animasyonlu sahne önizlemesi";
+  animatedFrame.style.cssText = "width:100%;height:760px;max-height:85vh;min-height:560px;margin-top:14px;border:1px solid #443550;border-radius:10px;background:#080b13";
+  section.append(animatedFrame);
+
+  if (job.autoStage === 'scene-review') {
+    const gate = document.createElement('div');
+    gate.style.cssText = 'margin:18px 0;padding:16px;border:1px solid #FF8A00;border-radius:10px';
+    const note = document.createElement('p');
+    note.textContent = job.autoMessage || 'Sahne önizlemesini inceleyin. Gerekirse metni düzeltip yeni önizleme oluşturun.';
+    const continueButton = document.createElement('button');
+    continueButton.type = 'button';
+    continueButton.textContent = job.demoMode
+      ? 'Sahne önizlemesini kontrol ettim · seslendirme denemesine devam et'
+      : 'Sahne önizlemesini kabul et · Piper ve video önizlemesine devam et';
+    continueButton.addEventListener('click', async () => {
+      continueButton.disabled = true;
+      continueButton.textContent = 'Yerel ses ve video önizlemesi hazırlanıyor…';
+      try {
+        await postJson(`/api/projects/${job.id}/auto-continue`);
+        await refreshProjectStatus();
+      } catch (error) {
+        continueButton.disabled = false;
+        continueButton.textContent = 'Devam edilemedi: ' + error.message;
+      }
+    });
+    gate.append(note, continueButton);
+    section.append(gate);
+  } else if (job.autoStage === 'scene-preview-needed') {
+    const note = document.createElement('p');
+    note.textContent = 'Düzeltme kaydedildi. Eski kontak sayfası geçersiz; yeni sahne önizlemesi üretin.';
+    section.append(note);
+  }
+
+  const lines = Array.isArray(job.story?.voiceLines) && job.story.voiceLines.length
+    ? job.story.voiceLines.map((line, index) => Array.isArray(line)
+      ? { id: String(line[0]), text: "Konuşma satırı" }
+      : { id: line.id || `L${String(index + 1).padStart(3, "0")}`, text: line.text || line.line || "" })
+    : (job.story?.scenes || []).filter(scene => scene.narration?.trim()).map((scene, index) => ({
+      id: `L${String(index + 1).padStart(3, "0")}`, text: scene.narration
+    }));
+
+  const voiceHeading = document.createElement("h3");
+  voiceHeading.textContent = "Seslendirme kayıtları";
+  const voiceNote = document.createElement("p");
+  voiceNote.textContent = "Yerel ses üretimi kontrol ediliyor…";
+  section.append(voiceHeading, voiceNote);
+
+  const automaticTts = document.createElement("button");
+  automaticTts.type = "button";
+  automaticTts.disabled = false;
+  automaticTts.textContent = "Gerçek Piper İngilizce seslendirmesi üret";
+  automaticTts.addEventListener("click", async () => {
+    automaticTts.disabled = true;
+    automaticTts.textContent = "Sentetik WAV test tonları hazırlanıyor…";
+    try {
+      const data = await postJson(`/api/projects/${job.id}/voice/generate`);
+      automaticTts.textContent = data.message;
+      await refreshProjectStatus();
+    } catch (error) {
+      automaticTts.textContent = "Demo ses hatası: " + error.message;
+      automaticTts.disabled = false;
+    }
+  });
+  section.append(automaticTts);
+  const installTts = document.createElement("button");
+  installTts.type = "button";
+  installTts.hidden = true;
+  voiceNote.textContent = "Yalnızca Piper'ın gerçek konuşma WAV dosyaları oynatılır. Piper veya İngilizce modeli yoksa işlem hata verir; sentetik ton üretilmez.";
+  section.append(automaticTts);
+
+  for (const line of lines) {
+    const row = document.createElement("div");
+    row.style.cssText = "padding:12px 0;border-top:1px solid #403052";
+    const text = document.createElement("textarea");
+    text.value = line.text;
+    text.setAttribute("aria-label", line.id + " ses metni");
+    text.style.minHeight = "70px";
+    const saveLine = document.createElement("button");
+    saveLine.type = "button";
+    saveLine.textContent = "Ses metnini kaydet";
+    saveLine.addEventListener("click", async () => {
+      saveLine.disabled = true;
+      try {
+        await fetch(`/api/projects/${job.id}/voice-lines/${encodeURIComponent(line.id)}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.value })
+        }).then(async response => {
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Ses metni kaydedilemedi.");
+        });
+        saveLine.textContent = "Kaydedildi · yeni ses kaydı gerekli";
+        await refreshProjectStatus();
+      } catch (error) { saveLine.textContent = error.message; }
+      finally { saveLine.disabled = false; }
+    });
+    const record = document.createElement("button");
+    record.type = "button";
+    record.textContent = job.voiceTracks?.[line.id] ? "Yeniden kaydet" : "Mikrofonla kaydet";
+    record.onclick = () => recordVoiceLine(job.id, line.id, record);
+    row.append(text, saveLine, record);
+    if (job.voiceTracks?.[line.id] && job.voiceDemo?.synthetic === false) {
+      const sample = document.createElement("audio");
+      sample.controls = true;
+      sample.src = `/api/projects/${job.id}/voice/${encodeURIComponent(line.id)}`;
+      sample.style.cssText = "display:block;width:100%;margin-top:10px";
+      row.append(sample);
+      const demoLabel = document.createElement("small");
+      demoLabel.textContent = "Gerçek yerel Piper konuşması";
+      row.append(demoLabel);
+    }
+    section.append(row);
+  }
+
+  const mixButton = document.createElement("button");
+  mixButton.type = "button";
+  mixButton.textContent = job.audioMix?.ready ? "Yerel ses miksini yenile" : "Gerçek İngilizce ses miksi oluştur";
+  mixButton.disabled = job.demoMode && !(job.voiceDemo?.synthetic === false && Object.keys(job.voiceTracks || {}).length);
+  mixButton.addEventListener("click", async () => {
+    mixButton.disabled = true;
+    mixButton.textContent = "Demo WAV aşaması hazırlanıyor…";
+    try {
+      await postJson(`/api/projects/${job.id}/audio/mix`);
+      mixButton.textContent = "Ses miksi hazır";
+      await refreshProjectStatus();
+    } catch (error) {
+      mixButton.textContent = "Miks hatası: " + error.message;
+    } finally { mixButton.disabled = false; }
+  });
+  section.append(mixButton);
+
+  const renderButton = document.createElement("button");
+  renderButton.type = "button";
+  renderButton.textContent = job.demoMode ? "FFmpeg 1080p animasyon videosu render et" : "FFmpeg video önizlemesini render et";
+  renderButton.disabled = !job.demoMode && !job.audioMix?.ready;
+  renderButton.addEventListener("click", async () => {
+    renderButton.disabled = true;
+    renderButton.textContent = "FFmpeg video önizlemesini render ediyor…";
+    try {
+      const data = await postJson(`/api/projects/${job.id}/render-preview`);
+      const video = document.createElement("video");
+      video.controls = true;
+      video.src = data.video.file;
+      video.style.cssText = "width:100%;margin-top:16px;background:#000";
+      section.append(video);
+      const demoNotice = document.createElement("p");
+      demoNotice.textContent = data.video.animated
+        ? (data.video.audio === "real-local-piper" ? "Gerçek Three.js animasyonu + yerel Piper konuşması. Hikâye, ses ve video kalitesi ayrı değerlendirilir." : "Gerçek Three.js animasyonu, sessiz MP4. Piper konuşması yok; ses kalitesi puanlanmadı.")
+        : "Demo çıktısı · kalite değerlendirmesi değildir.";
+      section.append(demoNotice);
+      renderButton.textContent = "Yeni video sürümü render et";
+    } catch (error) {
+      renderButton.textContent = "Render hatası: " + error.message;
+    } finally { renderButton.disabled = false; }
+  });
+  section.append(renderButton);
+  for (const item of job.videoVersions || []) {
+    if (job.demoMode && item.demo && !item.animated) continue;
+    if (item.status === "stale") continue;
+    const video = document.createElement("video");
+    video.controls = true;
+    video.src = item.file;
+    video.style.cssText = "width:100%;margin-top:16px;background:#000";
+    section.append(video);
+    if (item.status === "preview" && !item.demo) {
+      const approve = document.createElement("button");
+      approve.type = "button";
+      approve.textContent = `Video sürümü ${item.version} için nihai onay`;
+      approve.addEventListener("click", async () => {
+        approve.disabled = true;
+        try {
+          await postJson(`/api/projects/${job.id}/approve`, { version: item.version });
+          approve.textContent = "Video onaylandı";
+        } catch (error) {
+          approve.disabled = false;
+          approve.textContent = "Onaylanamadı: " + error.message;
+        }
+      });
+      section.append(approve);
+    }
+  }
+  const draftsHeading = document.createElement("h3");
+  draftsHeading.textContent = "Taslak görseller";
+  const draftsRefresh = document.createElement("button");
+  draftsRefresh.type = "button";
+  draftsRefresh.textContent = "Taslakları yenile";
+
+  const characterHeading = document.createElement("h4");
+  characterHeading.textContent = "Karakter taslakları";
+  const characterGrid = document.createElement("div");
+  characterGrid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:12px 0";
+
+  const sceneHeading = document.createElement("h4");
+  sceneHeading.textContent = "Sahne görselleri";
+  const sceneGrid = document.createElement("div");
+  sceneGrid.style.cssText = characterGrid.style.cssText;
+
+  const otherHeading = document.createElement("h4");
+  otherHeading.textContent = "Diğer taslaklar";
+  const otherGrid = document.createElement("div");
+  otherGrid.style.cssText = characterGrid.style.cssText;
+
+  async function loadImageDrafts() {
+    draftsRefresh.disabled = true;
+    for (const grid of [characterGrid, sceneGrid, otherGrid]) {
+      grid.textContent = "Taslaklar yükleniyor…";
+    }
+    try {
+      const response = await fetch(`/api/projects/${job.id}/image-drafts`);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Taslaklar yüklenemedi.");
+
+      for (const grid of [characterGrid, sceneGrid, otherGrid]) {
+        grid.replaceChildren();
+      }
+
+      if (!data.drafts?.length) {
+        characterGrid.textContent = "Henüz karakter taslağı yok.";
+        sceneGrid.textContent = "Henüz sahne görseli yok.";
+        return;
+      }
+
+      for (const draft of data.drafts) {
+        const grid = draft.type === "character" ? characterGrid
+          : draft.type === "scene" ? sceneGrid : otherGrid;
+
+        const card = document.createElement("div");
+        card.style.cssText = "padding:10px;border:1px solid #403052;border-radius:10px";
+        const image = document.createElement("img");
+        image.src = draft.url;
+        image.alt = draft.filename;
+        image.loading = "lazy";
+        image.style.cssText = "width:100%;height:auto;display:block;border-radius:6px";
+        const caption = document.createElement("p");
+        caption.textContent = draft.filename;
+        caption.style.cssText = "overflow-wrap:anywhere;font-size:13px";
+        card.append(image, caption);
+        grid.append(card);
+      }
+
+      if (!characterGrid.children.length) characterGrid.textContent = "Henüz karakter taslağı yok.";
+      if (!sceneGrid.children.length) sceneGrid.textContent = "Henüz sahne görseli yok.";
+      if (!otherGrid.children.length) otherGrid.textContent = "Diğer taslak bulunmuyor.";
+    } catch (error) {
+      characterGrid.textContent = "Taslak hatası: " + error.message;
+    } finally {
+      draftsRefresh.disabled = false;
+    }
+  }
+
+  draftsRefresh.addEventListener("click", loadImageDrafts);
+  section.append(
+    draftsHeading, draftsRefresh,
+    characterHeading, characterGrid,
+    sceneHeading, sceneGrid,
+    otherHeading, otherGrid
+  );
+  loadImageDrafts();
+
+  container.append(section);
+}
+
+async function recordVoiceLine(projectId, lineId, button) {
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    button.textContent = "Bu tarayıcı mikrofon kaydını desteklemiyor";
+    return;
+  }
+  button.disabled = true;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]
+      .find(type => MediaRecorder.isTypeSupported(type));
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    recorder.onstop = async () => {
+      try {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        const response = await fetch(`/api/projects/${projectId}/voice/${encodeURIComponent(lineId)}`, {
+          method: "POST", headers: { "Content-Type": blob.type }, body: blob
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Ses yüklenemedi.");
+        button.textContent = "Kaydedildi · yeniden kaydet";
+        await refreshProjectStatus();
+      } catch (error) { button.textContent = "Kayıt hatası: " + error.message; }
+      finally {
+        stream.getTracks().forEach(track => track.stop());
+        button.disabled = false;
+        button.onclick = () => recordVoiceLine(projectId, lineId, button);
+      }
+    };
+    button.textContent = "Kaydı bitir ve WAV’a aktar";
+    button.disabled = false;
+    button.onclick = () => { button.disabled = true; recorder.stop(); };
+    recorder.start();
+  } catch (error) {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    button.disabled = false;
+    button.textContent = "Mikrofon açılamadı: " + error.message;
+  }
+}
+async function refreshProjectStatus() {
+  if (!currentProjectId) return;
+
+  try {
+    const response = await fetch("/api/projects/" + currentProjectId);
+    const job = await response.json();
+
+    if (!response.ok) throw new Error(job.error || "Proje okunamadı.");
+
+    result.innerHTML = "";
+    result.append(renderUsageReport(job));
+    const heading = document.createElement("strong");
+    heading.textContent = "Proje durumu";
+    const status = document.createElement("p");
+    status.textContent = "Durum: " + job.status;
+    result.append(heading, status);
+
+    if (job.status === "story-ready" || job.status === "completed") {
+      renderStory(job);
+      currentProjectId = job.id;
+      const message = document.createElement("p");
+      message.textContent = job.status === "story-ready"
+        ? (job.autoMessage || "Hikâye hazır. Video henüz oluşturulmadı; sonraki üretim aşamaları ayrıca onay gerektirir.")
+        : "Video üretim aşaması tamamlandı.";
+      result.append(message);
+    } else if (job.status === "failed" || job.status === "draft") {
+      if (job.story) {
+        renderStory(job);
+      }
+      if (job.error) result.append(document.createTextNode(job.error));
+      if (job.status !== "draft" && job.generationMode !== "chatgpt-import") {
+        addRetryButton(job.id);
+      }
+      currentProjectId = job.id;
+    } else if (['queued', 'generating', 'previewing', 'synthesizing', 'mixing', 'rendering'].includes(job.status)) {
+      loadDependencies();
+      setTimeout(refreshProjectStatus, 2000);
+    }
+  } catch (error) {
+    result.textContent = "Durum kontrolü hatası: " + error.message;
+  }
+}
+
+
+async function loadBackgroundLibrary() {
+  const grid = document.getElementById("backgroundGrid");
+  if (!grid) return;
+
+  try {
+    const response = await fetch("/api/backgrounds");
+    if (!response.ok) throw new Error("Arka plan listesi alınamadı.");
+    const data = await response.json();
+
+    if (!data.backgrounds || data.backgrounds.length === 0) {
+      grid.textContent = "Henüz kayıtlı arka plan yok.";
+      return;
+    }
+
+    grid.replaceChildren();
+
+    for (const bg of data.backgrounds) {
+      const card = document.createElement("article");
+      card.style.cssText = "background:#100B1D;border:1px solid #5A1FA4;border-radius:12px;overflow:hidden;min-width:0";
+
+      const img = document.createElement("img");
+      img.src = bg.image;
+      img.alt = bg.name;
+      img.loading = "lazy";
+      img.style.cssText = "display:block;width:100%;aspect-ratio:16/9;object-fit:cover";
+
+      const details = document.createElement("div");
+      details.style.cssText = "padding:12px;color:#fff";
+
+      const name = document.createElement("h3");
+      name.textContent = bg.name;
+      name.style.cssText = "margin:0 0 8px;color:#C9B6FF;font-size:16px";
+
+      const dimensions = document.createElement("p");
+      dimensions.textContent = `${bg.width} × ${bg.height} · ${bg.aspectRatio}`;
+      dimensions.style.cssText = "margin:0 0 6px;color:#b9b1c9;font-size:13px";
+
+      const id = document.createElement("p");
+      id.textContent = `ID: ${bg.id}`;
+      id.style.cssText = "margin:0;color:#FFB04A;font-size:12px;overflow-wrap:anywhere";
+
+      details.append(name, dimensions, id);
+      card.append(img, details);
+      grid.append(card);
+    }
+  } catch (error) {
+    grid.textContent = `Arka planlar yüklenemedi: ${error.message}`;
+  }
+}
+
+
+async function loadCharacterLibrary() {
+  const grid = document.getElementById("characterGrid");
+  if (!grid) return;
+  try {
+    const response = await fetch("/api/characters?refresh=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("Karakter listesi alınamadı.");
+    const data = await response.json();
+    grid.replaceChildren();
+    for (const character of data.characters || []) {
+      const card = document.createElement("article");
+      card.style.cssText = "background:#100B1D;border:1px solid #5A1FA4;border-radius:12px;padding:12px";
+      const title = document.createElement("h3");
+      title.textContent = character.name;
+      title.style.color = "#C9B6FF";
+      const views = document.createElement("div");
+      views.style.cssText = "display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px";
+      for (const ref of character.references || []) {
+        const item = document.createElement("div");
+        const label = document.createElement("p");
+        label.textContent = ref.view || ref.id;
+        label.style.cssText = "color:#FFB04A;text-align:center;font-size:12px";
+        item.append(label);
+        if (ref.available && ref.src) {
+          const img = document.createElement("img");
+          img.src = ref.src;
+          img.alt = character.name + " - " + ref.view;
+          img.loading = "lazy";
+          img.style.cssText = "width:100%;aspect-ratio:3/4;object-fit:contain;background:white;border-radius:6px";
+          item.append(img);
+        } else {
+          const missing = document.createElement("p");
+          missing.textContent = "Görsel yok";
+          item.append(missing);
+        }
+        views.append(item);
+      }
+      const status = document.createElement("p");
+      const statusNames = {
+        "approved": "Onaylandı",
+        "pending-approval": "Onay bekliyor",
+        "pending-reference-import": "Referans görselleri bekleniyor",
+        "rejected": "Reddedildi"
+      };
+      status.textContent = "Durum: " + (statusNames[character.status] || character.status || "Belirsiz");
+      status.style.cssText = "color:#FFB04A;font-size:13px;margin:12px 0";
+
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:8px;margin-top:10px";
+
+      const canApprove = (character.references || []).length >= 3 &&
+        character.references.every(ref => ref.available && ref.src);
+
+      const approve = document.createElement("button");
+      approve.textContent = "Onayla";
+      approve.disabled = !canApprove || character.status === "approved";
+      approve.style.cssText = "flex:1;padding:9px;background:#176B45;color:white;border:0;border-radius:7px;cursor:pointer";
+      approve.addEventListener("click", async () => {
+        approve.disabled = true;
+        try {
+          const result = await fetch("/api/characters/" + encodeURIComponent(character.id), {
+            method: "PUT",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({status:"approved"})
+          });
+          if (!result.ok) {
+            const error = await result.json();
+            throw new Error(error.error || "Onay işlemi başarısız.");
+          }
+          await loadCharacterLibrary();
+        } catch (error) {
+          alert(error.message);
+          approve.disabled = false;
+        }
+      });
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reddet";
+      reject.disabled = character.status === "rejected";
+      reject.style.cssText = "flex:1;padding:9px;background:#7A2938;color:white;border:0;border-radius:7px;cursor:pointer";
+      reject.addEventListener("click", async () => {
+        if (!confirm(character.name + " karakterini reddetmek istiyor musun?")) return;
+        reject.disabled = true;
+        try {
+          const result = await fetch("/api/characters/" + encodeURIComponent(character.id), {
+            method: "PUT",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({status:"rejected"})
+          });
+          if (!result.ok) {
+            const error = await result.json();
+            throw new Error(error.error || "Reddetme işlemi başarısız.");
+          }
+          await loadCharacterLibrary();
+        } catch (error) {
+          alert(error.message);
+          reject.disabled = false;
+        }
+      });
+
+      const revision = document.createElement("textarea");
+      revision.placeholder = "Karakterde değiştirilmesini istediğin özellikleri yaz...";
+      revision.rows = 3;
+      revision.maxLength = 2000;
+      revision.style.cssText = "box-sizing:border-box;width:100%;margin-top:12px;padding:10px;border-radius:7px;background:#211832;color:white;border:1px solid #72549A;resize:vertical";
+
+      const saveRevision = document.createElement("button");
+      saveRevision.textContent = "Revizyon talebini kaydet";
+      saveRevision.style.cssText = "width:100%;margin-top:7px;padding:9px;background:#56358A;color:white;border:0;border-radius:7px;cursor:pointer";
+      saveRevision.addEventListener("click", async () => {
+        const request = revision.value.trim();
+        if (!request) {
+          alert("Lütfen istediğin değişiklikleri yaz.");
+          return;
+        }
+        saveRevision.disabled = true;
+        try {
+          const result = await fetch("/api/characters/" + encodeURIComponent(character.id), {
+            method: "PUT",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({revisionRequest: request})
+          });
+          if (!result.ok) {
+            const error = await result.json();
+            throw new Error(error.error || "Revizyon kaydedilemedi.");
+          }
+          revision.value = "";
+          await loadCharacterLibrary();
+          alert("Revizyon talebi kaydedildi. Henüz görselde uygulanmadı.");
+        } catch (error) {
+          alert(error.message);
+          saveRevision.disabled = false;
+        }
+      });
+
+      actions.append(approve, reject);
+      card.append(title, views, status, revision, saveRevision, actions);
+      grid.append(card);
+    }
+    if (!data.characters || data.characters.length === 0) grid.textContent = "Henüz kayıtlı karakter yok.";
+  } catch (error) {
+    grid.textContent = "Karakterler yüklenemedi: " + error.message;
+  }
+}
+
+loadBackgroundLibrary();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", loadCharacterLibrary, { once: true });
+} else {
+  loadCharacterLibrary();
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "character_003",
+  "name": "Eli",
+  "version": 1,
+  "status": "approved",
+  "identity": {
+    "role": "supporting",
+    "visualDescription": "Young boy with a bright green scarf, using the user-approved original three-view design, without an astronaut toy.",
+    "palette": {
+      "green": [
+        "#4CAF50",
+        "#81C784"
+      ]
+    },
+    "consistencyRules": [
+      "Use the user-approved original Eli character design.",
+      "Keep the shared colorful 2D cartoon style and consistent bold outlines.",
+      "Use rounded mitten-like hands.",
+      "Use thick straight rod-shaped legs, never trouser-shaped legs.",
+      "Use seamless feet with rounded tops and flat bottoms, never shoes.",
+      "Clothing may vary while anatomy and drawing construction remain consistent.",
+      "Never reuse another character's artwork."
+    ]
+  },
+  "references": [
+    {
+      "id": "reference-01",
+      "view": "front",
+      "src": "/api/characters/character_003/references/front/image",
+      "approved": true
+    },
+    {
+      "id": "reference-02",
+      "view": "side",
+      "src": "/api/characters/character_003/references/side/image",
+      "approved": true
+    },
+    {
+      "id": "reference-03",
+      "view": "back",
+      "src": "/api/characters/character_003/references/back/image",
+      "approved": true
+    }
+  ],
+  "rig": {
+    "type": "humanoid-v1",
+    "status": "not-rigged",
+    "proportions": {},
+    "anchors": {}
+  },
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "center"
+  },
+  "layers": [],
+  "animations": [
+    "idle",
+    "walk"
+  ],
+  "attachments": {},
+  "metadata": {
+    "source": "user-approved-original-character-design",
+    "createdAt": null,
+    "notes": "User-approved transparent three-view reference imported; no astronaut."
+  }
+}

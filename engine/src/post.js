@@ -104,6 +104,7 @@ void main(){
   float n = hash(vUv * res + seed * 113.7) + hash(vUv * res * 1.37 - seed * 71.3) - 1.0;
   c += n * grain;
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+  #include <colorspace_fragment>
 }`;
 
 export class Post {

@@ -19,12 +19,14 @@ const ANGLE = process.platform === 'win32' ? ['--use-angle=d3d11'] : process.pla
 
 const { server, port } = await startServer();
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 0,
-  args: ['--ignore-gpu-blocklist', ...ANGLE, '--enable-gpu-rasterization', '--hide-scrollbars', '--force-device-scale-factor=1'] });
+  args: ['--no-sandbox', '--enable-webgl', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...ANGLE, '--hide-scrollbars', '--force-device-scale-factor=1'] });
 const page = await browser.newPage();
+page.on('response', r => { if (r.status() >= 400) console.log('HTTP', r.status(), r.url()); });
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
-page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('CONSOLE', m.text()); });
+page.on('console', m => { if (['error', 'warning', 'log'].includes(m.type())) console.log('BROWSER', m.text()); });
 await page.setViewport({ width: 960, height: 540 });
-await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}`, { waitUntil: 'load' });
+const format = fs.existsSync(path.join(SD, 'story.json')) ? '&format=json' : '';
+await page.goto(`http://127.0.0.1:${port}/engine/index.html?story=${story}&capture=1&scale=${scale}${format}`, { waitUntil: 'load' });
 await page.waitForFunction(() => window.__ready, { timeout: 120000 });
 const meta = await page.evaluate(() => window.__meta);
 fs.mkdirSync(path.join(SD, 'audio'), { recursive: true });
@@ -37,13 +39,17 @@ const grab = async t => {
 
 if (args.stills) {
   const times = args.stills.split(',').map(Number);
-  const dir = path.join(OUT, 'stills'); fs.mkdirSync(dir, { recursive: true });
+  if (!times.length || times.some(t => !Number.isFinite(t) || t < 0 || t > meta.DUR)) throw new Error('Invalid still time.');
+  const sheetName = args.name || 'stills.jpg';
+  const sheet = path.join(OUT, path.basename(sheetName));
+  const frameDir = path.join(OUT, `${path.parse(sheetName).name}_frames`);
+  if (fs.existsSync(sheet) || fs.existsSync(frameDir)) throw new Error(`Preview output already exists: ${sheetName}`);
+  fs.mkdirSync(frameDir, { recursive: false });
   const files = [];
-  for (const t of times) { const f = path.join(dir, `s_${t.toFixed(2)}.png`); fs.writeFileSync(f, await grab(t)); files.push(f); }
+  for (const t of times) { const f = path.join(frameDir, `s_${t.toFixed(2)}.png`); fs.writeFileSync(f, await grab(t), { flag: 'wx' }); files.push(f); }
   const cols = Math.min(files.length, +(args.cols || 3)), rows = Math.ceil(files.length / cols);
   const inputs = files.flatMap(f => ['-i', f]);
   const lay = files.map((_, i) => `${(i % cols) * 640}_${Math.floor(i / cols) * 360}`).join('|');
-  const sheet = path.join(OUT, args.name || 'stills.jpg');
   const scaleF = files.map((_, i) => `[${i}:v]scale=640:360[v${i}]`).join(';');
   const filt = files.length === 1 ? `[0:v]scale=640:360` : `${scaleF};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${files.length}:layout=${lay}:fill=black`;
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filt, '-q:v', '3', sheet]);

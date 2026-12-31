@@ -74,7 +74,10 @@ export class Stick {
     const o = this.o, px = o.px, P = this.P, M = this.mask, g = P.g, U = this.U;
     const J = joints(this.pose);
     const tx = x => (x + U / 2) * px, ty = y => (this.VU - .35 - y) * px;   // head units -> canvas px (feet .35 above bottom)
-    const pass = (gg, sil) => this._figure(gg, J, tx, ty, px, sil);
+    const pass = (gg, sil) => {
+      if (o.style === 'anime') this._animeFigure(gg, J, tx, ty, px, sil);
+      else this._figure(gg, J, tx, ty, px, sil);
+    };
     M.g.setTransform(1, 0, 0, 1, 0, 0); M.g.clearRect(0, 0, M.w, M.h); pass(M.g, true);
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, P.w, P.h);
     const rw = o.rimW * px, [dx, dy] = o.rimDir;
@@ -83,6 +86,239 @@ export class Stick {
     }
     pass(g, false);
     P.tex.needsUpdate = true;
+  }
+
+  _animeFigure(g, J, tx, ty, px, sil) {
+    const o = this.o;
+    const ink = sil ? '#000' : '#09070d';
+    const C = c => sil ? '#000' : c;
+    const point = p => [tx(p[0]), ty(p[1])];
+    const path = (pts, fill, stroke = ink, width = .055) => {
+      g.beginPath();
+      pts.forEach((p, i) => {
+        const [x, y] = point(p);
+        if (!i) g.moveTo(x, y); else g.lineTo(x, y);
+      });
+      g.closePath();
+      g.fillStyle = C(fill);
+      g.fill();
+      if (stroke && width) {
+        g.strokeStyle = stroke;
+        g.lineWidth = width * px;
+        g.lineJoin = 'round';
+        g.stroke();
+      }
+    };
+    const line = (pts, width, color) => {
+      g.beginPath();
+      pts.forEach((p, i) => {
+        const [x, y] = point(p);
+        if (!i) g.moveTo(x, y); else g.lineTo(x, y);
+      });
+      g.strokeStyle = C(color);
+      g.lineWidth = width * px;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.stroke();
+    };
+    const oval = (p, rx, ry, color, stroke = ink, width = .045) => {
+      const [x, y] = point(p);
+      g.beginPath();
+      g.ellipse(x, y, rx * px, ry * px, 0, 0, Math.PI * 2);
+      g.fillStyle = C(color);
+      g.fill();
+      if (stroke && width) {
+        g.strokeStyle = stroke;
+        g.lineWidth = width * px;
+        g.stroke();
+      }
+    };
+    const head = J.head;
+    const hip = J.hip;
+    const sh = J.sh;
+    const jacket = o.jacketColor || '#302039';
+    const shadow = o.jacketShadow || '#171321';
+    const accent = o.accentColor || '#ff791c';
+
+    // Legs: retain the existing animated joint positions.
+    for (const leg of J.legs) {
+      line([leg[0], leg[1], leg[2]], .105, '#08070b');
+      oval(leg[2], .12, .09, '#08070b', null, 0);
+    }
+
+    // Rear arm: draw before the opaque jacket so it cannot show through.
+    const drawSleeve = (arm, front = false) => {
+      if (!arm) return;
+      line([arm[0], arm[1], arm[2]], .48, jacket);
+      line([
+        [arm[2][0] - .14, arm[2][1] + .09],
+        [arm[2][0] + .14, arm[2][1] - .09]
+      ], .10, accent);
+      oval(arm[2], .20, .19, '#08070b', ink, .025);
+      if (front) oval(arm[1], .10, .12, accent, ink, .025);
+    };
+    drawSleeve(J.arms[0], false);
+
+    // Broad, opaque jacket body.
+    path([
+      [sh[0] - .72, sh[1] + .12],
+      [sh[0] - .34, sh[1] + .30],
+      [sh[0] + .34, sh[1] + .30],
+      [sh[0] + .72, sh[1] + .12],
+      [hip[0] + .68, hip[1] + .48],
+      [hip[0] + .58, hip[1] + .08],
+      [hip[0] - .58, hip[1] + .08],
+      [hip[0] - .68, hip[1] + .48]
+    ], jacket, ink, .075);
+
+    // Front panel and orange jacket details.
+    path([
+      [sh[0] - .22, sh[1] + .18],
+      [sh[0] + .22, sh[1] + .18],
+      [hip[0] + .24, hip[1] + .12],
+      [hip[0] - .24, hip[1] + .12]
+    ], shadow, ink, .035);
+    line([[sh[0], sh[1] + .18], [hip[0], hip[1] + .16]], .065, accent);
+    line([[hip[0] - .48, hip[1] + .25], [hip[0] + .48, hip[1] + .25]], .075, accent);
+
+    // Front arm is drawn after the jacket.
+    drawSleeve(J.arms[1], true);
+
+    // Integrated oversized hoodie hood, attached to the jacket.
+    // The hood is one soft continuous shape, not a separate collar.
+    {
+      const hx = head[0], hy = head[1];
+      const P = p => point(p);
+
+      g.beginPath();
+      g.moveTo(...P([sh[0] - .57, sh[1] + .22]));
+      g.bezierCurveTo(
+        ...P([sh[0] - .76, sh[1] - .02]),
+        ...P([hx - .78, hy + .08]),
+        ...P([hx - .63, hy + .43])
+      );
+      g.bezierCurveTo(
+        ...P([hx - .62, hy + .91]),
+        ...P([hx - .28, hy + 1.13]),
+        ...P([hx, hy + 1.13])
+      );
+      g.bezierCurveTo(
+        ...P([hx + .35, hy + 1.13]),
+        ...P([hx + .64, hy + .88]),
+        ...P([hx + .63, hy + .43])
+      );
+      g.bezierCurveTo(
+        ...P([hx + .78, hy + .08]),
+        ...P([sh[0] + .76, sh[1] - .02]),
+        ...P([sh[0] + .57, sh[1] + .22])
+      );
+      g.bezierCurveTo(
+        ...P([sh[0] + .42, sh[1] + .40]),
+        ...P([sh[0] + .28, sh[1] + .31]),
+        ...P([sh[0], sh[1] + .28])
+      );
+      g.bezierCurveTo(
+        ...P([sh[0] - .28, sh[1] + .31]),
+        ...P([sh[0] - .42, sh[1] + .40]),
+        ...P([sh[0] - .57, sh[1] + .22])
+      );
+      g.closePath();
+      g.fillStyle = C(jacket);
+      g.fill();
+      g.strokeStyle = ink;
+      g.lineWidth = .055 * px;
+      g.lineJoin = 'round';
+      g.stroke();
+
+      // Soft hood folds flowing into the shoulders.
+      line([
+        [hx - .57, hy + .40],
+        [hx - .48, hy + .13],
+        [sh[0] - .30, sh[1] + .29]
+      ], .045, shadow);
+
+      line([
+        [hx + .57, hy + .40],
+        [hx + .48, hy + .13],
+        [sh[0] + .30, sh[1] + .29]
+      ], .045, shadow);
+    }
+
+    // Front-facing head: skin first, then hair, then the single visor.
+    const hair = o.hairColor || '#211522';
+    const skin = o.skinColor || '#d9a49c';
+    const hx = head[0], hy = head[1];
+
+    // Rounded lower face, visible beneath the visor.
+    oval([hx, hy - .055], .425, .345, skin, ink, .055);
+
+    // Dark spiky hair mass framing the forehead and both sides.
+    path([
+      [hx - .43, hy + .12],
+      [hx - .57, hy + .30],
+      [hx - .78, hy + .43],
+      [hx - .62, hy + .51],
+      [hx - .69, hy + .70],
+      [hx - .43, hy + .63],
+      [hx - .34, hy + .88],
+      [hx - .12, hy + .75],
+      [hx + .02, hy + 1.00],
+      [hx + .20, hy + .76],
+      [hx + .43, hy + .83],
+      [hx + .39, hy + .62],
+      [hx + .66, hy + .69],
+      [hx + .53, hy + .46],
+      [hx + .67, hy + .31],
+      [hx + .43, hy + .17],
+      [hx + .30, hy + .23],
+      [hx - .30, hy + .23]
+    ], hair, ink, .065);
+
+    // Side locks frame the face without covering its lower half.
+    path([
+      [hx - .48, hy + .28],
+      [hx - .58, hy + .05],
+      [hx - .49, hy - .17],
+      [hx - .34, hy - .27],
+      [hx - .30, hy + .16]
+    ], hair, ink, .045);
+    path([
+      [hx + .46, hy + .28],
+      [hx + .57, hy + .08],
+      [hx + .48, hy - .13],
+      [hx + .34, hy - .24],
+      [hx + .31, hy + .16]
+    ], hair, ink, .045);
+
+    // One broad orange visor across the front of the face.
+    path([
+      [hx - .46, hy + .17],
+      [hx + .46, hy + .17],
+      [hx + .43, hy - .045],
+      [hx - .43, hy - .045]
+    ], o.visorColor || '#ff791c', ink, .055);
+
+    // Pink-purple highlights on the outer hair silhouette.
+    if (!sil) {
+      line([
+        [hx - .67, hy + .43],
+        [hx - .48, hy + .52],
+        [hx - .34, hy + .72]
+      ], .025, '#d66bb5');
+      line([
+        [hx + .22, hy + .78],
+        [hx + .40, hy + .65],
+        [hx + .56, hy + .48]
+      ], .025, '#d66bb5');
+      line([
+        [hx - .43, hy + .18],
+        [hx - .30, hy + .35]
+      ], .025, '#8b4b83');
+    }
+
+    // Small orange patch on the sleeve.
+    const arm = J.arms[0];
+    oval([arm[1][0], arm[1][1]], .10, .12, accent, ink, .035);
   }
 
   _figure(g, J, tx, ty, px, sil) {

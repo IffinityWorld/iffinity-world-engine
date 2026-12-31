@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "id": "character_001",
+  "name": "Main Protagonist",
+  "version": 1,
+  "status": "pending-reference-import",
+  "identity": {
+    "role": "protagonist",
+    "visualDescription": "Character wearing a deep purple hoodie with an orange visor and orange accent details.",
+    "palette": {
+      "hoodie": [
+        "#1B0A3B",
+        "#2E0F5F"
+      ],
+      "violetDetails": [
+        "#5A1FA4",
+        "#8E6BD9"
+      ],
+      "highlights": [
+        "#C9B6FF"
+      ],
+      "orangeAccents": [
+        "#FF8A00",
+        "#FFC107"
+      ]
+    },
+    "consistencyRules": [
+      "Preserve the same face, silhouette, proportions and clothing in every scene.",
+      "Never change the defining purple hoodie and orange visor identity.",
+      "Do not replace the approved original artwork with geometric approximations."
+    ]
+  },
+  "references": [
+    {
+      "id": "reference-01",
+      "src": "/api/characters/character_001/references/front/image",
+      "approved": true,
+      "view": "front"
+    },
+    {
+      "id": "reference-02",
+      "src": "/api/characters/character_001/references/side/image",
+      "approved": true,
+      "view": "side"
+    },
+    {
+      "id": "reference-03",
+      "src": "/api/characters/character_001/references/back/image",
+      "approved": true,
+      "view": "back"
+    }
+  ],
+  "rig": {
+    "type": "humanoid-v1",
+    "status": "not-rigged",
+    "proportions": {},
+    "anchors": {}
+  },
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "center"
+  },
+  "layers": [],
+  "animations": [
+    "idle",
+    "walk"
+  ],
+  "attachments": {},
+  "metadata": {
+    "source": "user-approved-original-artwork",
+    "createdAt": null,
+    "notes": "Reference images must be imported without modifying their original files."
+  }
+}

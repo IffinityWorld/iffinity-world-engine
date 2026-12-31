@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "background-integration-test",
+  "name": "Background Integration Test",
+  "version": 1,
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": "1920:1080"
+  },
+  "image": {
+    "src": "processed/background.png",
+    "format": "png"
+  },
+  "metadata": {
+    "source": "original-artwork",
+    "originalFile": "original/source.png",
+    "originalFormat": "png",
+    "hasAlpha": true,
+    "createdAt": "2026-12-23T06:38:00.987Z",
+    "tags": [
+      "test"
+    ],
+    "notes": ""
+  }
+}

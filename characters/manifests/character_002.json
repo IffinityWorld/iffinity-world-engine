@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "character_002",
+  "name": "Green Hood Supporting Character",
+  "version": 1,
+  "status": "approved",
+  "identity": {
+    "role": "supporting",
+    "visualDescription": "Supporting character wearing a green hood, based on the original user-provided artwork.",
+    "palette": {
+      "hoodie": [
+        "#4CAF50",
+        "#81C784"
+      ]
+    },
+    "consistencyRules": [
+      "Preserve the original green hood design, silhouette and proportions.",
+      "Keep the same visual style as the main protagonist.",
+      "Scenario-specific accessories such as glasses, hats, hair, scarves or a stethoscope may be added when appropriate.",
+      "Keep accessories simple and visually secondary to the main protagonist.",
+      "Never let supporting characters visually overpower the main protagonist."
+    ]
+  },
+  "references": [
+    {
+      "id": "reference-01",
+      "view": "front",
+      "src": "/api/characters/character_002/references/front/image",
+      "approved": true
+    },
+    {
+      "id": "reference-02",
+      "view": "side",
+      "src": "/api/characters/character_002/references/side/image",
+      "approved": true
+    },
+    {
+      "id": "reference-03",
+      "view": "back",
+      "src": "/api/characters/character_002/references/back/image",
+      "approved": true
+    }
+  ],
+  "rig": {
+    "type": "humanoid-v1",
+    "status": "not-rigged",
+    "proportions": {},
+    "anchors": {}
+  },
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "center"
+  },
+  "layers": [],
+  "animations": [
+    "idle",
+    "walk"
+  ],
+  "attachments": {},
+  "metadata": {
+    "source": "user-approved-original-artwork",
+    "createdAt": null,
+    "notes": "Original turnaround preserved. First three views imported; fourth view unused. Keep accessories simple and subordinate to the main protagonist."
+  }
+}

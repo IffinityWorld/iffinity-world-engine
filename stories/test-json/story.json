@@ -1,0 +1,103 @@
+{
+  "project": {
+    "title": "The Last Light",
+    "duration": 12,
+    "fps": 24
+  },
+  "characters": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "appearance": {
+        "height": 1.8,
+        "style": "anime",
+        "hairColor": "#211522",
+        "visorColor": "#ff791c",
+        "skinColor": "#d9a49c",
+        "jacketColor": "#302039",
+        "jacketShadow": "#171321",
+        "accentColor": "#ff791c",
+        "hood": false,
+        "strings": false,
+        "hat": null,
+        "rimColor": "#e879ad"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-1",
+      "title": "A Lonely Street",
+      "duration": 6,
+      "environment": {
+        "skyColor": "#182538",
+        "groundColor": "#292b31",
+        "horizon": 0.38,
+        "backgroundId": "background-integration-test"
+      },
+      "camera": {
+        "pos": [
+          0,
+          2.7,
+          11
+        ],
+        "look": [
+          0,
+          1.5,
+          0
+        ],
+        "fov": 32
+      },
+      "characters": [
+        {
+          "id": "alex",
+          "position": {
+            "x": -2,
+            "y": 0,
+            "z": 0
+          },
+          "action": "walk",
+          "expression": "tired"
+        }
+      ]
+    },
+    {
+      "id": "scene-2",
+      "title": "A New Hope",
+      "duration": 6,
+      "environment": {
+        "skyColor": "#d17b48",
+        "groundColor": "#4b3832",
+        "horizon": 0.42
+      },
+      "camera": {
+        "pos": [
+          0,
+          2.3,
+          9.5
+        ],
+        "look": [
+          0,
+          1.5,
+          0
+        ],
+        "fov": 28,
+        "move": "glide",
+        "transitionDuration": 2
+      },
+      "characters": [
+        {
+          "id": "alex",
+          "position": {
+            "x": 1,
+            "y": 0,
+            "z": 0
+          },
+          "action": "stand",
+          "expression": "smile"
+        }
+      ]
+    }
+  ],
+  "voiceLines": []
+}

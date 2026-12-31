@@ -7,3 +7,4 @@ stories/*/audio/*.wav
 stories/*/voice/aistudio/
 *.mp4
 !ornek/*.mp4
+chrome/

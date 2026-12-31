@@ -1,0 +1,6 @@
+Infinity World Engine character reference import
+
+IMG-20261223-WA0001.jpg = Main Protagonist (front / side / back views)
+IMG-20261223-WA0000.jpg = Supporting Character (front / side / back views)
+
+Keep the original image files unchanged.

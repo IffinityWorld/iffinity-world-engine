@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "character-id",
+  "name": "Character Name",
+  "version": 1,
+  "rig": {
+    "type": "humanoid-v1",
+    "proportions": {}
+  },
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "center"
+  },
+  "layers": [
+    {
+      "slot": "torso",
+      "src": "layers/separated/torso.png",
+      "width": 1920,
+      "height": 1080,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "zIndex": 20,
+      "opacity": 1,
+      "visible": true
+    }
+  ],
+  "animations": [
+    "idle",
+    "walk"
+  ],
+  "attachments": {},
+  "metadata": {
+    "source": "original-artwork",
+    "createdAt": null,
+    "notes": ""
+  }
+}

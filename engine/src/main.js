@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { Post } from './post.js';
 import { barPx } from './bars.js';
+import { createStory } from './story-player.js';
 
 THREE.ColorManagement.enabled = false;
 const q = new URLSearchParams(location.search);
@@ -16,16 +17,34 @@ const glc = document.getElementById('gl'), out = document.getElementById('out');
 glc.width = W; glc.height = H; out.width = W; out.height = H;
 const renderer = new THREE.WebGLRenderer({ canvas: glc, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 const g = out.getContext('2d');
 
 const base = `/stories/${STORY}/`;
-const story = await import(base + 'story.js');
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(35, W / H, .1, 600);
-const ctx = { THREE, scene, cam, renderer, W, H, S: SCALE, fps: story.FPS || 24, base };
+const ctx = { THREE, scene, cam, renderer, W, H, S: SCALE, fps: 24, base };
+
+let story;
+if (q.get('format') === 'json') {
+  const response = await fetch(base + 'story.json');
+  if (!response.ok) throw new Error(`story.json yüklenemedi: ${response.status}`);
+  const data = await response.json();
+  story = createStory(data, ctx);
+} else {
+  story = await import(base + 'story.js');
+  ctx.fps = story.FPS || 24;
+}
 await story.setup(ctx);
+
+// Wait for asynchronously loaded scene images before frame capture.
+const imageLoads = [];
+scene.traverse((object) => {
+  if (object.userData?.imageReady) imageLoads.push(object.userData.imageReady);
+});
+if (imageLoads.length) await Promise.all(imageLoads);
+
 const post = new Post(renderer, W, H);
 
 window.render = (t) => {

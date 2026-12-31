@@ -1,0 +1,27 @@
+{
+  "version": "2.0",
+  "project": {
+    "title": "",
+    "topic": "",
+    "language": "en",
+    "duration": 900,
+    "fps": 24,
+    "aspectRatio": "16:9",
+    "minimumDuration": 720,
+    "maximumDuration": 1080
+  },
+  "story": {
+    "hook": "",
+    "synopsis": "",
+    "script": "",
+    "ending": ""
+  },
+  "characters": [],
+  "scenes": [],
+  "voiceLines": [],
+  "production": {
+    "status": "draft",
+    "visualStyle": "approved-2d-cartoon",
+    "renderEngine": "threejs-ffmpeg"
+  }
+}

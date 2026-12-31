@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IFVerse · Animasyonlu sahne önizlemesi</title>
+  <style>
+    :root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;background:#080b13;color:#eef0fa}
+    *{box-sizing:border-box}body{margin:0;padding:16px;background:linear-gradient(145deg,#111827,#090b13 60%)}
+    main{max-width:1180px;margin:auto}.stage{position:relative;overflow:hidden;border:1px solid #3e3852;border-radius:16px;background:#111;width:100%;aspect-ratio:16/9;box-shadow:0 20px 70px #0008}
+    canvas{display:block;width:100%;height:100%}.shade{position:absolute;inset:auto 0 0;padding:64px 24px 18px;background:linear-gradient(transparent,#070913d9);pointer-events:none}
+    #sceneTitle{margin:0 0 4px;font-size:clamp(18px,3vw,30px)}#sceneLocation{margin:0;color:#d0cadd}
+    .controls,.scene-list,.quality{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:12px;border:1px solid #29283a;border-radius:12px;background:#10121c}
+    button{border:1px solid #594d72;background:#211b31;color:#f7f2ff;border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer}button:hover{background:#332548}button:disabled{opacity:.55;cursor:not-allowed}
+    input[type=range]{flex:1;min-width:180px;accent-color:#ff8a00}#clock{font-variant-numeric:tabular-nums;min-width:92px;color:#c5bbd9}
+    .scene-list button[aria-current=true]{border-color:#ff8a00;background:#382716}.quality{align-items:stretch}.quality article{flex:1;min-width:190px;padding:10px 12px;border-left:2px solid #6b4d8c}.quality b{display:block;margin-bottom:3px;color:#ffca8a}.quality span,.note{color:#c1bdcc}
+
+    .progress-panel{margin-top:12px;padding:16px;border:1px solid #594477;border-radius:12px;background:#12101d}
+    .progress-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .progress-head strong{color:#ffca8a}
+    #progressPercent{font-size:23px;font-weight:700;color:#ff9b36;font-variant-numeric:tabular-nums}
+    .progress-track{height:10px;margin:12px 0;background:#292438;border-radius:20px;overflow:hidden}
+    #progressBar{height:100%;width:0;background:linear-gradient(90deg,#5a1fa4,#ff8a00);transition:width .25s}
+    #progressStage{margin:0;color:#eee}
+    #progressDetail{margin:5px 0 0;color:#aaa4b9;font-size:13px}
+    #progressError{margin:8px 0 0;color:#ff9c91;white-space:pre-wrap}
+    .audio{margin-top:12px;padding:14px;border:1px solid #29283a;border-radius:12px;background:#10121c}.audio h2{margin:0 0 5px;font-size:17px}.track{display:flex;align-items:center;gap:12px;margin:10px 0}.track span{min-width:60px;color:#d6c9e8}.track audio{width:100%;height:38px}.error{padding:18px;color:#ffb5a9}
+  </style>
+  <script type="importmap">{"imports":{"three":"/engine/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <div class="stage"><canvas id="scene" aria-label="Oynatılabilir animasyonlu sahne önizlemesi"></canvas><div class="shade"><h1 id="sceneTitle">Önizleme hazırlanıyor…</h1><p id="sceneLocation"></p></div></div>
+  <section class="progress-panel" aria-live="polite">
+    <div class="progress-head"><strong>Önizleme hazırlama durumu</strong><span id="progressPercent">0%</span></div>
+    <div class="progress-track"><div id="progressBar"></div></div>
+    <p id="progressStage">Başlatılması bekleniyor…</p>
+    <p id="progressDetail">Henüz işlem başlamadı.</p>
+    <p id="progressError"></p>
+  </section>
+  <div class="controls"><button id="play" type="button">▶ Oynat</button><button id="pause" type="button">Ⅱ Duraklat</button><button id="restart" type="button">↺ Baştan</button><input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Önizleme zamanı"><span id="clock">0:00 / 0:00</span></div>
+  <nav class="scene-list" id="sceneList" aria-label="Sahne seçimi"></nav>
+  <section class="audio"><h2>Seslendirme kontrolü</h2><p id="voiceNote" class="note">Gerçek İngilizce seslendirme denetleniyor…</p><div id="voiceTracks"></div></section>
+  <section class="quality" aria-label="Ayrı kalite kontrolleri"><article><b>Hikâye</b><span id="storyCheck">Metin ve sahne sürekliliği ayrı incelenir.</span></article><article><b>Animasyon</b><span id="animationCheck">Sahne hareketleri hazırlanıyor.</span></article><article><b>Ses</b><span id="audioCheck">Gerçek konuşma dosyası kontrol ediliyor.</span></article><article><b>Video</b><span>Bu oynatıcı animasyon önizlemesidir. Nihai video değerlendirmesi ayrı render çıktısında yapılır.</span></article></section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { createStory } from '/engine/src/story-player.js';
+import { Post } from '/engine/src/post.js';
+import { barPx } from '/engine/src/bars.js';
+
+const params = new URLSearchParams(location.search);
+const projectId = params.get('project');
+THREE.ColorManagement.enabled = false;
+const canvas = document.getElementById('scene');
+const glCanvas = document.createElement('canvas');
+const output = canvas.getContext('2d');
+canvas.width = 960;
+canvas.height = 540;
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(960, 540, false);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+const post = new Post(renderer, 960, 540);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.1, 600);
+let player, story, current = 0, startedAt = 0, running = false, currentAudio = null;
+let sceneStarts = [];
+
+const dom = id => document.getElementById(id);
+function setProgress(percent, stage, detail = '') {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  dom('progressPercent').textContent = `${value}%`;
+  dom('progressBar').style.width = `${value}%`;
+  dom('progressStage').textContent = stage;
+  dom('progressDetail').textContent = detail;
+}
+function showPreviewError(error) {
+  const message = error?.message || String(error);
+  setProgress(0, 'Önizleme hazırlanamadı', 'Hata oluştu; teknik ayrıntı aşağıda.');
+  dom('progressError').textContent = message;
+}
+window.addEventListener('error', event => showPreviewError(event.error || event.message));
+window.addEventListener('unhandledrejection', event => showPreviewError(event.reason));
+setProgress(5, 'Önizleme sayfası açılıyor', 'Proje bağlantısı hazırlanıyor.');
+
+const clock = seconds => { const s = Math.max(0, Math.floor(seconds)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+
+function previewStory(source) {
+  const copy = structuredClone(source);
+  let start = 0;
+  for (const scene of copy.scenes || []) {
+    sceneStarts.push(start);
+    start += Number(scene.duration) || 0;
+  }
+  copy.project.duration = Math.max(1, Number(copy.project?.duration) || start);
+  copy.project.fps = 24;
+  return copy;
+}
+
+function renderAt(time) {
+  current = Math.max(0, Math.min(story.DUR, time));
+  const state = story.frame(current, { scene, cam: camera, renderer, W: 960, H: 540, S: 0.5, fps: 24 }) || {};
+  post.render(scene, camera, state, current);
+  output.globalAlpha = 1;
+  output.drawImage(glCanvas, 0, 0, 960, 540);
+  if (story.overlay) {
+    output.save();
+    output.scale(0.5, 0.5);
+    story.overlay(output, current, { THREE, scene, cam: camera, renderer, W: 960, H: 540, S: 0.5, fps: 24 }, state);
+    output.restore();
+  }
+  const bar = Math.max(31, (Number(barPx(state)) || 62) * 540 / 1080);
+  if (bar > 0) {
+    output.fillStyle = '#000';
+    output.fillRect(0, 0, 960, bar);
+    output.fillRect(0, 540 - bar, 960, bar);
+  }
+  const index = Math.min(storyData.scenes.length - 1, state.sceneIndex || 0);
+  dom('sceneTitle').textContent = storyData.scenes[index]?.title || 'Sahne';
+  dom('sceneLocation').textContent = storyData.scenes[index]?.location || '';
+  dom('seek').value = String(current);
+  dom('clock').textContent = `${clock(current)} / ${clock(story.DUR)}`;
+  for (const button of document.querySelectorAll('#sceneList button')) button.setAttribute('aria-current', Number(button.dataset.scene) === index ? 'true' : 'false');
+  syncSpeech(current, running);
+}
+
+function syncSpeech(time, shouldPlay) {
+  const line = speechLines.find(item => time >= item.start && time < item.end);
+  if (!line || line.audio !== currentAudio) {
+    if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; }
+    currentAudio = line?.audio || null;
+    if (currentAudio && shouldPlay) {
+      const offset = Math.max(0, time - line.start);
+      if (Math.abs(currentAudio.currentTime - offset) > 0.7) currentAudio.currentTime = offset;
+      currentAudio.play().catch(() => {});
+    }
+  } else if (currentAudio && !shouldPlay) currentAudio.pause();
+  else if (currentAudio && currentAudio.paused && shouldPlay) currentAudio.play().catch(() => {});
+}
+
+let storyData, speechLines = [];
+try {
+  if (!projectId) throw new Error('Önizleme proje kimliği eksik.');
+  setProgress(10, 'Proje yükleniyor', 'Hikâye ve proje verileri alınıyor.');
+  const response = await fetch(`/api/projects/${encodeURIComponent(projectId)}`);
+  if (!response.ok) throw new Error(`Proje yüklenemedi (HTTP ${response.status}).`);
+  const job = await response.json();
+  setProgress(22, 'Hikâye verileri kontrol ediliyor', `${job.story?.scenes?.length || 0} sahne ve ${job.story?.characters?.length || 0} karakter bulundu.`);
+  storyData = previewStory(job.story);
+  setProgress(30, 'Sahne hazırlığı başlıyor', 'Karakterler ve arka planlar oluşturuluyor.');
+  player = createStory(storyData, { THREE, scene, cam: camera, renderer, W: 960, H: 540, S: 0.5, fps: 24, base: '', preview: true });
+  await player.setup();
+  setProgress(78, 'Karakterler ve arka planlar hazır', 'Kamera yolları ve sahne hareketleri hazırlanıyor.');
+  story = player;
+  for (const [index, item] of storyData.scenes.entries()) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.dataset.scene = String(index); button.textContent = `${String(index + 1).padStart(2, '0')} · ${item.title}`;
+    button.addEventListener('click', () => { running = false; renderAt(sceneStarts[index]); });
+    dom('sceneList').append(button);
+  }
+  const hasSpeech = job.voiceDemo?.synthetic === false && Object.keys(job.voiceTracks || {}).length > 0;
+  if (hasSpeech) {
+    dom('voiceNote').textContent = `Gerçek yerel Piper konuşması · ${job.voiceDemo.provider}. Zaman çizelgesini oynatınca sahne anlatımı eşzamanlı çalar.`;
+    for (const [index, line] of (job.story.voiceLines || []).entries()) {
+      const audio = document.createElement('audio'); audio.controls = true; audio.preload = 'metadata'; audio.src = `/api/projects/${encodeURIComponent(projectId)}/voice/${encodeURIComponent(line.id)}`;
+      const track = document.createElement('div'); track.className = 'track'; const label = document.createElement('span'); label.textContent = `Sahne ${index + 1}`; track.append(label, audio); dom('voiceTracks').append(track);
+      speechLines.push({ start: index * 2 + .2, end: index * 2 + 1.8, audio });
+    }
+    dom('audioCheck').textContent = `${speechLines.length} gerçek WAV konuşma hattı bulundu.`;
+  } else {
+    dom('voiceNote').textContent = 'Gerçek İngilizce seslendirme henüz yok. Sentetik test tonları konuşma gibi sunulmaz; yerel Piper veya ayrıca etkinleştirilmiş bir sağlayıcı gerekir.';
+    dom('audioCheck').textContent = 'Henüz gerçek ses dosyası yok; ses kalitesi puanlanmadı.';
+  }
+  dom('storyCheck').textContent = `${job.story.scenes.length} sahne · ${job.story.characters.length} sabit karakter kimliği · metin kalitesi insan tarafından incelenmeli.`;
+  const motionNames = [...new Set((job.story.scenes || []).flatMap(item => (item.characterActions || []).map(action => action.action)))];
+  dom('animationCheck').textContent = `${job.story.scenes.length} ayrı kompozisyon · ${motionNames.join(', ')} · kamera geçişleri açık.`;
+  dom('seek').max = String(story.DUR);
+  setProgress(90, 'İlk kare çizilmeye hazırlanıyor', 'Sinematik kamera, ışık ve görüntü efektleri devreye alınıyor.');
+  window.__animatedPreviewReady = true;
+  requestAnimationFrame(() => {
+    try {
+      renderAt(0);
+      setProgress(100, 'Önizleme hazır', 'Sahneler görüntülenebilir. Oynat düğmesini kullanabilirsiniz.');
+    } catch (error) {
+      showPreviewError(error);
+      console.error('İlk kare çizilemedi:', error);
+    }
+  });
+} catch (error) {
+  showPreviewError(error);
+  document.querySelector('main').insertAdjacentHTML('afterbegin', `<p class="error">Animasyon önizlemesi açılamadı: ${String(error.message).replace(/[<>]/g, '')}</p>`);
+  throw error;
+}
+
+dom('play').addEventListener('click', () => { if (current >= story.DUR) current = 0; running = true; startedAt = performance.now() - current * 1000; syncSpeech(current, true); });
+dom('pause').addEventListener('click', () => { running = false; syncSpeech(current, false); });
+dom('restart').addEventListener('click', () => { running = false; syncSpeech(-1, false); renderAt(0); });
+dom('seek').addEventListener('input', event => { running = false; syncSpeech(-1, false); renderAt(Number(event.target.value)); });
+function tick(now) {
+  if (running) {
+    current = ((now - startedAt) / 1000) % story.DUR;
+    renderAt(current);
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener('resize', () => { const box = canvas.getBoundingClientRect(); renderer.setSize(box.width, box.height, false); camera.aspect = box.width / Math.max(1, box.height); camera.updateProjectionMatrix(); });
+window.renderAt = renderAt;
+window.__animatedPreviewDuration = story.DUR;
+window.__animatedPreviewReady = true;
+if (!params.has('capture')) requestAnimationFrame(tick);
+</script>
+</body>
+</html>

@@ -3,7 +3,26 @@
 <head>
 <meta charset="utf-8">
 <title>siluet-stili</title>
-<style>html,body{margin:0;background:#111;overflow:hidden} #out{display:block;width:100vw;margin:auto} #gl{position:absolute;left:-99999px}</style>
+<style>
+html,body{
+margin:0;
+width:100%;
+height:100%;
+background:#111;
+overflow:hidden;
+}
+#out{
+display:block;
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+width:min(100vw,177.7778dvh);
+height:auto;
+aspect-ratio:16/9;
+}
+#gl{position:absolute;left:-99999px}
+</style>
 <script type="importmap">
 { "imports": { "three": "/engine/node_modules/three/build/three.module.js", "three/addons/": "/engine/node_modules/three/examples/jsm/" } }
 </script>

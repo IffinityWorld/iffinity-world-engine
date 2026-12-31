@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "name": "main-character-rig",
+  "canvas": {
+    "width": 405,
+    "height": 1024
+  },
+  "parts": [
+    {
+      "id": "01_back_left_leg",
+      "file": "../01_back_left_leg.png",
+      "x": 95,
+      "y": 621,
+      "pivot": {
+        "x": 51,
+        "y": 143
+      },
+      "layer": 1
+    },
+    {
+      "id": "02_back_right_leg",
+      "file": "../02_back_right_leg.png",
+      "x": 207,
+      "y": 621,
+      "pivot": {
+        "x": 52,
+        "y": 143
+      },
+      "layer": 2
+    },
+    {
+      "id": "03_back_left_arm",
+      "file": "../03_back_left_arm.png",
+      "x": 41,
+      "y": 372,
+      "pivot": {
+        "x": 73,
+        "y": 112
+      },
+      "layer": 3
+    },
+    {
+      "id": "04_back_right_arm",
+      "file": "../04_back_right_arm.png",
+      "x": 239,
+      "y": 372,
+      "pivot": {
+        "x": 72,
+        "y": 112
+      },
+      "layer": 4
+    },
+    {
+      "id": "05_torso",
+      "file": "../05_torso.png",
+      "x": 96,
+      "y": 341,
+      "pivot": {
+        "x": 111,
+        "y": 160
+      },
+      "layer": 5
+    },
+    {
+      "id": "06_head",
+      "file": "../06_head.png",
+      "x": 0,
+      "y": 31,
+      "pivot": {
+        "x": 190,
+        "y": 163
+      },
+      "layer": 6
+    },
+    {
+      "id": "07_front_left_hand",
+      "file": "../07_front_left_hand.png",
+      "x": 38,
+      "y": 566,
+      "pivot": {
+        "x": 47,
+        "y": 60
+      },
+      "layer": 7
+    },
+    {
+      "id": "08_front_right_hand",
+      "file": "../08_front_right_hand.png",
+      "x": 273,
+      "y": 566,
+      "pivot": {
+        "x": 47,
+        "y": 60
+      },
+      "layer": 8
+    },
+    {
+      "id": "09_front_left_foot",
+      "file": "../09_front_left_foot.png",
+      "x": 33,
+      "y": 863,
+      "pivot": {
+        "x": 72,
+        "y": 41
+      },
+      "layer": 9
+    },
+    {
+      "id": "10_front_right_foot",
+      "file": "../10_front_right_foot.png",
+      "x": 227,
+      "y": 863,
+      "pivot": {
+        "x": 73,
+        "y": 41
+      },
+      "layer": 10
+    }
+  ]
+}

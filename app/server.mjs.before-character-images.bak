@@ -1,0 +1,550 @@
+import { matchBackgroundsToScenes } from './core/background-matcher.js';
+import http from 'node:http';
+import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { getProviderConfig, listProviders } from './providers/config.js';
+import { createStoryPlan } from './core/story-plan.js';
+import { validateStory } from './core/validate-story.js';
+import { generateStoryWithUsage } from './providers/generate-story.js';
+import { addRevision, updateRevision, approveVideo } from './core/revision-manager.js';
+import { getBackground, getBackgroundLibrary } from '../engine/src/background-service.js';
+import { startUsageRecord, finishUsageRecord, failUsageRecord } from './core/usage-tracker.js';
+import { validateCharacterManifest } from './core/validate-character-manifest.js';
+
+const PORT = Number(process.env.PORT || 3000);
+const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
+const PUBLIC_DIR = path.join(APP_DIR, 'public');
+
+const jobs = new Map();
+const DATA_DIR = path.join(APP_DIR, 'data');
+const JOBS_FILE = path.join(DATA_DIR, 'projects.json');
+
+async function loadJobs() {
+  await mkdir(DATA_DIR, { recursive: true });
+  try {
+    const saved = JSON.parse(await readFile(JOBS_FILE, 'utf8'));
+    for (const job of saved) jobs.set(job.id, job);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+}
+
+async function saveJobs() {
+  await mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${JOBS_FILE}.tmp`;
+  await writeFile(tempFile, JSON.stringify([...jobs.values()], null, 2));
+  const { rename } = await import('node:fs/promises');
+  await rename(tempFile, JOBS_FILE);
+}
+
+function send(res, status, data) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(data));
+}
+
+async function readBody(req) {
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 100_000) throw new Error('İstek çok büyük.');
+  }
+  return JSON.parse(body);
+}
+
+const server = http.createServer(async (req, res) => {
+  const pathname = new URL(req.url, `http://${req.headers.host}`).pathname;
+
+
+
+  if (req.method === 'GET' && pathname === '/api/characters') {
+    try {
+      const manifestDir = path.resolve(APP_DIR, '../characters/manifests');
+      const libraryDir = path.resolve(APP_DIR, '../characters/library');
+      const files = (await readdir(manifestDir)).filter(name => name.endsWith('.json') && name !== 'character-template.json').sort();
+      const characters = [];
+
+      for (const file of files) {
+        try {
+          const manifest = JSON.parse(await readFile(path.join(manifestDir, file), 'utf8'));
+          const validation = validateCharacterManifest(manifest);
+          const characterPath = path.resolve(libraryDir, manifest.id);
+          const insideLibrary = characterPath.startsWith(libraryDir + path.sep);
+          let libraryExists = false;
+
+          if (insideLibrary) {
+            try {
+              libraryExists = (await stat(characterPath)).isDirectory();
+            } catch {}
+          }
+
+          characters.push({
+            id: manifest.id,
+            name: manifest.name,
+            version: manifest.version,
+            status: manifest.status,
+            valid: validation.valid,
+            errors: validation.errors || [],
+            libraryExists,
+            references: (manifest.references || []).map(ref => ({
+              id: ref.id,
+              available: Boolean(ref.src && libraryExists),
+              approved: ref.approved,
+              src: ref.src
+            })),
+            palette: manifest.identity?.palette || {},
+            rigStatus: manifest.rig?.status || 'unknown'
+          });
+        } catch (error) {
+          characters.push({ file, valid: false, errors: [error.message] });
+        }
+      }
+
+      return send(res, 200, { count: characters.length, characters });
+    } catch (error) {
+      return send(res, 500, { error: error.message });
+    }
+  }
+
+  const characterUpdateMatch = pathname.match(/^\/api\/characters\/([a-z0-9][a-z0-9_-]{1,63})$/);
+  if (req.method === 'PUT' && characterUpdateMatch) {
+    try {
+      const manifestDir = path.resolve(APP_DIR, '../characters/manifests');
+      const manifestPath = path.resolve(manifestDir, `${characterUpdateMatch[1]}.json`);
+
+      if (!manifestPath.startsWith(manifestDir + path.sep)) {
+        return send(res, 400, { error: 'Geçersiz karakter yolu.' });
+      }
+
+      const current = JSON.parse(await readFile(manifestPath, 'utf8'));
+      const body = await readBody(req);
+
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return send(res, 400, { error: 'Güncelleme verisi nesne olmalı.' });
+      }
+
+      const allowed = [
+        'name', 'identity', 'rig', 'canvas',
+        'layers', 'animations', 'attachments', 'metadata'
+      ];
+
+      const unknown = Object.keys(body).filter(key => !allowed.includes(key));
+      if (unknown.length) {
+        return send(res, 400, {
+          error: 'Bu alanlar güncellenemez.',
+          fields: unknown
+        });
+      }
+
+      const updated = structuredClone(current);
+
+      if (body.name !== undefined) updated.name = body.name;
+
+      if (body.identity !== undefined) {
+        if (!body.identity || typeof body.identity !== 'object' || Array.isArray(body.identity)) {
+          return send(res, 400, { error: 'identity nesne olmalı.' });
+        }
+        updated.identity = {
+          ...current.identity,
+          ...body.identity,
+          palette: body.identity.palette === undefined
+            ? current.identity.palette
+            : { ...current.identity.palette, ...body.identity.palette }
+        };
+      }
+
+      for (const key of ['rig', 'canvas', 'layers', 'animations', 'attachments', 'metadata']) {
+        if (body[key] !== undefined) updated[key] = body[key];
+      }
+
+      updated.version = current.version + 1;
+
+      const validation = validateCharacterManifest(updated);
+      if (!validation.valid) {
+        return send(res, 400, {
+          error: 'Karakter güncellemesi doğrulanamadı.',
+          details: validation.errors
+        });
+      }
+
+      await writeFile(manifestPath, JSON.stringify(updated, null, 2) + '\n');
+
+      return send(res, 200, {
+        message: 'Karakter başarıyla güncellendi.',
+        character: updated
+      });
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        return send(res, 404, { error: 'Karakter bulunamadı.' });
+      }
+      return send(res, 500, { error: error.message });
+    }
+  }
+
+  const characterMatch = pathname.match(/^\/api\/characters\/([a-z0-9][a-z0-9_-]{1,63})$/);
+  if (req.method === 'GET' && characterMatch) {
+    try {
+      const manifestDir = path.resolve(APP_DIR, '../characters/manifests');
+      const manifestPath = path.resolve(manifestDir, `${characterMatch[1]}.json`);
+
+      if (!manifestPath.startsWith(manifestDir + path.sep)) {
+        return send(res, 400, { error: 'Geçersiz karakter yolu.' });
+      }
+
+      const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+      const validation = validateCharacterManifest(manifest);
+
+      return send(res, 200, {
+        character: manifest,
+        valid: validation.valid,
+        errors: validation.errors || []
+      });
+    } catch (error) {
+      if (error.code === 'ENOENT') {
+        return send(res, 404, { error: 'Karakter bulunamadı.' });
+      }
+      return send(res, 500, { error: error.message });
+    }
+  }
+
+  if (req.method === 'GET' && pathname === '/api/backgrounds') {
+    try {
+      const items = await getBackgroundLibrary();
+      const backgrounds = await Promise.all(items.map(async item => {
+        const manifest = await getBackground(item.id);
+        return {
+          id: manifest.id,
+          name: manifest.name,
+          version: manifest.version,
+          width: manifest.canvas.width,
+          height: manifest.canvas.height,
+          aspectRatio: manifest.canvas.aspectRatio,
+          image: `/api/backgrounds/${manifest.id}/image`
+        };
+      }));
+      return send(res, 200, { backgrounds });
+    } catch (error) {
+      return send(res, 500, { error: error.message });
+    }
+  }
+
+  const backgroundImageMatch = pathname.match(/^\/api\/backgrounds\/([a-z0-9][a-z0-9-]{1,63})\/image$/);
+  if (req.method === 'GET' && backgroundImageMatch) {
+    try {
+      const manifest = await getBackground(backgroundImageMatch[1]);
+      const imagePath = path.resolve(APP_DIR, '../backgrounds/library', manifest.id, manifest.image.src);
+      const image = await readFile(imagePath);
+      res.writeHead(200, {
+        'Content-Type': 'image/png',
+        'Cache-Control': 'public, max-age=3600'
+      });
+      return res.end(image);
+    } catch {
+      return send(res, 404, { error: 'Arka plan görseli bulunamadı.' });
+    }
+  }
+
+  if (req.method === 'POST' && pathname === '/api/providers/select') {
+    try {
+      const body = await readBody(req);
+      const allowed = ['openai', 'gemini', 'claude'];
+
+      if (!allowed.includes(body.provider)) {
+        return send(res, 400, { error: 'Geçersiz sağlayıcı seçimi.' });
+      }
+
+      process.env.AI_PROVIDER = body.provider;
+      return send(res, 200, {
+        message: 'Yapay zekâ sağlayıcısı değiştirildi.',
+        active: body.provider
+      });
+    } catch (error) {
+      return send(res, 400, { error: error.message });
+    }
+  }
+
+  if (req.method === 'GET' && pathname === '/api/providers') {
+    try {
+      const active = getProviderConfig();
+      return send(res, 200, {
+        active: active.id,
+        providers: listProviders()
+      });
+    } catch (error) {
+      return send(res, 500, { error: error.message });
+    }
+  }
+
+  if (req.method === 'GET' && pathname === '/api/health') {
+    return send(res, 200, { status: 'ok', app: 'ifverse-automation' });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/ai-status') {
+    const config = getProviderConfig();
+    return send(res, 200, {
+      provider: config.id,
+      name: config.name,
+      configured: config.configured,
+      modelConfigured: Boolean(config.model)
+    });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/projects') {
+    try {
+      const body = await readBody(req);
+      const topic = typeof body.topic === 'string' ? body.topic.trim() : '';
+
+      if (topic.length < 10) {
+        return send(res, 400, { error: 'Hikâye konusu en az 10 karakter olmalı.' });
+      }
+
+      const story = createStoryPlan(topic);
+      const validation = validateStory(story);
+
+      if (!validation.valid) {
+        return send(res, 400, { error: 'Taslak doğrulanamadı.', details: validation.errors });
+      }
+
+      const job = {
+        id: randomUUID(),
+        topic,
+        status: 'draft',
+        story,
+        revisions: [],
+        review: { status: 'pending', approved: false, notes: [] },
+        videoVersions: [],
+        createdAt: new Date().toISOString()
+      };
+
+      jobs.set(job.id, job);
+      await saveJobs();
+
+      return send(res, 201, {
+        message: 'Proje ücretli işlem başlatılmadan kaydedildi. Üretim için ayrıca onayınız gereklidir.',
+        job
+      });
+    } catch (error) {
+      return send(res, 400, { error: error.message || 'Geçersiz istek.' });
+    }
+  }
+
+
+
+  const generateMatch = pathname.match(/^\/api\/projects\/([^/]+)\/generate$/);
+  if (req.method === 'POST' && generateMatch) {
+    try {
+      const job = jobs.get(generateMatch[1]);
+      if (!job) return send(res, 404, { error: 'Proje bulunamadı.' });
+
+      if (['queued', 'generating'].includes(job.status)) {
+        return send(res, 409, { error: 'Bu proje zaten üretiliyor.' });
+      }
+
+      if (['story-ready', 'completed'].includes(job.status)) {
+        return send(res, 409, { error: 'Bu projenin hikâyesi zaten üretildi.' });
+      }
+
+      const config = getProviderConfig();
+
+      job.status = 'awaiting-approval';
+      job.error = null;
+      job.costApproval = {
+        required: true,
+        approved: false,
+        provider: config.name,
+        model: config.model || 'Henüz yapılandırılmadı',
+        providerConfigured: config.configured,
+        modelConfigured: Boolean(config.model),
+        estimatedCost: null,
+        costDisclosure: 'Güncel fiyat ve kullanılacak kredi miktarı doğrulanamadı. API kullanımı ücret veya kredi tüketebilir. API anahtarı ve model yapılandırılmadan üretim başlatılamaz.'
+      };
+      await saveJobs();
+
+      return send(res, 202, {
+        message: 'Üretim ücret onayınızı bekliyor.',
+        costApproval: job.costApproval,
+        job
+      });
+    } catch (error) {
+      return send(res, 500, { error: error.message || 'Üretim başlatılamadı.' });
+    }
+  }
+
+  const confirmMatch = pathname.match(/^\/api\/projects\/([^/]+)\/confirm-generation$/);
+  if (req.method === 'POST' && confirmMatch) {
+    try {
+      const job = jobs.get(confirmMatch[1]);
+      if (!job) return send(res, 404, { error: 'Proje bulunamadı.' });
+
+      const body = await readBody(req);
+      if (body.approved !== true) {
+        return send(res, 400, { error: 'Ücretli üretim için açık onay gerekli.' });
+      }
+      if (job.status !== 'awaiting-approval' || job.costApproval?.approved) {
+        return send(res, 409, { error: 'Proje üretim onayı beklemiyor veya daha önce onaylandı.' });
+      }
+
+      const config = getProviderConfig();
+      if (!config.configured || !config.model) {
+        return send(res, 409, {
+          error: 'Üretim başlatılmadı. Önce seçili sağlayıcının API anahtarı ve model adı yapılandırılmalı.',
+          providerConfigured: config.configured,
+          modelConfigured: Boolean(config.model)
+        });
+      }
+
+      job.costApproval.approved = true;
+      job.costApproval.approvedAt = new Date().toISOString();
+      job.status = 'queued';
+      await saveJobs();
+      void runStoryGeneration(job);
+
+      return send(res, 202, {
+        message: 'Onay alındı. Üretim başlatıldı.',
+        job
+      });
+    } catch (error) {
+      return send(res, 400, { error: error.message || 'Onay işlenemedi.' });
+    }
+  }
+
+  // Sahneye düzeltme ekle
+  const revisionCreateMatch = pathname.match(/^\/api\/projects\/([^/]+)\/revisions$/);
+  if (req.method === 'POST' && revisionCreateMatch) {
+    try {
+      const job = jobs.get(revisionCreateMatch[1]);
+      if (!job) return send(res, 404, { error: 'Proje bulunamadı.' });
+
+      const body = await readBody(req);
+      const sceneExists = job.story?.scenes?.some(scene => scene.id === body.sceneId);
+      if (!sceneExists) return send(res, 404, { error: 'Sahne bulunamadı.' });
+
+      const revision = addRevision(job, body.sceneId, body.description);
+      await saveJobs();
+      return send(res, 201, { message: 'Düzeltme kaydedildi.', revision, review: job.review });
+    } catch (error) {
+      return send(res, 400, { error: error.message });
+    }
+  }
+
+  // Düzeltme durumunu güncelle
+  const revisionUpdateMatch = pathname.match(/^\/api\/projects\/([^/]+)\/revisions\/([^/]+)$/);
+  if (req.method === 'PATCH' && revisionUpdateMatch) {
+    try {
+      const job = jobs.get(revisionUpdateMatch[1]);
+      if (!job) return send(res, 404, { error: 'Proje bulunamadı.' });
+
+      const body = await readBody(req);
+      const revision = updateRevision(job, revisionUpdateMatch[2], body.status);
+      await saveJobs();
+      return send(res, 200, { message: 'Düzeltme durumu güncellendi.', revision });
+    } catch (error) {
+      return send(res, 400, { error: error.message });
+    }
+  }
+
+  // Ön izleme videosunu onayla
+  const approvalMatch = pathname.match(/^\/api\/projects\/([^/]+)\/approve$/);
+  if (req.method === 'POST' && approvalMatch) {
+    try {
+      const job = jobs.get(approvalMatch[1]);
+      if (!job) return send(res, 404, { error: 'Proje bulunamadı.' });
+
+      const body = await readBody(req);
+      const video = approveVideo(job, body.version);
+      await saveJobs();
+      return send(res, 200, { message: 'Video onaylandı.', video });
+    } catch (error) {
+      return send(res, 400, { error: error.message });
+    }
+  }
+
+  if (req.method === 'GET' && pathname.startsWith('/api/projects/')) {
+    const id = pathname.split('/').pop();
+    const job = jobs.get(id);
+    return job ? send(res, 200, job) : send(res, 404, { error: 'Proje bulunamadı.' });
+  }
+
+  if (req.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
+    try {
+      const html = await readFile(path.join(PUBLIC_DIR, 'index.html'));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(html);
+    } catch {
+      res.writeHead(404);
+      return res.end('Panel bulunamadı.');
+    }
+  }
+
+  send(res, 404, { error: 'Not found' });
+});
+
+await loadJobs();
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Ifverse Automation: http://localhost:${PORT}`);
+});
+
+async function runStoryGeneration(job) {
+  try {
+    job.status = 'generating';
+    job.error = null;
+    await saveJobs();
+
+    const config = getProviderConfig();
+    const usageRecord = startUsageRecord(
+      job,
+      'story-generation',
+      config.name,
+      config.model
+    );
+    await saveJobs();
+
+    let story;
+    try {
+      const result = await generateStoryWithUsage(job.topic);
+      story = result.story;
+
+      finishUsageRecord(usageRecord, {
+        usage: result.usage,
+        note: result.usage
+          ? 'Token kullanımı sağlayıcı yanıtından alındı. Gerçek maliyet ve hesap bakiyesi sağlayıcı tarafından bu yanıtta bildirilmedi.'
+          : 'Sağlayıcı yanıtında token kullanım bilgisi bulunamadı. Maliyet ve bakiye doğrulanamadı.'
+      });
+      await saveJobs();
+    } catch (error) {
+      failUsageRecord(usageRecord, error);
+      await saveJobs();
+      throw error;
+    }
+
+    const backgroundPlan = await matchBackgroundsToScenes(story.scenes ?? []);
+
+    story.backgroundPlan = {
+      status: backgroundPlan.every(item => item.status === 'matched')
+        ? 'matched'
+        : 'needs-generation',
+      totalScenes: backgroundPlan.length,
+      matched: backgroundPlan.filter(item => item.status === 'matched').length,
+      needsGeneration: backgroundPlan.filter(item => item.status === 'needs-generation').length,
+      assignments: backgroundPlan
+    };
+
+    story.scenes = (story.scenes ?? []).map(scene => ({
+      ...scene,
+      backgroundAssignment:
+        backgroundPlan.find(item => item.sceneId === scene.id) ?? null
+    }));
+
+    job.story = story;
+    job.status = 'story-ready';
+    job.storyGeneratedAt = new Date().toISOString();
+    await saveJobs();
+  } catch (error) {
+    job.status = 'failed';
+    job.error = error.message || 'Hikâye üretilemedi.';
+    job.failedAt = new Date().toISOString();
+    await saveJobs();
+  }
+}
