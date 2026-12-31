@@ -73,6 +73,11 @@ function sparks(g, x, y, age, seed, n, speed) {
 function cityFx(t, ax, bx) {
   fx.draw((g, X, Y, u) => {
     const age = t - HIT;
+    const rr = rng(77); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.lineCap = 'round';   // ciseleyen yagmur
+    for (let i = 0; i < 70; i++) {
+      const x = rr() * 18 - 9, y = 6.5 - ((rr() * 7 + t * (5 + rr() * 3)) % 7);
+      g.beginPath(); g.moveTo(X(x), Y(y)); g.lineTo(X(x - .045), Y(y - .22)); g.stroke();
+    }
     if (t >= L.a1.start && age < 0) {          // otobus: hiz cizgileri + islak yoldan sicrayan su
       g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 6; g.lineCap = 'round';
       for (let i = 0; i < 7; i++) { const y = .5 + i * .45, o = (t * 9 + i * 1.7) % 2; g.beginPath(); g.moveTo(X(bx + 7.6 + o), Y(y)); g.lineTo(X(bx + 8.6 + o + (i % 3) * .4), Y(y)); g.stroke(); }

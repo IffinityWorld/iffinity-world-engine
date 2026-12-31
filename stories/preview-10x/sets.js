@@ -7,9 +7,9 @@ function box(g, x, y, w, h, r, fill, lw = 8) { rrect(g, x, y, w, h, r); g.fillSt
 export function city(scene) {
   const G = [];
   G.push(card(scene, 70, 30, (g, w, h) => {      // gunduz gokyuzu
-    g.fillStyle = vgrad(g, 0, 0, h, [[0, '#79c3f0'], [.55, '#d3eefb'], [1, '#f4f1e6']]); g.fillRect(0, 0, w, h);
-    const r = rng(3); g.fillStyle = 'rgba(255,255,255,.9)';
-    for (let i = 0; i < 9; i++) { const x = r() * w, y = h * (.12 + r() * .25); for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(x + j * 45, y - (j % 2) * 18, 55, 30, 0, 0, 7); g.fill(); } }
+    g.fillStyle = vgrad(g, 0, 0, h, [[0, '#8fb4cf'], [.55, '#d6e6ee'], [1, '#f1f1ea']]); g.fillRect(0, 0, w, h);
+    const r = rng(3); g.fillStyle = 'rgba(238,243,247,.92)';
+    for (let i = 0; i < 14; i++) { const x = r() * w, y = h * (.12 + r() * .25); for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(x + j * 45, y - (j % 2) * 18, 55, 30, 0, 0, 7); g.fill(); } }
   }, { px: 40, pos: [0, 4, -18], order: -100 }));
   const row = (z, W, H, y, cols, seed, order, px, blur) => G.push(card(scene, W, H, (g, w, h) => {
     const r = rng(seed); let x = -20; g.filter = `blur(${blur}px)`;
@@ -32,8 +32,16 @@ export function city(scene) {
     const u = h / 5;
     g.fillStyle = '#d8d2c4'; g.fillRect(0, 0, w, u * .5); g.fillStyle = INK; g.fillRect(0, u * .5, w, 6);
     g.fillStyle = vgrad(g, 0, u * .5, h, [[0, '#8b919b'], [1, '#666c77']]); g.fillRect(0, u * .5 + 6, w, h);
-    const r = rng(5); g.fillStyle = 'rgba(190,225,250,.45)';
-    for (let i = 0; i < 26; i++) { g.beginPath(); g.ellipse(r() * w, u * (.8 + r() * 1.6), 50 + r() * 130, 5 + r() * 10, 0, 0, 7); g.fill(); }
+    const r = rng(5), tints = ['210,232,248', '245,225,185', '190,215,225', '235,190,165'];
+    for (let i = 0; i < 90; i++) {                 // binalarin islak yoldaki dikey yansimalari
+      const x = r() * w, y = u * (.58 + r() * .25), len = u * (.5 + r() * 1.6), bw = 12 + r() * 46, c = tints[i % 4];
+      g.fillStyle = vgrad(g, 0, y, y + len, [[0, `rgba(${c},.42)`], [1, `rgba(${c},0)`]]); g.fillRect(x, y, bw, len);
+    }
+    for (let i = 0; i < 16; i++) {                 // su birikintileri
+      const x = r() * w, y = u * (.95 + r() * 1.5), rx = 90 + r() * 190, ry = 12 + r() * 17;
+      g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = 'rgba(200,228,248,.7)'; g.fill();
+      g.beginPath(); g.ellipse(x, y, rx * .55, ry * .5, 0, 0, 7); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.75)'; g.stroke();
+    }
     g.fillStyle = '#fbf6e6'; for (let x = 40; x < w; x += u * 1.6) g.fillRect(x, u * 1.65, u * .8, u * .09);
   }, { px: 100, pos: [0, 0.42 - 2.5, -0.35], order: -10 }));
   return G;

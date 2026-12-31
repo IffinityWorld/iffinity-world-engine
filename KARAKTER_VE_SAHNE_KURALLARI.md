@@ -14,3 +14,10 @@
 - Gozler referanstaki gibi: dolu siyah uzun oval ve ustunde duz kas cizgisi; goz aki yok.
 - Yuz ifadesi olaya gore degisir (neutral, surprised, determined, strain, worried, happy).
 - Sinema bantlari: normalde 62 px; yalnizca ana karakterin gucu basindayken 128 px (engine/src/bars.js).
+
+## 3 boyut, kamera ve sinema bandi (31 Aralik 2026 geri bildirimi)
+- Karakterler ve arka plan 3 boyutlu. Onayli cizimler DEGISMEZ; hacim `engine/src/volume.js` ile cizimin kendisinden uretilir.
+- Sinema bandi kapaninca fon koyulasir, acilinca aydinlanir; gecisler yumusak (kapanma 0,6 sn, acilma 0,8 sn). Karakterler kararmaz.
+- Ana karakter on planda: yakin plan ve yumusak kamera hareketleri. Oranlar bozulmaz (karakter buyutulmez, kamera yaklasir).
+- Arka plan orta tonda ve bulanik; ne cok aydinlik ne karakter kadar koyu veya mor.
+- Acilis duzeni (analiz/script.md): guc is basinda, tanik, sayi karsilastirmasi (ekranda), baslik sorusu.
