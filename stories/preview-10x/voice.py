@@ -1,0 +1,53 @@
+"""Ilk iki sahnenin seslendirmesi (yerel Piper, ucretsiz) + zamanlama.
+  python voice.py <libritts-high.onnx>
+Cikti: voice/satir/*.wav, voice/satirlar.json, timeline.json
+"""
+import json, sys, wave, subprocess, pathlib
+import numpy as np
+from piper import PiperVoice, SynthesisConfig
+
+HERE = pathlib.Path(__file__).resolve().parent
+# id, konusmaci, sonrasindaki bosluk (sn), metin  (story.json sahne 1-2 metni)
+LINES = [
+    ('a1', 'narrator', 0.35, 'A bus skidded toward a child.'),
+    ('a2', 'narrator', 0.45, 'Alex stepped into its path, before anyone could move.'),
+    ('e1', 'eli',      0.35, 'Help! Somebody, please!'),
+    ('a3', 'narrator', 0.40, 'He caught the front bumper with one hand, shoes scraping across the rain-slick road.'),
+    ('a4', 'narrator', 0.90, 'The bus stopped inches from the boy.'),
+    ('a5', 'narrator', 0.50, 'The crowd stared, and Alex stared at his own hand.'),
+    ('a6', 'narrator', 1.10, 'A witness whispered that the vehicle had weighed several tons.'),
+    ('b1', 'narrator', 0.45, 'At the clinic, doctors repeated the test three times.'),
+    ('b2', 'narrator', 0.50, "The machine showed force far beyond an ordinary adult's limit."),
+    ('b3', 'narrator', 0.60, 'Alex lifted the test rig carefully, but its support frame bent anyway.'),
+    ('b4', 'narrator', 0.60, 'The doctor lowered his clipboard.'),
+    ('b5', 'narrator', 1.50, 'Nobody could explain what had changed, or what it might cost.'),
+]
+# LibriTTS konusmaci numarasi, perde carpani, hiz (length_scale)
+VOICES = {'narrator': (6, 1.0, 1.18), 'eli': (60, 1.16, 1.0)}
+
+model = sys.argv[1]
+piper = PiperVoice.load(model, config_path=model + '.json')
+out = HERE / 'voice/satir'
+timeline, t = [], 3.4
+for lid, who, gap, text in LINES:
+    sid, pitch, ls = VOICES[who]
+    raw = out / f'{lid}.raw.wav'
+    with wave.open(str(raw), 'wb') as w:
+        piper.synthesize_wav(text, w, syn_config=SynthesisConfig(speaker_id=sid, length_scale=ls))
+    af = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,aresample=48000'
+    if pitch != 1.0:
+        af += f',asetrate={int(48000*pitch)},aresample=48000,atempo={1/pitch:.4f}'
+    dst = out / f'{lid}.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(raw), '-af', af, '-ac', '1', str(dst)], check=True)
+    raw.unlink()
+    w = wave.open(str(dst)); sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(float) / 32768
+    dur = len(x) / sr
+    env = [float(np.sqrt(np.mean(x[i:i + sr // 24] ** 2))) for i in range(0, len(x), sr // 24)]
+    peak = max(env) or 1
+    timeline.append(dict(id=lid, who=who, start=round(t, 3), end=round(t + dur, 3), text=text,
+                         mouth=[round(v / peak, 2) for v in env]))
+    t += dur + gap
+json.dump(dict(dur=round(t + 2.5, 2), lines=timeline), open(HERE / 'timeline.json', 'w'), indent=1)
+json.dump([dict(id=l['id'], kim=l['who']) for l in timeline], open(HERE / 'voice/satirlar.json', 'w'))
+print('sure', round(t + 2.5, 2), [(l['id'], l['start']) for l in timeline])
