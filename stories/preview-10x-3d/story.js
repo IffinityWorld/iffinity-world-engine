@@ -4,6 +4,7 @@ import { expressionAt, blinkAt } from '/engine/src/expression.js';
 import { createToon } from '/engine/src/toon.js';
 import { createExtra, crowdSpec, DOCTOR } from '/engine/src/extra.js';
 import { volumize } from '/engine/src/volume.js';
+import { cameraState } from '/engine/src/director.js';
 import { loadFonts, drawTitle, CHANNEL_NAME } from '/engine/src/fonts.js';
 import { BARS } from '/engine/src/bars.js';
 import { ramp, ease, smoother, lerp, rng } from '/engine/src/layer.js';
@@ -26,7 +27,11 @@ export const CUES = [
   { t: L.a5.start, s: 'murmur', end: L.a6.end }, { t: L.t1.start, s: 'boom' }, { t: CLINIC, s: 'room', end: DUR }, { t: L.b2.start + .4, s: 'beeps', end: L.b2.end }, { t: BEND, s: 'creak' },
   ...TIGHT.flatMap(([a, b]) => [{ t: a, s: 'dar' }, { t: b, s: 'ac' }]),
 ];
-const CROWD = [[-5.0, -1.6, 1], [-4.2, -2.2, -1], [-3.4, -1.5, 1], [-2.6, -2.1, 1], [-1.0, -1.8, 1]];
+const CROWD = [[-5.1, -2.5, 1], [-4.3, -3.1, -1], [-3.4, -2.4, 1], [-2.5, -3.0, 1], [-.7, -2.7, 1]];
+const at = (id, k) => L[id].start + (L[id].end - L[id].start) * k;       // satirin k oranindaki an
+const HANDS = at('a5', .42);                                             // "...and Alex stared at his own hand"
+const FLEX = at('n1', .5);                                               // "Now, he was ten times stronger"
+const gest = (t, name, a, b) => { const k = smoother(ramp(t, a, a + .5)) * (1 - smoother(ramp(t, b - .4, b))); return k > .03 ? { name, k } : null; };
 
 let alex, eli, doctor, crowd = [], city, clinic, bus, testRig, fx, V = {};
 
@@ -59,58 +64,50 @@ const heroX = t => {
 const busFront = t => {
   if (t >= HIT) return 1.37 - ease(ramp(t, HIT, HIT + 1.3));
   const k = ramp(t, L.a1.start, HIT);
-  return lerp(7.8, 1.37, 1 - Math.pow(1 - k, 1.7));
+  return lerp(5.8, 1.37, 1 - Math.pow(1 - k, 1.7));
 };
 
 // ---------------------------------------------------------------- kamera
-// [t, bakis x (sayi ya da fonksiyon), bakis y, uzaklik, yorunge acisi (derece), kamera yuksekligi (bakisa gore), gecis sn]
 const hx = d => t => heroX(t) + d;
+const S = (t, x, y, d, yaw, h, ease) => ({ t, x, y, d, yaw, h, ease });
 const SHOTS = [
-  [0, 1.3, 1.5, 9.2, -13, .5, 0],
-  [L.a2.start + .2, t => Math.max(-2.2, heroX(t) + 1.0), 1.35, 6.8, 9, .3, 1.1],
-  [L.e1.start, -.45, 1.2, 5.6, -7, .25, .9],
-  [L.a3.start + .1, .7, 1.4, 6.6, -18, -.35, .9],
-  [HIT + .35, hx(.45), 1.3, 6.1, -11, -.25, .7],
-  [L.a4.start + .2, .1, 1.35, 6.0, 8, .2, 1.3],
-  [L.w1.start, -.8, 1.3, 6.0, 14, .3, 1.0],
-  [L.a5.start + .1, -1.7, 1.45, 8.6, -2, .55, 1.2],
-  [L.a5.start + 1.9, hx(.15), 1.5, 4.9, -12, .15, 1.2],
-  [L.a6.start + .1, -1.3, 1.4, 7.8, 8, .5, 1.3],
-  [L.n1.start, hx(1.15), 1.3, 5.8, -15, .15, 1.2],
-  [L.t1.start - .1, hx(0), 1.6, 7.4, 2, .35, 1.3],
-  [CLINIC, -1.6, 1.45, 7.6, 9, .45, 0],
-  [L.b2.start + .2, hx(.9), 1.5, 6.3, -6, .25, 1.4],
-  [L.b3.start + .2, hx(.75), 1.35, 6.0, -15, -.2, 1.3],
-  [BEND + .2, hx(.8), 1.45, 5.4, -8, -.25, .8],
-  [L.b4.start + .2, -.6, 1.45, 6.6, 9, .35, 1.3],
-  [L.b5.start + 2.2, hx(.35), 1.45, 5.5, -13, .15, 2.0],
+  S(0, 1.2, 1.55, 9.8, -13, .5, 0),
+  S(at('a1', .75), .9, 1.35, 8.0, -9, .3, 1.4),                          // cocuk ve yaklasan otobus
+  S(L.a2.start + .5, t => Math.max(-2.0, heroX(t) + .8), 1.35, 6.4, 9, .3, 1.1),
+  S(L.e1.start + .15, -1.55, 1.38, 3.6, 6, .05, .7),                        // Eli'nin yuzu
+  S(L.a3.start + .15, .5, 1.4, 6.6, -18, -.35, .8),
+  S(HIT + .35, hx(.45), 1.3, 5.9, -11, -.25, .7),
+  S(L.a4.start + .4, -.3, 1.3, 6.0, 7, .2, 1.3),
+  S(L.w1.start + .1, -.75, 1.35, 5.4, 13, .2, 1.0),
+  S(L.a5.start + .1, -2.3, 1.45, 8.4, -2, .55, 1.0),                       // kalabalik netlesir
+  S(HANDS + .15, hx(-.3), 1.62, 3.5, -10, .05, .9),                        // eller ve yuz
+  S(L.a6.start + .35, -3.0, 1.45, 5.0, 9, .3, 1.4),                        // fisildayan tanik
+  S(L.n1.start + .1, hx(1.15), 1.4, 5.6, -12, .15, 1.2),
+  S(FLEX + .1, hx(.6), 1.6, 3.9, -16, -.05, .8),                           // pazi
+  S(L.t1.start, hx(0), 1.6, 7.4, 2, .35, 1.3),
+  S(CLINIC, -1.6, 1.45, 7.4, 9, .45, 0),
+  S(L.b2.start + .3, hx(1.35), 1.5, 6.2, -6, .25, 1.4),
+  S(L.b3.start + .3, hx(.75), 1.35, 5.8, -15, -.2, 1.2),
+  S(BEND + .15, hx(.6), 1.5, 4.9, -8, -.25, .8),
+  S(L.b4.start + .25, -2.4, 1.45, 4.4, 10, .2, 1.1),                       // doktor
+  S(L.b5.start + 1.0, hx(.1), 1.65, 3.4, -10, .05, 1.8),                   // Alex'in yuzu
 ];
-function shotAt(i, t) {
-  const [t0, x, y, d, yaw, h] = SHOTS[i];
-  const hold = Math.max(0, t - t0);
-  return { x: typeof x === 'function' ? x(t) : x, y, d: d * Math.pow(.988, Math.min(hold, 5)), yaw: yaw + hold * .7 * (yaw < 0 ? 1 : -1), h };
-}
 function camera(cam, t) {
-  let i = 0; while (i + 1 < SHOTS.length && SHOTS[i + 1][0] - SHOTS[i + 1][6] / 2 <= t) i++;
-  let s = shotAt(i, t);
-  const dur = SHOTS[i][6], start = SHOTS[i][0] - dur / 2;
-  if (i && dur && t < start + dur) {
-    const a = shotAt(i - 1, t), e = smoother((t - start) / dur);
-    for (const k in s) s[k] = lerp(a[k], s[k], e);
-  }
+  const s = cameraState(SHOTS, t);
   const yaw = s.yaw * Math.PI / 180, age = t - HIT, b = t - BEND;
   const shake = (age >= 0 && age < .5 ? (1 - age / .5) * .09 : 0) + (b >= 0 && b < .3 ? (1 - b / .3) * .04 : 0);
   const sx = shake * Math.sin(t * 90), sy = shake * Math.cos(t * 71);
-  s.d *= 1 + .17 * tightSoft(t); s.y -= .12;          // dar bantta ayaklar kesilmesin
-  cam.position.set(s.x + Math.sin(yaw) * s.d + sx, s.y + s.h + sy, Math.cos(yaw) * s.d);
-  cam.up.set(0, 1, 0); cam.lookAt(s.x + sx, s.y + sy, 0); cam.fov = 32; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  return { ...s, rad: yaw };
+  const d = s.d * (1 + .17 * tightSoft(t)), y = s.y - .12;                 // dar bantta ayaklar kesilmesin
+  cam.position.set(s.x + Math.sin(yaw) * d + sx, y + s.h + sy, Math.cos(yaw) * d);
+  cam.up.set(0, 1, 0); cam.lookAt(s.x + sx, y + sy, 0); cam.fov = 32; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  return { rad: yaw };
 }
 
 // yuz ifadeleri
-const ALEX_FACE = [[L.a2.start, 'determined'], [HIT, 'strain'], [HIT + 1.3, 'determined'], [L.a5.start, 'surprised'], [L.a5.start + 1.9, 'worried'],
-  [L.n1.start + 1.6, 'determined'], [CLINIC, 'neutral'], [L.b2.start + .8, 'surprised'], [L.b3.start, 'determined'], [BEND, 'surprised'], [BEND + 1.2, 'worried']];
-const ELI_FACE = [[L.a1.start + .4, 'surprised'], [HIT + 1.5, 'neutral'], [L.a4.start + .8, 'happy'], [L.w1.start, 'surprised'], [L.w1.end + .4, 'happy']];
+const ALEX_FACE = [[L.a2.start, 'determined'], [HIT, 'strain'], [HIT + 1.3, 'determined'], [L.a5.start, 'surprised'], [HANDS, 'shocked'],
+  [L.n1.start, 'neutral'], [FLEX, 'proud'], [L.t1.start, 'determined'], [CLINIC, 'neutral'], [L.b2.start + .8, 'surprised'], [L.b3.start, 'determined'],
+  [BEND, 'shocked'], [BEND + 1.4, 'worried'], [L.b5.start + 1.2, 'shocked'], [L.b5.start + 2.6, 'worried']];
+const ELI_FACE = [[L.a1.start + .5, 'surprised'], [L.e1.start - .3, 'terrified'], [HIT + 1.6, 'surprised'], [L.a4.start + .9, 'happy'], [L.w1.start, 'shocked'], [L.w1.end + .5, 'happy']];
 const show = (list, v) => list.forEach(m => { m.visible = v; });
 
 // ---------------------------------------------------------------- efektler
@@ -174,9 +171,10 @@ function cityShot(t, rad) {
   const running = run > 0 && run < 1;
   const arm = -88 * ease(ramp(t, HIT - .35, HIT - .05)) + 70 * ease(ramp(t, L.a5.start + .2, L.a5.start + .9));
   alex.setVisible(t >= L.a2.start);
-  alex.set({ x: ax, t, walking: running, phase: (lerp(-8.2, 0.9, run) + 8.2) / (alex.cycleLength * 1.25),
+  const hands = gest(t, 'look', HANDS - .1, L.a6.end), flex = gest(t, 'flex', FLEX - .1, L.t1.start + .1);
+  alex.set({ x: ax, t, gesture: hands || flex, flip: t >= HANDS - .1 && t < L.n1.start - .2, walking: running, phase: (lerp(-8.2, 0.9, run) + 8.2) / (alex.cycleLength * 1.25),
     lean: running ? .16 : t >= HIT && t < HIT + 1.3 ? .2 : 0, spread: t >= HIT - .4 && t < L.a5.start ? 55 : 0,
-    armAngle: t >= HIT - .35 ? arm : null, expr: expressionAt(ALEX_FACE, t), blink: blinkAt(t, 1) });
+    armAngle: t >= HIT - .35 && t < HANDS ? arm : null, expr: expressionAt(ALEX_FACE, t), blink: blinkAt(t, 1) });
   bus.position.set(bx + 3.95, 1.98 + (t < HIT ? Math.sin(t * 31) * .012 : 0), 0);
   const jolt = ramp(t, HIT, HIT + .9);
   bus.rotation.z = jolt > 0 && jolt < 1 ? -Math.sin(jolt * Math.PI) * .05 : 0;
@@ -185,11 +183,12 @@ function cityShot(t, rad) {
   const who = [L.e1, L.w1].find(l => t >= l.start && t < l.end);
   const m = who ? who.mouth[Math.floor((t - who.start) * FPS)] ?? 0 : 0;
   eli.setVisible(true);
-  eli.set({ x: -1.75, z: -.75, t, expr: expressionAt(ELI_FACE, t), blink: blinkAt(t, 2), view: 'side', mouth: m, lean: t > L.a1.start + .6 && t < HIT ? -.07 : 0, squash: who ? 1 + m * .02 : 1 });
-  const crowdOn = t >= L.a5.start - .45;
+  const fear = gest(t, 'panic', L.e1.start - .35, HIT + 1.7);
+  eli.set({ x: lerp(-1.35, -2.3, ease(ramp(t, L.w1.end, L.a5.start + .3))) + (fear ? Math.sin(t * 43) * .012 : 0), z: -.75, t, gesture: fear, expr: expressionAt(ELI_FACE, t), blink: blinkAt(t, 2), view: 'side', mouth: m, lean: fear ? -.1 * fear.k : 0, squash: who ? 1 + m * .02 : 1 });
+  const crowdOn = true;
   crowd.forEach((c, i) => {
     const [x, z, face] = CROWD[i]; c.setVisible(crowdOn);
-    if (crowdOn) c.set({ x, z, t: t + i, blink: blinkAt(t, i + 3), expr: t < L.a6.start ? 'surprised' : 'neutral', facing: face, mouth: t >= L.a6.start && t < L.a6.end && i === 2 ? Math.abs(Math.sin(t * 11)) * .5 : 0 });
+    if (crowdOn) c.set({ x, z, t: t + i, blink: blinkAt(t, i + 3), expr: t >= HIT && t < L.a6.start ? 'surprised' : 'neutral', facing: i === 3 && t >= L.a6.start ? -1 : face, mouth: t >= L.a6.start && t < L.a6.end && i === 2 ? Math.abs(Math.sin(t * 11)) * .7 : 0 });
   });
   cityFx(t, ax, bx);
 }
@@ -224,12 +223,15 @@ export function frame(t, ctx) {
     m.rotation.y = m === testRig ? 0 : c.rad * .45;
     v.update();
   }
-  const heroOn = alex.mesh.visible ? alex.mesh.position.x : -1.75;
+  const heroOn = alex.mesh.visible && !(t >= L.a6.start && t < L.n1.start) ? alex.mesh.position.x : alex.mesh.visible ? -3.2 : -1.35;
   const focus = Math.hypot(ctx.cam.position.x - heroOn, ctx.cam.position.z);
+  // kalabalik bastan beri orada ve bulanik; "the crowd stared" cumlesinde netlesir
+  const sharp = smoother(ramp(t, L.a5.start - .2, L.a5.start + .6)) * (1 - smoother(ramp(t, HANDS - .2, HANDS + .5)))
+    + smoother(ramp(t, L.a6.start - .2, L.a6.start + .5)) * (1 - smoother(ramp(t, L.n1.start - .3, L.n1.start + .3)));
   const dip = 1 - smoother(ramp(Math.abs(t - CLINIC), 0, .55));
   return {
     bars: BARS.rest, barsTight: BARS.tight, tight, tightGrade: 0,
-    focus, range: 2.6 - .8 * tight, coc: 9 + 3 * tight + 4 * card, nearK: 1,
+    focus, range: lerp(1.5 - .3 * tight, 7, Math.min(1, sharp)), coc: lerp(14 + 2 * tight + 4 * card, 1.5, Math.min(1, sharp)), nearK: 1,
     bloom: .22, bloomAt: .86, vignette: .3 + .22 * tight, grain: .008, sat: 1.04, contrast: 1.04,
     flash: t >= HIT && t < HIT + .25 ? .25 * (1 - (t - HIT) / .25) : 0,
     fade: Math.max(1 - ramp(t, 0, .6), dip, ramp(t, DUR - 1.1, DUR - .1)),
@@ -249,7 +251,21 @@ function compare(g, t) {      // sayi karsilastirmasi karti
   g.restore();
 }
 
+function meter(g, t) {       // "force far beyond an ordinary adult's limit"
+  const a = smoother(ramp(t, L.b2.start + .2, L.b2.start + .7)) * (1 - smoother(ramp(t, L.b2.end + .1, L.b2.end + .5)));
+  if (a <= 0) return;
+  const k = smoother(ramp(t, L.b2.start + .7, L.b2.end - .4)), x = 1180 + (1 - a) * 120, over = k > .55;
+  g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(14,22,38,.9)'; g.beginPath(); g.roundRect(x, 260, 600, 300, 26); g.fill();
+  g.textAlign = 'left'; g.font = '40px "Fredoka"'; g.fillStyle = '#f4ead2'; g.fillText('FORCE TEST', x + 40, 330);
+  g.fillStyle = '#35435a'; g.beginPath(); g.roundRect(x + 40, 380, 520, 60, 14); g.fill();
+  g.fillStyle = over ? '#ff5a4a' : '#ffa23a'; g.beginPath(); g.roundRect(x + 40, 380, 40 + 480 * k, 60, 14); g.fill();
+  g.fillStyle = '#fff'; g.fillRect(x + 40 + 270, 366, 6, 88); g.font = '28px "Fredoka"'; g.fillStyle = '#c3cfdc'; g.fillText('ADULT LIMIT', x + 250, 494);
+  if (k > .97) { g.font = '48px "Fredoka"'; g.fillStyle = '#ff5a4a'; g.fillText('OFF THE SCALE', x + 40, 545); }
+  g.restore();
+}
+
 export function overlay(g, t, ctx, look) {
+  meter(g, t);
   const inset = (BARS.tight - BARS.rest) * (look?.tight || 0);
   compare(g, t);
   const ta = smoother(ramp(t, L.t1.start, L.t1.start + .5)) * (1 - smoother(ramp(t, L.t2.start - .5, L.t2.start)));

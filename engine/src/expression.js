@@ -2,6 +2,9 @@
 // w/h: goz genislik-yukseklik carpani, lift: kasin gozden uzakligi, tilt: kas egimi (+ = one dogru inik),
 // brow: kas gorunurlugu, mw: agiz yari genisligi, mo: aciklik, mc: kivrim (+ gulumseme), arc: kapali gulen goz
 export const EXPRESSIONS = {
+  terrified: { w: 1.3, h: 1.22, lift: 15, tilt: -.28, brow: 1, mw: 18, mo: 22, mc: -5, arc: 0 },
+  shocked: { w: 1.35, h: 1.28, lift: 17, tilt: -.05, brow: 1, mw: 10, mo: 16, mc: 0, arc: 0 },
+  proud: { w: 1.05, h: .78, lift: 1, tilt: .24, brow: 1, mw: 20, mo: 9, mc: 12, arc: 0 },
   neutral:    { w: 1,    h: 1,    lift: 0,  tilt: 0,     brow: 0, mw: 10, mo: 6,  mc: 0,  arc: 0 },
   surprised:  { w: 1.1,  h: 1.14, lift: 9,  tilt: -0.04, brow: 1, mw: 8,  mo: 11, mc: 0,  arc: 0 },
   determined: { w: 1,    h: 0.84, lift: -1, tilt: 0.2,   brow: 1, mw: 11, mo: 0,  mc: -1, arc: 0 },

@@ -3,6 +3,7 @@
 import { card } from './layer.js';
 import { walkSide } from './gait.js';
 import { EXPRESSIONS } from './expression.js';
+import { GESTURES, STYLE, drawArm } from './gestures.js';
 
 const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Gorsel yuklenemedi: ' + src)); i.src = src; });
 const CW = 1100, CH = 1200, GY = 1120, CX = 550;   // kart tuvali: zemin ve merkez
@@ -65,16 +66,28 @@ export async function createToon(parent, name, { order = 30 } = {}) {
 
     g.save();
     g.translate(CX, hy); g.rotate(s.lean || 0); g.translate(-CX, -hy);
-    g.drawImage(img.body, dx, dy);
+    const ges = s.gesture && s.gesture.k > .03 && STYLE[name] ? s.gesture : null;
+    const [sx, sy] = rig.shoulder, shoulder = [sx + dx, sy + dy + 8];
+    if (ges) drawArm(g, ges.name, name, ges.k, 'far', shoulder);
+    const tilt = ges ? (GESTURES[ges.name].tilt || 0) * ges.k : 0, neck = (STYLE[name]?.neck ?? 360) + dy, nx = sx + dx + 20;
+    const head = (draw) => { g.save(); g.translate(nx, neck); g.rotate(tilt); g.translate(-nx, -neck); draw(); g.restore(); };
+    if (!tilt) g.drawImage(img.body, dx, dy);
+    else {
+      g.save(); g.beginPath(); g.rect(dx - 50, neck - 4, 800, 1200); g.clip(); g.drawImage(img.body, dx, dy); g.restore();
+      head(() => { g.beginPath(); g.rect(dx - 50, -200, 800, neck + 206); g.clip(); g.drawImage(img.body, dx, dy); });
+    }
     // kol: omuz etrafinda doner (ekranda pozitif aci = geriye)
-    const [sx, sy] = rig.shoulder;
     const swing = s.armAngle != null ? s.armAngle : gait ? -gait.left.arm.upper : 0;
-    g.translate(sx + dx, sy + dy); g.rotate(swing * Math.PI / 180); g.translate(-sx - dx, -sy - dy);
-    g.drawImage(img.arm, dx, dy);
+    if (!ges) { g.translate(sx + dx, sy + dy); g.rotate(swing * Math.PI / 180); g.translate(-sx - dx, -sy - dy); g.drawImage(img.arm, dx, dy); }
     g.restore();
-    g.save(); g.translate(CX, hy); g.rotate(s.lean || 0); g.translate(-CX, -hy); g.translate(dx, dy);
-    face(g, s);
+    g.save(); g.translate(CX, hy); g.rotate(s.lean || 0); g.translate(-CX, -hy);
+    head(() => { g.translate(dx, dy); face(g, s); });
     g.restore();
+    if (ges) {                                      // on kol yuzun onunde kalir
+      g.save(); g.translate(CX, hy); g.rotate(s.lean || 0); g.translate(-CX, -hy);
+      drawArm(g, ges.name, name, ges.k, 'near', shoulder, Math.sin(s.t * 9));
+      g.restore();
+    }
   }
 
   // Yuz: notr ve goz acikken orijinal cizim aynen kalir; aksi halde yalnizca goz/agiz ayni cizgi diliyle cizilir.
@@ -103,7 +116,7 @@ export async function createToon(parent, name, { order = 30 } = {}) {
     if (mouthChanged) {
       const [mx, my, mw, mh] = f.mouth;
       g.fillStyle = f.skinColor; g.beginPath(); g.ellipse(mx, my, mw, mh, 0, 0, Math.PI * 2); g.fill();
-      const w = talk > 0.02 ? 10 : e.mw, open = talk > 0.02 ? 3 + 10 * talk : e.mo, c = e.mc;
+      const w = talk > 0.02 ? Math.max(10, e.mw * .9) : e.mw, open = talk > 0.02 ? Math.max(3 + 10 * talk, e.mo * (.5 + .6 * talk)) : e.mo, c = e.mc;
       g.strokeStyle = ink; g.lineWidth = 5.5; g.fillStyle = '#b8505c';
       g.beginPath(); g.moveTo(mx - w, my - c * 0.6);
       g.quadraticCurveTo(mx, my + c - open * 0.7, mx + w, my - c * 0.6);

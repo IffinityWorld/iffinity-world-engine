@@ -21,3 +21,11 @@
 - Ana karakter on planda: yakin plan ve yumusak kamera hareketleri. Oranlar bozulmaz (karakter buyutulmez, kamera yaklasir).
 - Arka plan orta tonda ve bulanik; ne cok aydinlik ne karakter kadar koyu veya mor.
 - Acilis duzeni (analiz/script.md): guc is basinda, tanik, sayi karsilastirmasi (ekranda), baslik sorusu.
+
+## Kalici kurallar (1 Ocak 2027 geri bildirimi)
+- Her video 3 boyutlu (`volume.js` + 3B setler). 2B'ye donulmez.
+- Sahne metni aynen gostermeli: "ellerine bakti" denirse karakter ellerine bakar ve kamera el+yuze yaklasir; guc sayisi soylenirken pazi gosterir (`engine/src/gestures.js`: panic, flex, look).
+- Duygu anlarinda ifade belirgin, gerekirse yuze yakin plan. Konusan karakter jest ve mimikle anlasilir.
+- Kalabalik bir anda belirmez: bastan beri sahnede ve bulanik durur, ondan soz edilince netlesir.
+- Ses cinsiyeti karaktere uyar. Anlatici yavas, nefesli, anlatim tonunda.
+- Kamera `engine/src/director.js` ile surer; takilma ve sicrama olmaz.

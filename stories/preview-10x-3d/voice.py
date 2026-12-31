@@ -27,17 +27,22 @@ LINES = [
     ('b4', 'narrator', 0.60, 'The doctor lowered his clipboard.'),
     ('b5', 'narrator', 1.50, 'Nobody could explain what had changed, or what it might cost.'),
 ]
-# Kokoro ses adi, perde carpani, hiz
-VOICES = {'narrator': (sys.argv[3] if len(sys.argv) > 3 else 'am_puck', 1.0, 1.12), 'eli': ('af_sky', 1.12, 1.05)}
+# Kokoro ses adi, perde carpani, hiz. Eli ERKEK cocuk: erkek ses, inceltilmis.
+VOICES = {'narrator': (sys.argv[3] if len(sys.argv) > 3 else 'am_michael', 1.0, 0.9), 'eli': ('am_puck', 1.22, 1.0)}
+# anlatim vurgusu: satir bazinda hiz carpani (gerilim biraz hizli, aciklama ve soru agir)
+PACE = {'a1': .96, 'a3': 1.05, 'a4': .93, 'a6': .94, 'n1': .93, 't1': .9, 'b4': .94, 'b5': .9}
 
 tts = Kokoro(sys.argv[1], sys.argv[2])
 out = HERE / 'voice/satir'
-timeline, t = [], 1.2
+timeline, t = [], 1.0
 for lid, who, gap, text in LINES:
     voice, pitch, speed = VOICES[who]
     raw = out / f'{lid}.raw.wav'
-    audio, rate = tts.create(text, voice=voice, speed=speed, lang='en-us')
-    sf.write(raw, audio, rate)
+    parts, audio = (text.split(', ') if who == 'narrator' else [text]), []
+    for i, part in enumerate(parts):              # virgulde anlatici nefesi
+        chunk, rate = tts.create(part + (',' if i < len(parts) - 1 else ''), voice=voice, speed=speed * PACE.get(lid, 1), lang='en-us')
+        audio += [chunk] + ([np.zeros(int(rate * .3), chunk.dtype)] if i < len(parts) - 1 else [])
+    sf.write(raw, np.concatenate(audio), rate)
     af = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,aresample=48000'
     if pitch != 1.0:
         af += f',asetrate={int(48000*pitch)},aresample=48000,atempo={1/pitch:.4f}'
