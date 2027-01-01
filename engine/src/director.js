@@ -6,7 +6,7 @@ const smooth = u => { const k = Math.min(1, Math.max(0, u)); return k * k * k * 
 function target(s, t) {
   const hold = Math.max(0, t - (s.t - (s.ease || 0) / 2));       // gecis baslarken suzulme de baslar
   const drift = 1 - Math.exp(-hold / 4);
-  return { x: typeof s.x === 'function' ? s.x(t) : s.x, y: s.y, d: s.d * (1 - .06 * drift), yaw: (s.yaw || 0) - Math.sign(s.yaw || 1) * 3 * drift, h: s.h || 0 };
+  return { x: typeof s.x === 'function' ? s.x(t) : s.x, y: s.y, d: s.d * (1 - .015 * drift), yaw: (s.yaw || 0) - Math.sign(s.yaw || 1) * 3 * drift, h: s.h || 0 };
 }
 export function cameraState(shots, t) {
   const out = target(shots[0], t);

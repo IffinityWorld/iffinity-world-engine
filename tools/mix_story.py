@@ -41,6 +41,22 @@ for c in cfg['cues']:
         put(sfx, t, fade(band(noise(.7), 700, 3500) * .025, .3, .35))
     elif s == 'boom':
         x = tt(2.2); put(sfx, t, np.sin(2 * np.pi * np.cumsum(30 + 60 * np.exp(-x * 7)) / SR) * np.exp(-x * 1.9) * .5 + band(noise(2.2), 1500, 8000) * np.exp(-x * 4) * .05)
+    elif s == 'skid':
+        x = tt(1.3); sq = np.sin(2 * np.pi * np.cumsum(1700 - 300 * x + 180 * np.sin(x * 47)) / SR)
+        put(sfx, t, fade(sq * .07 + band(noise(1.3), 1200, 6000) * .07 + band(noise(1.3), 40, 200) * .25, .02, .3))
+    elif s == 'whoosh':
+        x = tt(.5); put(sfx, t, band(noise(.5), 300, 3500) * np.sin(np.pi * x / .5) ** 3 * .16)
+    elif s == 'heart':
+        for k in (0, .32, 1.1, 1.42):
+            x = tt(.25); put(sfx, t + k, np.sin(2 * np.pi * np.cumsum(48 + 30 * np.exp(-x * 25)) / SR) * np.exp(-x * 16) * .5)
+    elif s == 'scrape':
+        put(sfx, t, fade(band(noise(1.3), 900, 5200) * (.7 + .3 * np.sin(tt(1.3) * 90)) * .11, .04, .4))
+    elif s == 'crunch':
+        x = tt(.5); put(sfx, t, band(noise(.5), 700, 7000) * np.exp(-x * 9) * (rng.random(len(x)) > .6) * .45 + band(noise(.5), 80, 400) * np.exp(-x * 14) * .2)
+    elif s == 'gasp':
+        x = tt(.9); put(sfx, t, band(noise(.9), 500, 2200) * np.sin(np.pi * np.clip(x / .9, 0, 1)) ** 2 * np.exp(-x * 2) * .12)
+    elif s == 'rumble':
+        x = tt(2.4); put(sfx, t, fade(np.sin(2 * np.pi * (34 + 5 * np.sin(x * 13)) * x) * .28 + band(noise(2.4), 30, 160) * .22 + band(noise(2.4), 900, 4000) * (rng.random(len(x)) > .995) * .6, .08, .9))
     elif s == 'screech':
         put(sfx, t, fade(band(noise(d), 1800, 5000) * np.linspace(.16, 0, int(d * SR)), .02, .2))
     elif s == 'murmur':

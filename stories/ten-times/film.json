@@ -1,4 +1,284 @@
 {
-  "story": "../studio-2b75ef69d10545aa/story.json",
-  "extra": { "0": [["narrator", "A witness whispered that the vehicle had weighed several tons."], ["eli", "Wait... how did you do that?"], ["narrator", "This morning, he was normal. Now, he was ten times stronger."], ["narrator", "So what if you were ten times stronger?"], ["narrator", "Here's how it works."]] }
+ "story": "../studio-2b75ef69d10545aa/story.json",
+ "extra": {
+  "0": [
+   [
+    "narrator",
+    "A witness whispered that the vehicle had weighed several tons."
+   ],
+   [
+    "eli",
+    "Wait... how did you do that?"
+   ],
+   [
+    "narrator",
+    "This morning, he was normal. Now, he was ten times stronger."
+   ],
+   [
+    "narrator",
+    "So what if you were ten times stronger?"
+   ],
+   [
+    "narrator",
+    "Here's how it works."
+   ]
+  ]
+ },
+ "board": {
+  "s01_00": [
+   {
+    "at": 0,
+    "insert": "wheel",
+    "sfx": [
+     [
+      "skid"
+     ]
+    ]
+   },
+   {
+    "at": 0.55,
+    "cam": {
+     "who": "eli",
+     "d": 3.0,
+     "y": 1.22,
+     "yaw": 8
+    },
+    "whip": true,
+    "sfx": [
+     [
+      "heart"
+     ]
+    ]
+   }
+  ],
+  "s01_01": [
+   {
+    "at": 0,
+    "cam": {
+     "who": "eli",
+     "d": 3.0,
+     "y": 1.22,
+     "yaw": 8
+    }
+   },
+   {
+    "at": 0.62,
+    "cam": {
+     "who": "crowd1",
+     "d": 6.4,
+     "y": 1.55,
+     "dx": 0.5
+    },
+    "crowd": "mix",
+    "sfx": [
+     [
+      "gasp"
+     ]
+    ]
+   }
+  ],
+  "s01_02": [
+   {
+    "at": 0,
+    "cam": {
+     "d": 8.4,
+     "dx": 0.2,
+     "y": 1.45,
+     "yaw": -5
+    },
+    "whip": true
+   }
+  ],
+  "s01_03": [
+   {
+    "at": 0,
+    "insert": "bumper",
+    "whip": true
+   },
+   {
+    "at": 0.5,
+    "insert": "shoes",
+    "sfx": [
+     [
+      "scrape"
+     ]
+    ]
+   },
+   {
+    "at": 0.76,
+    "cam": {
+     "who": "alex",
+     "d": 3.1,
+     "y": 1.68,
+     "dx": 0.1,
+     "yaw": -8
+    },
+    "whip": true
+   }
+  ],
+  "s01_04": [
+   {
+    "at": 0,
+    "cam": {
+     "d": 5.4,
+     "dx": -0.7,
+     "y": 1.25,
+     "yaw": 10
+    }
+   }
+  ],
+  "s01_05": [
+   {
+    "at": 0,
+    "cam": {
+     "who": "crowd1",
+     "d": 6.2,
+     "y": 1.55,
+     "dx": 0.5
+    },
+    "crowd": "mix",
+    "sfx": [
+     [
+      "gasp",
+      0.1
+     ]
+    ]
+   },
+   {
+    "at": 0.46,
+    "insert": "palm",
+    "whip": true,
+    "sfx": [
+     [
+      "heart"
+     ]
+    ]
+   },
+   {
+    "at": 0.82,
+    "cam": {
+     "who": "alex",
+     "d": 3.0,
+     "y": 1.68,
+     "dx": 0.1
+    },
+    "whip": true
+   }
+  ],
+  "s01_06": [
+   {
+    "at": 0,
+    "cam": {
+     "who": "crowd0",
+     "d": 4.4,
+     "y": 1.6,
+     "dx": 0.5
+    },
+    "crowd": "phone"
+   }
+  ],
+  "s01_07": [
+   {
+    "at": 0,
+    "cam": {
+     "who": "eli",
+     "d": 3.0,
+     "y": 1.22,
+     "yaw": -7
+    }
+   }
+  ],
+  "s03_01": [
+   {
+    "at": 0,
+    "insert": "cup",
+    "whip": true,
+    "sfx": [
+     [
+      "crunch",
+      1.2
+     ]
+    ]
+   },
+   {
+    "at": 0.5,
+    "insert": "handle",
+    "whip": true,
+    "sfx": [
+     [
+      "creak",
+      0.8
+     ],
+     [
+      "crunch",
+      1.4
+     ]
+    ]
+   },
+   {
+    "at": 0.86,
+    "cam": {
+     "who": "alex",
+     "d": 3.0,
+     "y": 1.68
+    },
+    "whip": true
+   }
+  ],
+  "s06_00": [
+   {
+    "at": 0,
+    "cam": {
+     "d": 7.2,
+     "dx": 0.6,
+     "y": 1.4,
+     "yaw": 6
+    }
+   },
+   {
+    "at": 0.4,
+    "cam": {
+     "who": "director",
+     "d": 3.4,
+     "dx": -0.7,
+     "y": 1.45,
+     "yaw": -10,
+     "h": 0.5
+    },
+    "whip": true
+   },
+   {
+    "at": 0.8,
+    "cam": {
+     "who": "alex",
+     "d": 3.0,
+     "y": 1.68,
+     "yaw": 8
+    },
+    "whip": true
+   }
+  ],
+  "s06_01": [
+   {
+    "at": 0,
+    "cam": {
+     "who": "director",
+     "d": 3.0,
+     "y": 1.62,
+     "yaw": -8
+    },
+    "whip": true
+   },
+   {
+    "at": 0.68,
+    "cam": {
+     "who": "alex",
+     "d": 3.0,
+     "y": 1.68,
+     "dx": -0.1,
+     "yaw": 8
+    }
+   }
+  ]
+ }
 }

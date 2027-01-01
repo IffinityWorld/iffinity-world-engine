@@ -70,8 +70,17 @@ export function drawExtra(g, s, pose = {}) {
   // kollar (siyah) govdenin arkasindan cikar
   const up = pose.clipboard ? 1 - (pose.lower || 0) : 0;
   const handL = [CX - 165, 735 + b], handR = pose.clipboard ? [CX + 130 + 20 * (1 - up), 735 - 90 * up + b] : [CX + 165, 735 + b];
-  rod(g, [[CX - 80, top + 60], [CX - 178, top + 150], handL], 32);
-  rod(g, [[CX + 80, top + 60], [CX + 188, top + 150], handR], 32);
+  // tepki hareketleri: act + ak (0..1)
+  const ak = pose.ak || 0, mixP = (a, c) => [a[0] + (c[0] - a[0]) * ak, a[1] + (c[1] - a[1]) * ak];
+  const ACT = { gasp: [[[-150, 640], [-30, 450]], [[170, 640], [95, 450]]], cheer: [[[-210, 400], [-170, 190]], [[215, 400], [185, 190]]],
+    point: [null, [[230, 540], [300, 430]]], phone: [null, [[225, 590], [185, 450]]], push: [null, [[190, 650], [250, 690]]],
+    flinch: [[[-190, 560], [-110, 300]], [[200, 560], [150, 300]]] }[pose.act] || [null, null];
+  const elL = ACT[0] ? mixP([CX - 178, top + 150], [CX + ACT[0][0][0], ACT[0][0][1] + b]) : [CX - 178, top + 150];
+  const elR = ACT[1] ? mixP([CX + 188, top + 150], [CX + ACT[1][0][0], ACT[1][0][1] + b]) : [CX + 188, top + 150];
+  if (ACT[0]) handL.splice(0, 2, ...mixP(handL, [CX + ACT[0][1][0], ACT[0][1][1] + b]));
+  if (ACT[1]) handR.splice(0, 2, ...mixP(handR, [CX + ACT[1][1][0], ACT[1][1][1] + b]));
+  const raised = ak > .3 && pose.act && pose.act !== 'push';
+  if (!raised) { rod(g, [[CX - 80, top + 60], elL, handL], 32); rod(g, [[CX + 80, top + 60], elR, handR], 32); }
   // govde
   g.beginPath(); g.moveTo(CX - 78, top); g.quadraticCurveTo(CX, top - 22, CX + 78, top);
   g.lineTo(CX + 122, hem); g.quadraticCurveTo(CX, hem + 26, CX - 122, hem); g.closePath(); shape(g, s.top);
@@ -79,7 +88,7 @@ export function drawExtra(g, s, pose = {}) {
   g.strokeStyle = INK; g.lineWidth = 8;
   g.beginPath(); g.moveTo(CX + 8, top + 40); g.lineTo(CX + 8, hem + 8); g.stroke();
   if (s.coat) { g.beginPath(); g.moveTo(CX - 48, top - 6); g.lineTo(CX + 8, top + 105); g.lineTo(CX + 62, top - 6); g.closePath(); shape(g, '#7fb3c8', 9); }
-  mitten(g, ...handL);
+  if (!raised) mitten(g, ...handL);
   if (s.bag) { g.lineWidth = 16; g.strokeStyle = INK; g.beginPath(); g.moveTo(CX + 75, top + 5); g.lineTo(CX - 100, hem - 90); g.stroke(); g.beginPath(); rrect(g, CX - 165, hem - 110, 105, 96, 20); shape(g, '#7a5b45'); }
   if (s.vest) {                                   // yansiticili yelek (kurtarma ekibi)
     g.beginPath(); g.moveTo(CX - 66, top + 6); g.lineTo(CX - 98, hem - 20); g.lineTo(CX + 98, hem - 20); g.lineTo(CX + 66, top + 6); g.lineTo(CX, top + 90); g.closePath(); shape(g, '#d9862f', 9);
@@ -93,21 +102,27 @@ export function drawExtra(g, s, pose = {}) {
   hairFront(g, s, hy, f);
   if (s.helmet) { g.beginPath(); g.arc(CX, hy - 62, 150, Math.PI, Math.PI * 2); g.closePath(); shape(g, s.helmet); g.beginPath(); rrect(g, CX - 165, hy - 78, 340, 34, 17); shape(g, s.helmet, 9); }
   // gozler referanslardaki gibi: dolu siyah uzun oval + ustunde duz kas cizgisi (goz aki yok)
-  const ex = [CX - 2, CX + 84], ey = hy + 22, wide = pose.expr === 'surprised', shut = pose.blink || 0;
+  const ex = [CX - 2, CX + 84], ey = hy + 22, wide = pose.expr === 'surprised' || pose.expr === 'scared', shut = pose.expr === 'happy' ? .8 : pose.blink || 0;
+  const tilt = pose.expr === 'scared' || pose.expr === 'worried' ? 13 : pose.expr === 'angry' ? -15 : 0;
   g.lineCap = 'round';
   for (const x of ex) {
     g.fillStyle = INK; g.beginPath(); g.ellipse(x, ey, wide ? 18 : 16, Math.max(3, (wide ? 41 : 36) * (1 - shut)), 0, 0, Math.PI * 2); g.fill();
-    const by = ey - (wide ? 54 : 34); g.strokeStyle = INK; g.lineWidth = 14; g.beginPath(); g.moveTo(x - 29, by + 2); g.lineTo(x + 29, by - 2); g.stroke();
+    const by = ey - (wide ? 54 : 34); g.strokeStyle = INK; g.lineWidth = 14; const side = x === ex[0] ? 1 : -1; g.beginPath(); g.moveTo(x - 29, by + 2 + tilt * side); g.lineTo(x + 29, by - 2 - tilt * side); g.stroke();
   }
   if (s.glasses) { g.lineWidth = 8; for (const x of ex) { g.beginPath(); g.arc(x, ey, 41, 0, Math.PI * 2); g.stroke(); } g.beginPath(); g.moveTo(ex[0] + 41, ey); g.lineTo(ex[1] - 41, ey); g.stroke(); }
   const open = wide ? 0.8 : pose.mouth || 0;
-  g.fillStyle = '#b8505c'; g.beginPath(); g.ellipse(CX + 46, hy + 90, 17, 7 + 13 * open, 0, 0, Math.PI * 2); g.fill(); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = '#b8505c'; g.lineWidth = 8; g.strokeStyle = INK;
+  if (pose.expr === 'happy') { g.beginPath(); g.moveTo(CX + 14, hy + 76); g.quadraticCurveTo(CX + 46, hy + 132, CX + 80, hy + 76); g.closePath(); g.fill(); g.stroke(); }
+  else if (pose.expr === 'angry' || pose.expr === 'worried') { g.beginPath(); g.moveTo(CX + 24, hy + 100); g.quadraticCurveTo(CX + 46, hy + 76, CX + 70, hy + 100); g.stroke(); }
+  else { g.beginPath(); g.ellipse(CX + 46, hy + 90, wide ? 22 : 17, 7 + (wide ? 22 : 13) * open, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
   if (s.stethoscope) {
     g.lineCap = 'round';
     for (const [w, c] of [[26, INK], [13, '#3f4b57']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(CX - 66, top + 2); g.bezierCurveTo(CX - 100, top + 190, CX - 10, top + 210, CX - 14, top + 120); g.moveTo(CX + 72, top + 2); g.bezierCurveTo(CX + 90, top + 130, CX + 62, top + 165, CX + 64, top + 215); g.stroke(); }
     g.beginPath(); g.arc(CX + 64, top + 242, 34, 0, Math.PI * 2); shape(g, '#cfd8df', 9);
   }
   if (pose.clipboard) { g.save(); g.translate(handR[0] + 20, handR[1] - 50); g.rotate(-0.15 + 0.35 * (pose.lower || 0)); g.beginPath(); rrect(g, -62, -85, 124, 160, 14); shape(g, '#b9874f'); g.beginPath(); rrect(g, -46, -62, 92, 120, 6); shape(g, '#fffdf5', 6); g.restore(); }
+  if (raised) { rod(g, [[CX - 80, top + 60], elL, handL], 32); rod(g, [[CX + 80, top + 60], elR, handR], 32); mitten(g, ...handL); }
+  if (pose.act === 'phone' && ak > .5) { g.beginPath(); rrect(g, handR[0] - 28, handR[1] - 95, 62, 108, 12); shape(g, '#222733', 8); g.beginPath(); g.arc(handR[0] - 8, handR[1] - 70, 9, 0, 7); g.fillStyle = '#cfe6ff'; g.fill(); }
   mitten(g, ...handR);
 }
 

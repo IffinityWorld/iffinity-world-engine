@@ -11,6 +11,7 @@ import { BARS } from './bars.js';
 import { ramp, ease, smoother, lerp, rng } from './layer.js';
 import { rig, fxLayer } from './sets2d.js';
 import * as SETS from './sets3d.js';
+import { drawInsert, whip } from './inserts.js';
 
 export const FPS = 24;
 const SPECS = {
@@ -84,12 +85,29 @@ export async function makeFilm(ctx, dir) {
 
   // ---- kamera cekimleri: her vurus icin bir cekim ----
   const SHOTS = [];
+  // cekim plani: film.json "board": { "<cumle>": [ {at, insert | cam, sfx, crowd, whip} ] }
+  const BOARD = [];
+  for (const sc of scenes) for (const b of sc.beats) {
+    const list = film.board?.[b.id]; if (!list) continue;
+    const len = b.end - b.start + .45;
+    list.forEach((d, i) => BOARD.push({ ...d, sc, b, t0: b.start - .1 + (d.at || 0) * len, t1: b.start - .1 + (list[i + 1]?.at ?? 1) * len }));
+  }
+  const dirAt = t => BOARD.find(d => t >= d.t0 && t < d.t1);
+  const camX = (d, t) => d.cam.who?.startsWith('crowd') ? CROWD[+d.cam.who.slice(5)]?.[0] ?? 0 : d.cam.who ? place(d.sc, d.cam.who, t).x : 0;
   for (const sc of scenes) sc.beats.forEach((b, k) => {
+    const board = BOARD.filter(d => d.b === b);
+    if (board.length) {
+      for (const d of board) if (d.cam) SHOTS.push({ t: d.t0, x: q => camX(d, q) + (d.cam.dx || 0), y: d.cam.y ?? 1.5, d: d.cam.d ?? 4, yaw: d.cam.yaw ?? 6, h: d.cam.h ?? .2, ease: 0, id: b.id });
+      return;
+    }
+    // sakin kamera: ayni ozne ve jest yoksa aci yaklasik 9 sn degismez
+    const last = SHOTS.at(-1);
+    if (k > 0 && last?.sc === sc && last.sid === b.subject && !b.gesture && !['crowd', 'two'].includes(b.shot) && b.start - last.t < 9) return;
     const sid = b.subject, dirn = sid === 'alex' || SLOT[sid] < 0 ? 1 : -1;
     const at = id => t => place(sc, id, t).x;
     const sx = at(sid), fy = FACEY[sid] ?? 1.55, yaw = (k % 2 ? 1 : -1) * (6 + (k * 3) % 9);
-    const add = (t, x, y, d, y_ = yaw, h = .25, e = 1.2) => SHOTS.push({ t, x, y, d, yaw: y_, h, ease: e });
-    const t = k === 0 ? sc.start : b.start - .1, e = k === 0 ? 0 : 1.2;
+    const add = (t, x, y, d, y_ = yaw, h = .25, e = 0) => SHOTS.push({ t, x, y, d, yaw: y_, h, ease: e, sc, sid });
+    const t = k === 0 ? sc.start : b.start - .1, e = 0;   // zoom yerine temiz kesme
     const fit = (x0, d, tm) => {
       const who = [...new Set(['alex', ...sc.cast.main, ...sc.cast.extras])].filter(id => id !== sid).map(id => [place(sc, id, tm).x, -.35, 1]);
       if (sc.cast.crowd) CROWD.forEach(c => who.push([c[0], c[1], .12]));
@@ -108,11 +126,10 @@ export async function makeFilm(ctx, dir) {
       two: () => { const o = at(b.other); return [x => (sx(x) + o(x)) / 2, 1.4, Math.min(8, 5.2 + Math.abs(SLOT[b.other] - (SLOT[sid] ?? -.4)) * .6)]; } }[b.shot]();
     if (!['crowd', 'wide'].includes(b.shot)) { const tm = lerp(b.start, b.end, .5), xf = main[0]; const [cx, dd] = fit(typeof xf === 'function' ? xf(tm) : xf, main[2], tm); const off = cx - (typeof xf === 'function' ? xf(tm) : xf); main[0] = typeof xf === 'function' ? q => xf(q) + off : cx; main[2] = dd; }
     add(t, main[0], main[1], main[2], yaw, b.shot === 'low' ? -.3 : .25, e);
-    if (b.end - b.start > 5.5 && !['two', 'crowd'].includes(b.shot))          // uzun cumlede ikinci aci
-      { const t2 = lerp(b.start, b.end, .58), x0 = sx(t2) + .3 * dirn, [cx, dd] = fit(x0, b.shot === 'face' || b.shot === 'hands' ? 5.6 : 4.4, lerp(b.start, b.end, .8)); add(t2, x => sx(x) + .3 * dirn + cx - x0, fy - .2, dd, -yaw, .15, 1.6); }
   });
   // otobus sahnesinin acilisi: once cocuk ve otobus birlikte
-  if (busScene) SHOTS.find(x => x.t === busScene.start).x = 1.0;
+  if (busScene) { const first = SHOTS.find(x => x.t === busScene.start); if (first) first.x = 1.0; }
+  SHOTS.sort((p, q) => p.t - q.t);
 
   const tightSpans = [];
   for (const sc of scenes) for (const b of sc.beats) if (b.tight && b.who === 'narrator') tightSpans.push([b.start + .3, Math.min(b.end + .2, b.start + 6)]);
@@ -129,6 +146,22 @@ export async function makeFilm(ctx, dir) {
     return [b.start - .1, e];
   });
 
+  // kalabalik ve yardimci karakterlerin tepkisi: cumleye gore, herkes biraz farkli zamanda
+  const react = (sc, b, t, i, force) => {
+    const s = b.text.toLowerCase(), age = t - b.start - (i % 3) * .18, up = (a, z = 1e9) => smoother(ramp(age, a, a + .35)) * (1 - smoother(ramp(age, z, z + .35)));
+    const pick = (list) => list[i % list.length];
+    if (force) return { act: force === 'mix' ? pick(['gasp', 'phone', 'point', 'gasp', 'point']) : force, ak: up(0), expr: force === 'cheer' ? 'happy' : force === 'phone' || force === 'point' ? 'surprised' : 'scared' };
+    if (sc === busScene && t >= busScene.beats[0].start && t < HIT + .3) return { act: pick(['gasp', 'point', 'flinch', 'gasp', 'point']), ak: smoother(ramp(t, sc.start + .8 + (i % 3) * .2, sc.start + 1.3 + (i % 3) * .2)), expr: 'scared' };
+    if (sc === busScene && t >= HIT + .3) return { act: pick(['gasp', 'phone', 'point', 'phone', 'gasp']), ak: 1, expr: 'surprised' };
+    if (/demanded|video|filmed|phones/.test(s)) return { act: 'phone', ak: up(.2), expr: 'surprised' };
+    if (/hero|thanked|cheer|applau|safe(ly)?\b/.test(s)) return i % 2 && /blamed|others/.test(s) ? { act: 'point', ak: up(1.4), expr: 'angry' } : { act: 'cheer', ak: up(.3, 2.6), expr: 'happy' };
+    if (/blamed|angry|accused/.test(s)) return { act: 'point', ak: up(.3), expr: 'angry' };
+    if (/shift|shudder|snapped|buckl|collapsed|trembled|smoke|stop|dropped|fell/.test(s)) return { act: pick(['flinch', 'gasp']), ak: up(.4, 2.8), expr: 'scared' };
+    if (/frightened|trapped|danger|sirens|afraid|terrified/.test(s)) return { act: 'gasp', ak: up(.5), expr: 'scared' };
+    if (b.expr === 'shocked') return { act: pick(['gasp', 'point']), ak: up(.3), expr: 'surprised' };
+    return { act: null, ak: 0, expr: b.expr === 'happy' ? 'happy' : b.expr === 'worried' ? 'worried' : 'neutral' };
+  };
+
   function actors(sc, b, t) {
     const k = smoother(ramp(t, b.start - .1, b.start + .45)) * (1 - smoother(ramp(t, b.end - .1, b.end + .4)));
     const present = new Set([...sc.cast.main, ...sc.cast.extras]);
@@ -143,7 +176,8 @@ export async function makeFilm(ctx, dir) {
         const talks = b.subject === id && t >= b.start && t < b.end;
         a.extra.set({ x: p.x, z, t: t + p.x, facing: p.x > 0 ? -1 : 1, blink: blinkAt(t, id.length), clipboard: id === 'doctor',
           lower: id === 'doctor' && /lowered/.test(b.text) ? ease(ramp(t, b.start + .3, b.start + 1.3)) : 0,
-          mouth: talks ? Math.abs(Math.sin(t * 11)) * .45 : 0, expr: b.expr === 'shocked' ? 'surprised' : 'neutral' });
+          mouth: talks ? Math.abs(Math.sin(t * 11)) * .45 : 0,
+          ...(() => { const r = react(sc, b, t, id.length); if (talks || id === 'doctor') r.act = null; if (id === 'director') { const push = sc.beats.find(x => /offered/.test(x.text)); r.act = push && t >= push.start ? 'push' : null; r.ak = push ? ease(ramp(t, push.start + 1.2, push.start + 2.8)) : 0; r.expr = 'neutral'; } return r; })() });
         continue;
       }
       let gesture = null, armAngle = null;
@@ -160,7 +194,7 @@ export async function makeFilm(ctx, dir) {
     }
     crowd.forEach((c, i) => {
       c.extra.setVisible(sc.cast.crowd);
-      if (sc.cast.crowd) c.extra.set({ x: CROWD[i][0], z: CROWD[i][1], t: t + i, facing: CROWD[i][0] > 0 ? -1 : 1, blink: blinkAt(t, i + 3), expr: b.crowd || b.expr === 'shocked' ? 'surprised' : 'neutral' });
+      if (sc.cast.crowd) c.extra.set({ x: CROWD[i][0], z: CROWD[i][1], t: t + i, facing: CROWD[i][0] > 0 ? -1 : 1, blink: blinkAt(t, i + 3), ...react(sc, b, t, i, dirAt(t)?.crowd), y: Math.abs(Math.sin(t * 7 + i)) * (dirAt(t)?.crowd === 'cheer' ? .09 : 0) });
     });
   }
 
@@ -200,7 +234,7 @@ export async function makeFilm(ctx, dir) {
       testRig.position.set(1.9, 2.0, -.15);
       testRig.userData.set({ load: ease(ramp(t, sc.start + 6, sc.start + 10)), bend: ease(ramp(t, B, B + .3)), lift: b.gesture === 'lift' ? ease(ramp(t, b.start, b.start + 1.4)) * .75 : 0 });
     }
-    props.update(sc, b, t, place(sc, 'alex', t).x);
+    props.update(sc, b, t, place(sc, 'alex', t).x, place(sc, 'director', t).x || 2.1);
     effects(sc, b, t);
 
     const c = cameraState(SHOTS, t), yaw = c.yaw * Math.PI / 180, age = t - HIT;
@@ -219,8 +253,9 @@ export async function makeFilm(ctx, dir) {
       a.mesh.rotation.y = id === 'rig' ? 0 : yaw * .45;
       a.vol.update();
     }
-    const focusX = place(sc, A[b.subject]?.mesh.visible ? b.subject : 'alex', t).x;
-    const sharp = b.crowd ? smoother(ramp(t, b.start - .2, b.start + .6)) * (1 - smoother(ramp(t, b.end - .2, b.end + .4))) : 0;
+    const who = dirAt(t)?.cam?.who, focusX = place(sc, who && A[who] ? who : A[b.subject]?.mesh.visible ? b.subject : 'alex', t).x;
+    const dnow = dirAt(t), onCrowd = dnow?.cam?.who?.startsWith('crowd') || dnow?.cam?.sharp;
+    const sharp = onCrowd ? 1 : b.crowd ? smoother(ramp(t, b.start - .2, b.start + .6)) * (1 - smoother(ramp(t, b.end - .2, b.end + .4))) : 0;
     const dip = 1 - smoother(ramp(Math.min(Math.abs(t - sc.start), Math.abs(t - sc.end)), 0, .5));
     return {
       bars: BARS.rest, barsTight: BARS.tight, tight, tightGrade: 0, focus: Math.hypot(cam.position.x - focusX, cam.position.z),
@@ -266,6 +301,9 @@ export async function makeFilm(ctx, dir) {
       panel(g, a, 110, 130, 620, 110); text(g, 'VANTAGE RESPONSE', 148, 202, 46, '#f4ead2');
     }
     g.restore();
+    const d = dirAt(t);
+    if (d?.insert) drawInsert(g, d.insert, t - d.t0);
+    for (const q of BOARD) if (q.whip && Math.abs(t - q.t0) < .22) whip(g, 1 - Math.abs(t - q.t0) / .22);
     const hookTitle = /^so what if you were ten times/i.test(b.text);
     if (hookTitle) {
       const ta = smoother(ramp(t, b.start, b.start + .5)) * (1 - smoother(ramp(t, b.end + .3, b.end + .8)));
@@ -294,6 +332,8 @@ export async function makeFilm(ctx, dir) {
     }
   }
   if (busScene) CUES.push({ t: busScene.start + 1, s: 'brake', end: HIT }, { t: HIT, s: 'impact' }, { t: HIT + .05, s: 'screech', end: HIT + 1.4 });
+  for (const d of BOARD) { for (const [s, off = 0] of d.sfx || []) CUES.push({ t: d.t0 + off, s }); if (d.whip) CUES.push({ t: d.t0 - .25, s: 'whoosh' }); }
+  for (const sc of scenes) for (const b of sc.beats) if (/shudder|shifted|snapped|rose only|buckl|trembled/i.test(b.text)) CUES.push({ t: b.start + .3, s: 'rumble' });
   for (const [a, z] of tightSpans) CUES.push({ t: a, s: 'dar' }, { t: z, s: 'ac' });
 
   return { frame, overlay, scenes, CUES, DUR: T.dur, LINES: T.lines.map(l => [l.id, l.start]) };
@@ -310,7 +350,10 @@ function buildProps(scene) {
   const handle = grp(); mesh(handle, B(1.3, 3.0, .12), '#7d5c44', 0, 1.5, -.1, 1.03); const knob = mesh(handle, B(.34, .09, .12), '#e6c36a', -.35, 1.3, .08, 1.15);
   const glass = grp(); mesh(glass, B(1.8, .1, .7), '#8a6a4a', 0, .95, 0, 1.04); for (const x of [-.75, .75]) mesh(glass, B(.1, .95, .5), '#6d5139', x, .47);
   mesh(glass, C(.11, .08, .32), '#bfe3f5', -.4, 1.18); mesh(glass, B(.6, .32, .34), '#b23b32', .4, 1.17);
-  const contract = grp(); mesh(contract, B(1.7, .1, .7), '#6b4a3a', 0, 1.0, 0, 1.04); const paper = mesh(contract, B(.44, .03, .34), '#f4f1e4', .3, 1.08);
+  const table = (g, w) => { mesh(g, B(w, .1, .7), '#6b4a3a', 0, 1.0, 0, 1.04); for (const x of [-w / 2 + .1, w / 2 - .1]) for (const z of [-.25, .25]) mesh(g, B(.09, .96, .09), '#4d352a', x, .48, z, 1.16); };
+  const contract = grp(); table(contract, 1.7); const paper = mesh(contract, B(.34, .02, .26), '#f4f1e4', -.5, 1.07);
+  const money = grp(); mesh(money, B(.56, .1, .42), '#3a3f4a', 0, 1.11, 0, 1.06); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) mesh(money, B(.14, .07 + .03 * ((i + j) % 2), .15), '#7fa968', -.17 + i * .17, 1.2, -.09 + j * .18, 1.14); mesh(money, B(.56, .42, .05), '#454b58', 0, 1.36, -.24, 1.06);
+  const side = grp(); table(side, .9);
   const car = grp(); mesh(car, B(2.6, .75, 1.1), '#4f7d8c', 0, .55, 0, 1.04); mesh(car, B(1.7, .12, 1.0), '#4f7d8c', -.1, 1.95, -.2); for (const x of [-.9, .7]) mesh(car, B(.1, 1.0, .1), '#3e6470', x, 1.45, .3, 1.15);
   for (const x of [-.85, .85]) { const w = mesh(car, C(.34, .34, 1.16), '#1c1a20', x, .34); w.rotation.x = Math.PI / 2; }
   const door = mesh(car, B(.85, .6, .08), '#5b8d9c', .35, .6, .6, 1.06);
@@ -320,27 +363,37 @@ function buildProps(scene) {
   const cable = grp(); const c1 = mesh(cable, C(.05, .05, 3.4), '#c3c9d0', 0, 0, 0, 1.5), c2 = mesh(cable, C(.05, .05, 2.4), '#c3c9d0', 0, 0, 0, 1.5);
   const planter = grp(); mesh(planter, B(.7, .34, .4), '#a8603f'); mesh(planter, new THREE.SphereGeometry(.22, 16, 12), '#57874c', -.12, .3); mesh(planter, new THREE.SphereGeometry(.09, 12, 10), '#e4b44c', .14, .34, .1);
   const toy = grp(); mesh(toy, new THREE.SphereGeometry(.13, 16, 12), '#eef2f5', 0, .2); mesh(toy, B(.18, .22, .14), '#eef2f5'); mesh(toy, B(.14, .08, .02), '#3d5f86', 0, .21, .12);
-  const list = { cup, handle, glass, contract, car, beam, cable, planter, toy };
+  const list = { cup, handle, glass, contract, car, beam, cable, planter, toy, money, side };
   const all = Object.values(list);
   return {
     all,
-    update(sc, b, t, ax) {
+    update(sc, b, t, ax, dx) {
       all.forEach(o => { o.visible = false; });
       const has = n => sc.beats.some(x => x.props.includes(n)), now = n => b.props.includes(n), k = ease(ramp(t, b.start + 1.0, b.start + 1.8)), s = b.text.toLowerCase();
-      if (sc.set === 'home' && now('cup')) { cup.visible = true; cup.position.set(ax + .68, 1.3, .2); cupBody.scale.set(1 - .45 * k, 1 - .15 * k, 1 - .45 * k); }
+      if (sc.set === 'home' && has('cup')) {                  // bardak sahnenin basindan beri sehpada durur
+        const c = sc.beats.find(x => x.props.includes('cup')), take = ease(ramp(t, c.start - .2, c.start + .7)), crush = ease(ramp(t, c.start + 1.1, c.start + 1.35));
+        side.visible = cup.visible = true; side.position.set(.95, 0, -.25);
+        cup.position.set(lerp(.8, ax + .68, take), lerp(1.22, 1.3, take), lerp(-.1, .2, take));
+        if (t > c.end + .3) cup.position.set(.8, 1.12, -.1);
+        cupBody.scale.set(1 - .45 * crush, 1 - (t > c.end + .3 ? .6 : .15) * crush, 1 - .45 * crush);
+      }
       if (sc.set === 'home' && has('handle')) { handle.visible = true; handle.position.set(1.15, 0, -.5); knob.rotation.z = now('handle') ? -1.0 * ease(ramp(t, b.start + 2.6, b.start + 3.2)) : 0; }
       if (has('glass') && sc.set === 'warehouse') { glass.visible = true; glass.position.set(1.0, 0, -.35); }
-      if (sc.set === 'office') { contract.visible = true; contract.position.set(1.0, 0, -.2); paper.position.x = .3 - .7 * ease(ramp(t, sc.start + 3, sc.start + 5)); }
+      if (sc.set === 'office') {                              // canta mudurun eliyle itilir
+        const p = sc.beats.find(x => /offered/i.test(x.text)), push = p ? ease(ramp(t, p.start + 1.2, p.start + 2.8)) : 1;
+        contract.visible = money.visible = true; contract.position.set(1.05, 0, -.2); money.position.set(dx - .42 - .38 * push, 0, -.14);
+      }
       if (sc.set === 'bridge' && sc.beats.some(x => /\bcar\b/i.test(x.text))) { car.visible = true; car.position.set(2.5, 0, -.9); door.position.x = .35 + (/frame outward|eased/.test(s) ? .25 * ease(ramp(t, b.start + 1, b.end)) : 0); toy.visible = /astronaut|child|eli/.test(s); toy.position.set(1.72, .86, -.6); toy.scale.setScalar(.75); }
       else if (sc.set === 'bridge' || (sc.set === 'factory' && sc.mood !== 'dawn')) {
         beam.visible = true; const up = b.gesture === 'lift' || /held|holding|steady|roof section/.test(s);
         const y = up ? 2.5 + .06 * Math.sin(t * 7) * (/trembled|shudder|shifted/.test(s) ? 1 : .2) : 2.75;
         beam.position.set(ax + 1.7, y, -.45); bm.rotation.z = /shudder|shifted|snapped|buckl/.test(s) ? -.07 * ease(ramp(t, b.start + .5, b.start + 1.2)) : 0;
-        brace.visible = /brace/.test(s) || sc.beats.indexOf(b) > sc.beats.findIndex(x => /brace/i.test(x.text)) && sc.beats.some(x => /brace/i.test(x.text));
-        brace.position.x = 1.9 + (/brace/.test(s) ? 2 * (1 - ease(ramp(t, b.start + .5, b.start + 2))) : 0);
+        brace.visible = has('brace') || sc.beats.some(x => /brace/i.test(x.text));
+        { const br = sc.beats.find(x => /brace/i.test(x.text)); brace.position.x = 1.9 + (br ? 1.6 * (1 - ease(ramp(t, br.start + .5, br.start + 2))) : 0); }
       }
-      if (/cable snapped/.test(s)) { cable.visible = true; const q = ease(ramp(t, b.start + .6, b.start + 1.1)); c1.position.set(-3 - .6 * q, 3.6, -2); c1.rotation.z = .5 + .5 * q; c2.position.set(-1.2 + .8 * q, 2.4 - 1.4 * q, -2); c2.rotation.z = .5 - .9 * q; }
-      if (sc.set === 'courtyard') { planter.visible = sc.beats.indexOf(b) < sc.beats.findIndex(x => /thanked|went inside/i.test(x.text)); const up = ease(ramp(t, sc.start + 4, sc.start + 7)); planter.position.set(ax + .75, lerp(.25, 1.45, up), .15); }
+      const snap = sc.beats.find(x => /cable snapped/i.test(x.text));
+      if (snap) { cable.visible = true; const q = ease(ramp(t, snap.start + .6, snap.start + 1.1)); c1.position.set(-3 - .6 * q, 3.6, -2); c1.rotation.z = .5 + .5 * q; c2.position.set(-1.2 + .8 * q, 2.4 - 1.4 * q, -2); c2.rotation.z = .5 - .9 * q; }
+      if (sc.set === 'courtyard') { planter.visible = true; const end = sc.beats.find(x => /thanked|went inside/i.test(x.text)); const up = ease(ramp(t, sc.start + 4, sc.start + 7)) * (1 - (end ? ease(ramp(t, end.start, end.start + 1.2)) : 0)); planter.position.set(ax + .75, lerp(.25, 1.45, up), .15); }
     },
   };
 }
