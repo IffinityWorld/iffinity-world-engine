@@ -1,0 +1,551 @@
+{
+ "title": [
+  "WHAT IF YOU WERE",
+  "10× STRONGER?"
+ ],
+ "beats": [
+  {
+   "id": "h01",
+   "event": "otobus tekerlegi kayiyor",
+   "pause": 1.6,
+   "hook": "power",
+   "shot": {
+    "insert": "wheel"
+   },
+   "sfx": [
+    [
+     "skid"
+    ]
+   ]
+  },
+  {
+   "id": "h02",
+   "event": "cocuk donup kaliyor",
+   "hook": "power",
+   "shot": {
+    "cam": {
+     "on": "eli",
+     "size": "close",
+     "yaw": 6
+    }
+   },
+   "stage": {
+    "eli": -1.4
+   },
+   "act": {
+    "eli": "panic"
+   },
+   "expr": {
+    "eli": "terrified"
+   },
+   "crowd": "gasp",
+   "crowdX": [
+    -3.3,
+    -2.4,
+    0.5
+   ],
+   "sfx": [
+    [
+     "gasp",
+     0.1
+    ]
+   ],
+   "who": "eli",
+   "text": "Help!"
+  },
+  {
+   "id": "h03",
+   "event": "geri sayim",
+   "hook": "power",
+   "shot": {
+    "cam": {
+     "on": null,
+     "size": "wide",
+     "x": 0.3,
+     "d": 8.6
+    }
+   },
+   "stage": {
+    "eli": -1.4,
+    "you": [
+     -4.4,
+     0.2,
+     1.3
+    ]
+   },
+   "expr": {
+    "you": "determined",
+    "eli": "terrified"
+   },
+   "act": {
+    "eli": "panic"
+   },
+   "bus": [
+    5.6,
+    2.6
+   ],
+   "hud": {
+    "type": "clock",
+    "from": 1.0,
+    "to": 0.0,
+    "time": 1.6,
+    "y": 350
+   },
+   "sfx": [
+    [
+     "beeps",
+     0.2,
+     1.5
+    ]
+   ],
+   "tight": true,
+   "who": "narrator",
+   "text": "You have one second."
+  },
+  {
+   "id": "h04",
+   "event": "el tamponu yakaliyor",
+   "hook": "power",
+   "shot": {
+    "insert": "bumper"
+   },
+   "min": 2.6,
+   "flash": 0.9,
+   "sfx": [
+    [
+     "whoosh"
+    ],
+    [
+     "impact",
+     0.9
+    ]
+   ],
+   "tight": true,
+   "who": "narrator",
+   "text": "You use one hand."
+  },
+  {
+   "id": "h05",
+   "event": "ayakkabilar surtunuyor",
+   "pause": 1.8,
+   "hook": "power",
+   "shot": {
+    "insert": "shoes"
+   },
+   "sfx": [
+    [
+     "scrape"
+    ],
+    [
+     "screech",
+     0,
+     1.3
+    ]
+   ],
+   "tight": true
+  },
+  {
+   "id": "h06",
+   "event": "otobus duruyor",
+   "hook": "power",
+   "shot": {
+    "cam": {
+     "on": null,
+     "size": "medium",
+     "x": 0.1,
+     "d": 6.4
+    }
+   },
+   "stage": {
+    "you": 0.0,
+    "eli": -2.0
+   },
+   "act": {
+    "you": "hold"
+   },
+   "bus": [
+    1.05
+   ],
+   "expr": {
+    "you": "determined",
+    "eli": "shocked"
+   },
+   "move": "shake",
+   "who": "narrator",
+   "text": "The bus stops."
+  },
+  {
+   "id": "h07",
+   "event": "cetvelle 30 cm",
+   "hook": "power",
+   "shot": {
+    "insert": "ruler"
+   },
+   "min": 3.6,
+   "sfx": [
+    [
+     "whoosh",
+     0.7
+    ]
+   ],
+   "who": "narrator",
+   "text": "Thirty centimeters from him."
+  },
+  {
+   "id": "h08",
+   "event": "tanik sasiriyor",
+   "hook": "witness",
+   "shot": {
+    "cam": {
+     "on": "eli",
+     "size": "close",
+     "yaw": -7
+    }
+   },
+   "stage": {
+    "eli": -1.4
+   },
+   "expr": {
+    "eli": "shocked"
+   },
+   "crowd": "phone",
+   "crowdX": [
+    -3.3,
+    -2.4,
+    0.5
+   ],
+   "who": "eli",
+   "text": "Wait. Did you stop a bus?"
+  },
+  {
+   "id": "h09",
+   "event": "sen de saskinsin",
+   "hook": "witness",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "close",
+     "yaw": 8
+    }
+   },
+   "stage": {
+    "you": 0.2
+   },
+   "expr": {
+    "you": "surprised"
+   },
+   "bus": [
+    1.25
+   ],
+   "who": "you",
+   "text": "I think so."
+  },
+  {
+   "id": "h10",
+   "event": "titreyen avuc",
+   "hook": "witness",
+   "shot": {
+    "insert": "palm"
+   },
+   "min": 2.4,
+   "sfx": [
+    [
+     "heart",
+     0.2
+    ]
+   ],
+   "who": "narrator",
+   "text": "You look at your hand."
+  },
+  {
+   "id": "h11",
+   "event": "once: 40 kilo",
+   "hook": "number",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "medium",
+     "x": 1.2
+    }
+   },
+   "stage": {
+    "you": -0.4
+   },
+   "act": {
+    "you": "look"
+   },
+   "expr": {
+    "you": "neutral"
+   },
+   "hud": {
+    "type": "counter",
+    "title": "THIS MORNING",
+    "from": 0,
+    "to": 40,
+    "unit": "kg",
+    "time": 1.0,
+    "x": 1380,
+    "y": 360
+   },
+   "who": "narrator",
+   "text": "This morning, you lifted forty kilos."
+  },
+  {
+   "id": "h12",
+   "event": "simdi: 400 kilo",
+   "hook": "number",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "medium",
+     "x": 1.2
+    }
+   },
+   "stage": {
+    "you": -0.4
+   },
+   "act": {
+    "you": "flex"
+   },
+   "expr": {
+    "you": "proud"
+   },
+   "hud": {
+    "type": "counter",
+    "title": "NOW",
+    "from": 40,
+    "to": 400,
+    "unit": "kg",
+    "time": 1.4,
+    "x": 1380,
+    "y": 360
+   },
+   "sfx": [
+    [
+     "beeps",
+     0.3,
+     1.4
+    ]
+   ],
+   "tail": 0.9,
+   "who": "narrator",
+   "text": "Now, you lift four hundred."
+  },
+  {
+   "id": "h13",
+   "event": "baslik sorusu",
+   "hook": "title",
+   "title": true,
+   "shot": {
+    "cam": {
+     "on": null,
+     "size": "wide",
+     "x": 0.3
+    }
+   },
+   "stage": {
+    "you": 0.0,
+    "eli": -2.0
+   },
+   "act": {
+    "you": "hold"
+   },
+   "bus": [
+    1.05
+   ],
+   "tail": 1.4,
+   "sfx": [
+    [
+     "boom"
+    ]
+   ],
+   "who": "narrator",
+   "text": "What if you were ten times stronger?"
+  },
+  {
+   "id": "d01",
+   "event": "el bardagi kavriyor",
+   "set": "home",
+   "shot": {
+    "insert": "cup",
+    "at": 2.86
+   },
+   "min": 2.0,
+   "lead": 0.4,
+   "who": "narrator",
+   "text": "At home, you grab a cup.",
+   "sfx": [
+    [
+     "crunch",
+     2.86
+    ]
+   ]
+  },
+  {
+   "id": "d02",
+   "event": "parmaklar bardaga degiyor ve sikiyor",
+   "set": "home",
+   "shot": {
+    "insert": "cup",
+    "at": 2.86
+   },
+   "pause": 2.0,
+   "who": "narrator",
+   "text": "Gently.",
+   "cont": true
+  },
+  {
+   "id": "d03",
+   "event": "kahve sacildi, sen bakakaldin",
+   "pause": 1.4,
+   "set": "home",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "close",
+     "yaw": 8
+    }
+   },
+   "stage": {
+    "you": 0.75
+   },
+   "expr": {
+    "you": "shocked"
+   },
+   "act": {
+    "you": "look"
+   }
+  },
+  {
+   "id": "d04",
+   "event": "Maya ezik bardaga bakiyor",
+   "set": "home",
+   "shot": {
+    "cam": {
+     "on": null,
+     "size": "medium",
+     "x": 1.5,
+     "d": 5.6
+    }
+   },
+   "stage": {
+    "you": 0.4,
+    "maya": 2.6
+   },
+   "flip": {
+    "maya": true
+   },
+   "expr": {
+    "maya": "worried",
+    "you": "worried"
+   },
+   "who": "maya",
+   "text": "That was my favorite cup."
+  },
+  {
+   "id": "d05",
+   "event": "ozur diliyorsun",
+   "set": "home",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "close",
+     "yaw": 8
+    }
+   },
+   "stage": {
+    "you": 0.4
+   },
+   "expr": {
+    "you": "worried"
+   },
+   "who": "you",
+   "text": "Sorry."
+  },
+  {
+   "id": "d06",
+   "event": "kol egiliyor ve burkuluyor",
+   "set": "home",
+   "shot": {
+    "insert": "handle"
+   },
+   "min": 2.8,
+   "sfx": [
+    [
+     "creak",
+     0.9
+    ],
+    [
+     "crunch",
+     1.5
+    ]
+   ],
+   "who": "narrator",
+   "text": "Then you open the door."
+  },
+  {
+   "id": "d07",
+   "event": "Maya gulumsuyor",
+   "set": "home",
+   "shot": {
+    "cam": {
+     "on": "maya",
+     "size": "close",
+     "yaw": -8
+    }
+   },
+   "stage": {
+    "maya": 2.4
+   },
+   "flip": {
+    "maya": true
+   },
+   "expr": {
+    "maya": "happy"
+   },
+   "who": "maya",
+   "text": "Maybe I will open things."
+  },
+  {
+   "id": "d08",
+   "event": "gucune bakiyorsun",
+   "set": "home",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "medium",
+     "x": 0.4
+    }
+   },
+   "stage": {
+    "you": 0.4
+   },
+   "act": {
+    "you": "look"
+   },
+   "expr": {
+    "you": "worried"
+   },
+   "move": "push",
+   "who": "narrator",
+   "text": "Strength is easy."
+  },
+  {
+   "id": "d09",
+   "event": "avuc",
+   "set": "home",
+   "shot": {
+    "insert": "palm"
+   },
+   "min": 2.2,
+   "sfx": [
+    [
+     "heart",
+     0.1
+    ]
+   ],
+   "who": "narrator",
+   "text": "Control is not."
+  }
+ ]
+}

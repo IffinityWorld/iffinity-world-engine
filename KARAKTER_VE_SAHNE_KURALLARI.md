@@ -41,3 +41,5 @@ Mekân, hava, oyuncular, çekim, jest, ifade ve eşyalar `engine/src/autodirecto
 `engine/src/film.js` oynatır. Bir sahne yanlış görünüyorsa o videoya özel düzeltme yapılmaz; kural bu iki dosyada düzeltilir.
 - Yakın çekimde kenarda yarım karakter kalmaz (kamera otomatik kaydırılır).
 - Kalabalık yalnız açık mekânlarda, sahne boyunca durur; adı geçince netleşir.
+
+**Yeni videolar:** metin ve çekim planı kuralları `CEKIM_PLANI.md` dosyasındadır (anlatım "you", plan.json, 3 boyutlu temaslı yakın planlar, sabit kamera).

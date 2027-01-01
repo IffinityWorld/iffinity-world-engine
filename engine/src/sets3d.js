@@ -89,7 +89,7 @@ export function bus3d(scene) {
 
 export function city3d(scene) {
   const world = new THREE.Group(); scene.add(world);
-  const sky = card(scene, 140, 70, (g, w, h) => {
+  const sky = card(scene, 240, 70, (g, w, h) => {
     g.fillStyle = vgrad(g, 0, 0, h, [[0, '#5f87a6'], [.5, '#a4bcc4'], [.68, '#e3cdaa'], [1, '#d8c3a4']]); g.fillRect(0, 0, w, h);
     const r = rng(3); g.fillStyle = 'rgba(214,222,226,.8)';
     for (let i = 0; i < 24; i++) { const x = r() * w, y = h * (.28 + r() * .24); for (let j = 0; j < 4; j++) { g.beginPath(); g.ellipse(x + j * 40, y - (j % 2) * 16, 50, 26, 0, 0, 7); g.fill(); } }
@@ -113,7 +113,7 @@ export function city3d(scene) {
   const mirror = town.clone(); mirror.scale.y = -1; world.add(mirror);
 
   flat(world, 90, 30, '#8d8b83', 0, -.012, -19.4);                                      // arka zemin
-  const road = flat(world, 90, 14, '#525a66', 0, -.006, 2.6, { transparent: true, opacity: .8, depthWrite: false });
+  const road = flat(world, 90, 40, '#525a66', 0, -.006, 15.6, { transparent: true, opacity: .8, depthWrite: false });
   road.renderOrder = -98; road.userData.depthMat = new THREE.MeshBasicMaterial({ colorWrite: false });
   flat(world, 90, .12, '#d9d4c2', 0, .002, 1.55);
   for (let x = -20; x < 20; x += 1.8) flat(world, .9, .12, '#d9d4c2', x, .003, 3.4);
@@ -162,7 +162,7 @@ export function clinic3d(scene) {
 // ---------------------------------------------------------------- diger mekanlar
 const room = (scene, { floor, line, wall, side, trim }) => {
   const g = new THREE.Group(); scene.add(g);
-  flat(g, 34, 16, floor, 0, -.01, 2);
+  flat(g, 34, 40, floor, 0, -.01, 14);
   for (let x = -14; x <= 14; x += 1.4) flat(g, .035, 16, line, x, -.004, 2);
   box(g, 19, 9, .2, wall, 0, 4.5, -6, 0);
   for (const s of [-1, 1]) box(g, .2, 9, 14, side, s * 8.4, 4.5, 1, .08);
