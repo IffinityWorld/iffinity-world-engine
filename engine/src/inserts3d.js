@@ -226,7 +226,7 @@ export function createInserts(scene, at = V(0, 0, 16)) {
   const key = new THREE.DirectionalLight(0xfff0dc, 2.1); key.position.set(-4, 7, 9);
   const back = new THREE.DirectionalLight(0xffb070, 1.6); back.position.set(6, 3, -2);
   scene.add(key, back, new THREE.HemisphereLight(0xcfe0ff, 0x4a3a50, 1.35));
-  const made = {}, LIFT = { palm: 1.6, cup: 1.6, handle: 1.0 };   // yakin plan zeminin altini gormesin
+  const made = {}, LIFT = { palm: 1.6, cup: 1.6, handle: 3.0, bumper: 2.4 };   // yakin plan zeminin altini gormesin
   for (const [name, build] of Object.entries(PLANS)) { const g = new THREE.Group(); g.position.copy(at); g.position.y += LIFT[name] || 0; g.visible = false; scene.add(g); made[name] = { g, run: build(g) }; }
   return {
     hide() { for (const m of Object.values(made)) m.g.visible = false; },
