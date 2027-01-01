@@ -44,11 +44,23 @@ export async function makeShow(ctx, dir) {
   const focusPt = new THREE.Vector3();
   let mag = null;
 
+  // ---- bakis otomatigi: duran karakter capraz (3/4) cizilir, kamera etrafinda hafif doner ----
+  // yuruyen, el hareketi yapan ya da nesne tutan karakter yandan kalir (cizim geregi).
+  const standing = (b, key) => !b.act?.[key] && !Array.isArray(b.stage?.[key]);
+  let autoSide = 1;
+  for (const b of B) {
+    const C = b.shot.cam; if (!C) continue;
+    autoSide = -autoSide;
+    b.yaw0 = C.yaw ?? (C.on ? 16 * autoSide : 7 * autoSide);
+    b.yaw1 = C.orbit ?? (b.move === 'still' ? b.yaw0 : b.dur > 1.4 ? b.yaw0 - Math.sign(b.yaw0 || 1) * (C.on ? 22 : 12) : b.yaw0);
+  }
+
   function frame(t) {
     const i = index(t), b = B[i], u = t - b.start, iu = b.cont ? t - B[i - 1].start : u, insert = b.shot.insert, set = b.set || 'city';
     for (const [k, list] of Object.entries(sets)) list.forEach(o => { o.visible = k === set; });
     const line = b.line, speaking = line && t >= line.start && t < line.end;
     const stage = insert ? {} : b.stage || {};
+    const camYaw = insert ? 0 : lerp(b.yaw0, b.yaw1, ease(ramp(u, 0, b.dur)));
     for (const [id, a] of Object.entries(A)) {
       const key = id === 'alex' ? 'you' : id, on = key in stage;
       a.toon.setVisible(on); if (!on) continue;
@@ -57,7 +69,11 @@ export async function makeShow(ctx, dir) {
       const act = b.act?.[key], k = smoother(ramp(u, .15, .6));
       const talks = speaking && (WHO[line.who] || line.who) === id;
       const mouth = talks ? line.mouth[Math.floor((t - line.start) * FPS)] ?? 0 : 0;
-      a.toon.set({ x: x + (act === 'panic' ? Math.sin(t * 43) * .012 : 0), z: id === 'eli' ? -.35 : 0, t, flip: b.flip?.[key] ?? false,
+      const view = b.view?.[key] || (standing(b, key) ? 'quarter' : 'side');
+      // karakterin baktigi yon - kameranin acisi = ekranda gorunen bas donusu
+      const heading = b.turn?.[key] ?? (b.flip?.[key] || id === 'maya' ? -22 : 22), turn = Math.max(-.28, Math.min(.28, (heading - camYaw) / 110));
+      a.view = view;
+      a.toon.set({ view, turn, x: x + (act === 'panic' ? Math.sin(t * 43) * .012 : 0), z: id === 'eli' ? -.35 : 0, t, flip: b.flip?.[key] ?? false,
         gesture: act && act !== 'hold' ? { name: act, k } : null, armAngle: act === 'hold' ? -88 : null, walking: moving, phase: x / (a.toon.cycleLength * 1.25), lean: moving ? .14 : 0,
         mouth, squash: talks ? 1 + mouth * .015 : 1, expr: expressionAt(expr[id], t), blink: blinkAt(t, id.length) });
     }
@@ -77,6 +93,9 @@ export async function makeShow(ctx, dir) {
     mag = null;
     if (insert) {
       const c = inserts.show(insert, iu, b.shot);
+      // yakin planda da kamera nesnenin etrafinda hafif doner
+      const arc = (i % 2 ? 1 : -1) * .16 * (ease(ramp(iu, 0, Math.max(2, b.dur))) - .5);
+      if (insert !== 'ruler') c.pos.sub(c.look).applyAxisAngle(new THREE.Vector3(0, 1, 0), arc).add(c.look);
       cam.position.copy(c.pos); focusPt.copy(c.focus); cam.fov = fov; cam.up.set(0, 1, 0); cam.lookAt(c.look); coc = 11; range = 2.6;
       if (c.mag) mag = c.mag;
     } else {
@@ -85,15 +104,16 @@ export async function makeShow(ctx, dir) {
       const ox = Array.isArray(on) ? lerp(on[0], on[1], ramp(u, .1, on[2] || 1.6)) : on;
       const x = (ox ?? 0) + (C.x || 0), y = C.y ?? (C.size === 'close' ? (FACEY[C.on === 'you' ? 'alex' : C.on] ?? 1.5) - .12 : C.size === 'wide' ? 1.5 : 1.35);
       let d = C.d ?? SIZE[C.size || 'medium'];
+      if (b.move === 'punch') d *= 1.35 - .35 * smoother(ramp(u, 0, .35));       // elden yuze sert gecis
       if (b.move === 'push') d *= 1 - .09 * smoother(ramp(u, 0, b.dur));
-      const shake = b.move === 'shake' ? .07 * (1 - ramp(u, 0, .8)) : 0, yaw = (C.yaw ?? 0) * Math.PI / 180;
+      const shake = b.move === 'shake' ? .07 * (1 - ramp(u, 0, .8)) : 0, yaw = camYaw * Math.PI / 180;
       cam.position.set(x + Math.sin(yaw) * d + shake * Math.sin(t * 90), y + (C.h ?? .15) + shake * Math.cos(t * 71), Math.cos(yaw) * d);
       cam.fov = fov; cam.up.set(0, 1, 0); cam.lookAt(x, y, 0); focusPt.set(x, y, b.focusZ ?? 0);
       if (b.crowd && b.focusZ != null) range = 4;
     }
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     SETS.dimSet([...(sets[set] || []), bus], insert ? .62 : set === 'home' ? .9 : .74);
-    for (const a of [...Object.values(A), ...crowd]) { if (!a.mesh.visible) { a.vol.hide(); continue; } a.mesh.rotation.y = (b.shot.cam?.yaw || 0) * Math.PI / 180 * .45; a.vol.update(); }
+    for (const a of [...Object.values(A), ...crowd]) { if (!a.mesh.visible) { a.vol.hide(); continue; } a.mesh.rotation.y = camYaw * Math.PI / 180 * (a.view === 'quarter' ? .8 : .45); a.vol.update(); }
     return {
       bars: BARS.rest, barsTight: BARS.tight, tight: b.tight ? smoother(ramp(u, 0, .5)) : 0, tightGrade: 0,
       focus: cam.position.distanceTo(focusPt), range, coc, nearK: 1, bloom: .22, bloomAt: .86, vignette: .32, grain: .008, sat: 1.05, contrast: 1.04,

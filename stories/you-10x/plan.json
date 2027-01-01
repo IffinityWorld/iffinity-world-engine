@@ -507,6 +507,115 @@
    "text": "Maybe I will open things."
   },
   {
+   "id": "f01",
+   "who": "narrator",
+   "text": "Then a fly finds you.",
+   "set": "home",
+   "event": "sinek viziltisi, sen gozunle takip ediyorsun",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "medium",
+     "x": 0.2,
+     "yaw": 24,
+     "orbit": -18
+    }
+   },
+   "stage": {
+    "you": 0.4
+   },
+   "expr": {
+    "you": "determined"
+   },
+   "sfx": [
+    [
+     "buzz",
+     0,
+     2.2
+    ]
+   ]
+  },
+  {
+   "id": "f02",
+   "who": "narrator",
+   "text": "You catch it with two fingers.",
+   "set": "home",
+   "event": "iki parmak sinegi havada yakaliyor",
+   "shot": {
+    "insert": "pinch",
+    "object": "fly",
+    "at": 1.5
+   },
+   "min": 3.2,
+   "sfx": [
+    [
+     "buzz",
+     0,
+     1.5
+    ],
+    [
+     "whoosh",
+     1.2
+    ],
+    [
+     "beeps",
+     1.5,
+     0.15
+    ]
+   ]
+  },
+  {
+   "id": "f03",
+   "pause": 2.0,
+   "set": "home",
+   "event": "yuzunde kendinle gurur duyan gulumseme",
+   "shot": {
+    "cam": {
+     "on": "you",
+     "size": "close",
+     "yaw": -22,
+     "orbit": 20
+    }
+   },
+   "move": "punch",
+   "stage": {
+    "you": 0.4
+   },
+   "expr": {
+    "you": "proud"
+   },
+   "sfx": [
+    [
+     "buzz",
+     0.2,
+     1.6
+    ]
+   ]
+  },
+  {
+   "id": "f04",
+   "who": "maya",
+   "text": "Okay. Even I liked that.",
+   "set": "home",
+   "event": "Maya sasirip gulumsuyor",
+   "shot": {
+    "cam": {
+     "on": "maya",
+     "size": "close",
+     "yaw": -20
+    }
+   },
+   "stage": {
+    "maya": 2.4
+   },
+   "flip": {
+    "maya": true
+   },
+   "expr": {
+    "maya": "happy"
+   }
+  },
+  {
    "id": "d08",
    "event": "gucune bakiyorsun",
    "set": "home",

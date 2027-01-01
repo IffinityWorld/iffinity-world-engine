@@ -19,7 +19,7 @@ const ball = (g, r, c, x, y, z, line = .06) => { const m = add(g, new THREE.Sphe
 function limb(g, r, color) {
   const mat = toon(color), h = new THREE.Group(); g.add(h);
   const parts = [new THREE.CylinderGeometry(1, 1, 1, 20, 1, true), new THREE.SphereGeometry(1, 20, 14), new THREE.SphereGeometry(1, 20, 14)];
-  const ms = parts.map(p => add(h, p, mat)), es = parts.map(p => add(h, p, ink)), o = .022;
+  const ms = parts.map(p => add(h, p, mat)), es = parts.map(p => add(h, p, ink)), o = .03;
   const cur = { a: V(0, 0, 0), b: V(0, 1, 0) };
   const api = {
     set(a, b) {
@@ -36,19 +36,20 @@ function limb(g, r, color) {
 }
 
 const SKIN = '#46304f', SLEEVE = '#5b2d6d', CUFF = '#341a40', PATCH = '#ff9a1f';
-const FR = .15;                                                     // parmak yaricapi
+const FR = .118;                                                    // parmak yaricapi (ince: aralarda bosluk kalir)
+const TONES = [SKIN, '#594064', SKIN, '#594064'];                  // komsu parmaklar farkli ton: yapisik gorunmez
 
 /** Alex'in eli. pose(noktalar): fingers 4x[4 nokta], thumb [3 nokta], wrist, elbow. */
 function makeHand(g) {
   const h = new THREE.Group(); g.add(h);
-  const fingers = [0, 1, 2, 3].map(() => [limb(h, FR, SKIN), limb(h, FR * .94, SKIN), limb(h, FR * .86, SKIN)]);
+  const fingers = [0, 1, 2, 3].map(i => [limb(h, FR, TONES[i]), limb(h, FR * .93, TONES[i]), limb(h, FR * .85, TONES[i])]);
   const thumb = [limb(h, FR * 1.15, SKIN), limb(h, FR, SKIN)];
-  const web = [0, 1, 2, 3].map(() => limb(h, FR * 1.5, SKIN)), heel = limb(h, .3, SKIN);
+  const web = [0, 1, 2, 3].map(() => limb(h, FR * 1.12, SKIN)), heel = limb(h, .27, SKIN);
   const cuff = limb(h, .4, CUFF), arm = limb(h, .44, SLEEVE), patch = add(h, new THREE.BoxGeometry(.34, .34, .1), toon(PATCH), .08);
   return {
     group: h,
     pose({ fingers: F, thumb: T, wrist, elbow, camera = V(0, 0, 1) }) {
-      F.forEach((p, i) => { fingers[i].forEach((s, j) => s.set(p[j], p[j + 1])); web[i].set(wrist, p[0]); });
+      F.forEach((p, i) => { fingers[i].forEach((s, j) => s.set(p[j], p[j + 1])); web[i].set(wrist, wrist.clone().lerp(p[0], .92)); });
       thumb[0].set(T[0], T[1]); thumb[1].set(T[1], T[2]); heel.set(wrist, T[0]);
       const dir = elbow.clone().sub(wrist).normalize(), end = wrist.clone().addScaledVector(dir, 7);
       cuff.set(wrist.clone().addScaledVector(dir, .18), wrist.clone().addScaledVector(dir, .6)); arm.set(wrist.clone().addScaledVector(dir, .75), end);
@@ -115,7 +116,7 @@ const PLANS = {
     return u => {
       const a = u - HIT, z = u < HIT ? -9 * Math.pow(1 - u / HIT, 1.4) : .28 * Math.sin(Math.min(1, a / .45) * Math.PI) * Math.exp(-a);
       bus.position.set(0, 0, z); bus.rotation.x = a > 0 && a < .6 ? Math.sin(a * 22) * .02 * (1 - a / .6) : 0; dent.visible = a > 0;
-      const open = u < HIT ? 1 - ease((u - HIT + .14) / .14) : 0, G = gripBar(R, [-.7, -.28, .14, .56], open);
+      const open = u < HIT ? 1 - ease((u - HIT + .14) / .14) : 0, G = gripBar(R, [-.82, -.32, .18, .68], open);
       // el tampona ondan ulasir: temas aninda parmaklar cubugun yuzeyine oturur
       const reach = V(0, 0, 0).set(0, -(1 - ease(u / .6)) * 1.6, (1 - ease(u / .6)) * 1.4 + (u >= HIT ? z : 0));
       G.wrist.set(-.05, -.55 - open * .1, .95);                     // avuc on-altta: kol kameraya dogru
@@ -123,7 +124,7 @@ const PLANS = {
       hand.pose({ fingers: G.fingers.map(f => f.map(p => flip(V(p.x, p.y, -p.z)))), thumb: [V(-.85, -.3, .62), V(-.55, -.56, .2), V(-.22, -.6, -.08)].map(flip), wrist: flip(G.wrist), elbow: flip(V(-1.9, -1.5, 2.2)), camera: V(.35, .5, .8).normalize() });
       spark(V(.5, .2, .4 + z), a / .7);
       const sh = a > 0 && a < .45 ? (1 - a / .45) * .1 : 0;
-      return { pos: V(2.5 + Math.sin(u * 95) * sh, 1.25 + Math.cos(u * 77) * sh, 5.4), look: V(-.1, .15, 0), focus: V(0, .2, .5 + reach.z) };
+      return { pos: V(1.3 + Math.sin(u * 95) * sh, 1.6 + Math.cos(u * 77) * sh, 5.5), look: V(-.1, .15, 0), focus: V(0, .2, .5 + reach.z) };
     };
   },
   shoes(g) {                                  // ayakkabilar islak yolda geri kayar
@@ -150,7 +151,7 @@ const PLANS = {
     const hand = makeHand(g);
     return u => {
       const sh = V(Math.sin(u * 43) * .018, Math.cos(u * 37) * .018, 0), curl = .12 + .1 * Math.sin(u * 3.2);
-      const F = [0, 1, 2, 3].map(i => { const x = -.52 + i * .36, fan = (i - 1.5) * .09, len = [.5, .58, .54, .44][i]; let p = V(x, .35, 0); const pts = [p.clone()]; for (let j = 1; j <= 3; j++) { const a = curl * j; p = p.clone().add(V(Math.sin(fan), Math.cos(a), Math.sin(a)).multiplyScalar(len * (1 - j * .1))); pts.push(p); } return pts.map(q => q.add(sh)); });
+      const F = [0, 1, 2, 3].map(i => { const x = -.6 + i * .4, fan = (i - 1.5) * .14, len = [.5, .58, .54, .44][i]; let p = V(x, .35, 0); const pts = [p.clone()]; for (let j = 1; j <= 3; j++) { const a = curl * j; p = p.clone().add(V(Math.sin(fan), Math.cos(a), Math.sin(a)).multiplyScalar(len * (1 - j * .1))); pts.push(p); } return pts.map(q => q.add(sh)); });
       hand.pose({ fingers: F, thumb: [V(-.55, -.25, .05), V(-1.02, .14, .18 + curl * .3), V(-1.22, .64, .3 + curl * .5)].map(q => q.add(sh)), wrist: V(0, -.75, 0).add(sh), elbow: V(.9, -3.4, .4), camera: V(0, 0, 1) });
       return { pos: V(.25, .35, 6.2 - .25 * ease(u / 2)), look: V(0, .1, 0), focus: V(0, .3, 0) };
     };
@@ -172,8 +173,17 @@ const PLANS = {
       sleeve.geometry.dispose(); sleeve.geometry = new THREE.LatheGeometry([...Array(13)].map((_, i) => { const y = -.62 + i * .04; return new THREE.Vector2(R(y, k) + .018, y); }), 64);
       rim.scale.setScalar(R(H / 2, k)); rim.position.y = H / 2; coffee.scale.setScalar(R(H / 2 - .12, k) - .02); coffee.position.y = H / 2 - .12 + k * .16;
     };
+    const OBJ = {
+      cup: { body: '#f4eee0', band: '#c06a4c', drink: '#6b3d22', crush: true },
+      can: { body: '#c9d2de', band: '#d6392f', drink: '#3a1c12', crush: true },
+      bottle: { body: '#9fd4ef', band: '#2f6fb5', drink: '#dff3ff', crush: true },
+      glass: { body: '#cfeaf2', band: '#cfeaf2', drink: '#f0a23c', crush: false },
+    };
+    let shown = '';
     return (u, o) => {
-      const CR = o.at ?? 1.35, grab = ease(u / .8), k = ease((u - CR) / .35), open = 1 - grab;
+      const name = OBJ[o.object] ? o.object : 'cup', d = OBJ[name];
+      if (name !== shown) { shown = name; const set = (m, c) => m.material.color.set(c).convertSRGBToLinear(); set(cup, d.body); set(sleeve, d.band); set(coffee, d.drink); splash.forEach(m => set(m, d.drink)); }
+      const CR = d.crush ? o.at ?? 1.35 : 1e9, grab = ease(u / .8), k = ease((u - CR) / .35), open = 1 - grab;
       shape(k);
       // parmak eklemleri: bardagin o yukseklikteki yaricapi + parmak yaricapi  -> her zaman temas
       const P = (y, deg, off = 0) => { const a = deg * Math.PI / 180, r = R(y, k) + FR * .9 + off; return V(Math.cos(a) * r, y, Math.sin(a) * r); };   // 180 sol, 90 on
@@ -200,11 +210,69 @@ const PLANS = {
     return u => {
       const grab = ease(u / .7), turn = ease((u - .85) / .45), twist = ease((u - 1.5) / .3), open = 1 - grab;
       pivot.rotation.z = -.5 * turn - .62 * twist; pivot.position.y = -.12 * twist;
-      const G = gripBar(R, [.95, 1.3, 1.65, 2.0], open), lift = V(0, open * .9, open * .5);
+      const G = gripBar(R, [.86, 1.27, 1.68, 2.09], open), lift = V(0, open * .9, open * .5);
       hand.pose({ fingers: G.fingers.map(f => f.map(p => p.add(lift))), thumb: G.thumb.map(p => p.add(lift)), wrist: G.wrist.add(lift), elbow: V(4.3, 1.5, 1.2).add(lift), camera: V(0, .2, 1).normalize() });
       cracks.forEach(c => { c.visible = twist > .5; }); plate.rotation.z = -.18 * twist;
       const sh = u > 1.5 && u < 1.85 ? (1.85 - u) * .12 : 0;
       return { pos: V(1.5 + Math.sin(u * 90) * sh, .7 + Math.cos(u * 70) * sh, 7.2), look: V(.25, -.15, 0), focus: V(.4, 0, .2) };
+    };
+  },
+  pinch(g) {                                  // iki parmakla yakalama: sinek, bozuk para, boncuk
+    const hand = makeHand(g);
+    const thing = new THREE.Group(); g.add(thing);
+    const fly = new THREE.Group(), coin = new THREE.Group(); thing.add(fly, coin);
+    const body = ball(fly, .17, '#2c2f3a', 0, 0, 0, .08); body.scale.set(1.35, 1, 1);
+    ball(fly, .11, '#2c2f3a', -.27, .04, 0, .1); for (const z of [-.07, .07]) ball(fly, .065, '#c0392b', -.33, .07, z, .12);
+    const wingMat = new THREE.MeshBasicMaterial({ color: 0xdceeff, transparent: true, opacity: .62, side: THREE.DoubleSide, depthWrite: false });
+    const wings = [-1, 1].map(side => { const w = new THREE.Group(); fly.add(w); w.position.set(.14, .06, .1 + side * .08); const m = add(w, new THREE.CircleGeometry(.2, 24), wingMat); m.scale.set(.6, 1.5, 1); m.position.set(.2, .16, side * .06); m.rotation.z = -1.0; return w; });
+    const legs = [...Array(6)].map((_, i) => { const l = limb(fly, .012, '#15161d'); return l; });
+    const disc = add(coin, new THREE.CylinderGeometry(.34, .34, .12, 40), toon('#e9b93a'), .05); disc.rotation.x = Math.PI / 2;
+    add(coin, new THREE.TorusGeometry(.24, .02, 8, 32), toon('#a97b12')).position.z = .07;
+    const trail = [...Array(14)].map(() => add(g, new THREE.SphereGeometry(.018, 8, 6), new THREE.MeshBasicMaterial({ color: 0xbfc8da, transparent: true, opacity: .7 })));
+    const path = u => V(-.5 + Math.sin(u * 5.3) * 1.25 + Math.sin(u * 11) * .25, .25 + Math.sin(u * 7.1) * .75 + Math.cos(u * 13) * .18, Math.sin(u * 4.1) * .6);
+    return (u, o) => {
+      const isFly = (o.object || 'fly') === 'fly', at = o.at ?? 1.2, close = ease((u - at + .16) / .16), come = ease((u - at + .6) / .5);
+      fly.visible = isFly; coin.visible = !isFly;
+      const held = isFly ? V(0, Math.sin(u * 38) * .012 * (u > at), 0) : V(0, 0, 0);
+      const p = isFly && u < at ? path(u).lerp(V(0, 0, 0), ease((u - at + .3) / .3)) : held;
+      thing.position.copy(p); thing.rotation.z = isFly && u < at ? Math.sin(u * 9) * .3 : 0;
+      wings.forEach((w, i) => { w.rotation.x = (i ? -1 : 1) * (u < at ? .5 + Math.sin(u * 140) * .55 : .35 + Math.max(0, Math.sin(u * 17)) * .25); });
+      legs.forEach((l, i) => { const x = -.12 + (i % 3) * .12, z = i < 3 ? .1 : -.1, k = Math.sin(u * 24 + i * 2) * .05; l.set(V(x, -.12, z * .5), V(x + k, -.3, z * 1.7)); });
+      trail.forEach((m, i) => { m.visible = isFly && u < at - .1 && u > i * .035; if (m.visible) m.position.copy(path(u - (i + 1) * .035)); });
+      // temas: parmak ucu merkezi = nesnenin yuzeyi + parmak yaricapi
+      const half = (isFly ? .17 : .34) + FR * .82, gap = half + (1 - close) * .55;
+      const shift = V((1 - come) * 4.2, -(1 - come) * .8, 0), S = q => q.add(shift);
+      const F = [
+        [V(1.25, .55, .06), V(.75, .9, .04), V(.3, gap + .28, .02), V(0, gap, 0)],
+        [V(1.32, .68, -.2), V(1.0, 1.26, -.24), V(.6, 1.42, -.28), V(.24, 1.28, -.3)],
+        [V(1.6, .66, -.42), V(1.46, 1.42, -.5), V(1.12, 1.72, -.55), V(.76, 1.68, -.6)],
+        [V(1.88, .52, -.62), V(1.94, 1.24, -.74), V(1.74, 1.66, -.82), V(1.42, 1.82, -.88)],
+      ].map(f => f.map(S));
+      hand.pose({ fingers: F, thumb: [V(1.25, -.52, .22), V(.55, -gap - .24, .12), V(0, -gap, 0)].map(S), wrist: S(V(1.95, .02, -.18)), elbow: S(V(4.6, -1.5, .9)), camera: V(0, .2, 1).normalize() });
+      const pop = u > at && u < at + .3 ? (at + .3 - u) * .18 : 0;
+      return { pos: V(.25, .6, 6.2 - .5 * ease((u - at) / .5) - pop), look: V(.25 + (1 - close) * -.1, .46, 0), focus: V(0, 0, 0) };
+    };
+  },
+  press(g) {                                  // tek parmakla basma: dugme parmagin altinda coker
+    floor(g, -1.6, '#8a664a', 60, 40).position.z = -14;
+    box(g, 2.6, .5, 2.0, '#cfd3de', 0, -1.15, 0, .02);
+    add(g, new THREE.CylinderGeometry(.72, .78, .16, 40), toon('#555a6b'), .03).position.set(0, -.84, 0);
+    const cap = add(g, new THREE.CylinderGeometry(.55, .6, .34, 40), toon('#e0483a'), .04);
+    const hand = makeHand(g), spark = sparks(g);
+    return (u, o) => {
+      const at = o.at ?? 1.0, down = ease((u - at) / .18), top = -.48 - down * .2;
+      cap.position.set(0, top - .17, 0);
+      const tipY = Math.max(top + FR * .82, top + FR * .82 + (at - u) * 1.6);          // temas: ucun alti = dugmenin ustu
+      const d = tipY - (top + FR * .82), S = q => q.add(V(d * .5, d, 0));
+      const dy = top + .48, F = [
+        [V(.75, .45, .1), V(.4, .38, .08), V(.12, .02 + dy * .5, .03), V(0, top + FR * .82, 0)],
+        [V(1.05, .52, -.22), V(.72, .74, -.26), V(.52, .42, -.24), V(.56, .14, -.2)],
+        [V(1.34, .48, -.5), V(1.06, .76, -.58), V(.86, .46, -.56), V(.9, .18, -.52)],
+        [V(1.6, .36, -.74), V(1.38, .62, -.86), V(1.2, .36, -.86), V(1.22, .12, -.82)],
+      ].map(f => f.map(S));
+      hand.pose({ fingers: F, thumb: [V(.95, -.05, .36), V(.5, -.12, .42), V(.3, -.2, .3)].map(S), wrist: S(V(1.75, .6, -.2)), elbow: S(V(4.2, 2.4, .6)), camera: V(0, .3, 1).normalize() });
+      spark(V(0, top, .5), (u - at) / .6, 1.6);
+      return { pos: V(-.6, 1.3, 6.0), look: V(.25, -.2, 0), focus: V(0, -.4, .2) };
     };
   },
   ruler(g) {                                  // tampon ile cocugun ayakkabisi arasi: 30 cm cetvel
@@ -226,7 +294,7 @@ export function createInserts(scene, at = V(0, 0, 16)) {
   const key = new THREE.DirectionalLight(0xfff0dc, 2.1); key.position.set(-4, 7, 9);
   const back = new THREE.DirectionalLight(0xffb070, 1.6); back.position.set(6, 3, -2);
   scene.add(key, back, new THREE.HemisphereLight(0xcfe0ff, 0x4a3a50, 1.35));
-  const made = {}, LIFT = { palm: 1.6, cup: 1.6, handle: 3.0, bumper: 2.4 };   // yakin plan zeminin altini gormesin
+  const made = {}, LIFT = { palm: 1.6, cup: 1.6, handle: 3.0, bumper: 2.4, pinch: 2.6, press: 1.6 };   // yakin plan zeminin altini gormesin
   for (const [name, build] of Object.entries(PLANS)) { const g = new THREE.Group(); g.position.copy(at); g.position.y += LIFT[name] || 0; g.visible = false; scene.add(g); made[name] = { g, run: build(g) }; }
   return {
     hide() { for (const m of Object.values(made)) m.g.visible = false; },

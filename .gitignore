@@ -8,3 +8,6 @@ stories/*/voice/aistudio/
 *.mp4
 !ornek/*.mp4
 chrome/
+# gizli anahtarlar
+.env
+app/.env

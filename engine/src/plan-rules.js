@@ -1,5 +1,7 @@
 // plan-rules.js : her videonun uymasi gereken kurallar. Plan bunlara uymazsa render baslamaz. (CEKIM_PLANI.md)
-export const INSERTS = ['wheel', 'bumper', 'shoes', 'palm', 'cup', 'handle', 'ruler'];
+// yakin planlar ve kabul ettikleri nesneler (null: nesne secilmez). inserts3d.js ile birlikte guncellenir.
+export const INSERT_OBJECTS = { wheel: null, bumper: null, shoes: null, palm: null, handle: null, ruler: null, cup: ['cup', 'can', 'bottle', 'glass'], pinch: ['fly', 'coin'], press: null };
+export const INSERTS = Object.keys(INSERT_OBJECTS);
 export const HOOK = ['power', 'witness', 'number', 'title'];
 const words = s => s.trim().split(/\s+/).length;
 
@@ -12,6 +14,7 @@ export function validatePlan(plan) {
     if (!b.id || ids.has(b.id)) err.push(`${at} id eksik ya da tekrar`); ids.add(b.id);
     if (!b.shot || !(b.shot.insert || b.shot.cam)) err.push(`${at} cekim plani yok`);
     if (b.shot?.insert && !INSERTS.includes(b.shot.insert)) err.push(`${at} bilinmeyen yakin plan: ${b.shot.insert}`);
+    if (b.shot?.insert && b.shot.object && !INSERT_OBJECTS[b.shot.insert]?.includes(b.shot.object)) err.push(`${at} ${b.shot.insert} icin bilinmeyen nesne: ${b.shot.object}`);
     if (!b.event) err.push(`${at} bu planda ne oluyor? (event)`);
     if (b.text) {
       if (!b.who) err.push(`${at} konusan belli degil`);
@@ -25,5 +28,7 @@ export function validatePlan(plan) {
   const talk = B.filter(b => b.text), dialog = talk.filter(b => b.who !== 'narrator').length, silent = B.length - talk.length;
   if (dialog < talk.length * .15) err.push(`diyalog az (${dialog}/${talk.length}); en az %15`);
   if (silent < B.length * .1) err.push(`sozsuz an az (${silent}/${B.length}); en az %10`);
+  const narr = talk.filter(b => b.who === 'narrator'), you = narr.filter(b => /\byou(r|rs|rself)?\b/i.test(b.text)).length;
+  if (you < narr.length * .5) err.push(`anlatim "sen" dilinde olmali: anlatici cumlelerinin en az yarisinda "you" (${you}/${narr.length})`);
   return err;
 }

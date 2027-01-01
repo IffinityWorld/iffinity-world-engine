@@ -67,6 +67,10 @@ for c in cfg['cues']:
         k = t
         while k < c['end']:
             x = tt(.09); put(sfx, k, fade(np.sin(2 * np.pi * (880 + (k - t) * 180) * x), .005, .02) * .09); k += max(.14, .5 - (k - t) * .1)
+    elif s == 'buzz':                                   # sinek
+        d = c.get('end', t + 1.5) - t; x = tt(d); f = 190 + 35 * np.sin(x * 9) + 20 * np.sin(x * 23)
+        saw = (np.cumsum(f) / SR) % 1 * 2 - 1
+        put(sfx, t, fade(band(saw, 150, 3500) * (.6 + .4 * np.sin(x * 5.3) ** 2), .08, .15) * .09)
     elif s == 'creak':
         x = tt(1.0); f = 150 + 60 * np.sin(x * 17) + 90 * x
         saw = (np.cumsum(f) / SR) % 1 * 2 - 1
