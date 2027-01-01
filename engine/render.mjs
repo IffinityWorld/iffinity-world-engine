@@ -2,7 +2,7 @@
 //   node render.mjs <story>                      full video  -> stories/<story>/out/<name>.mp4 (with stories/<story>/audio/mix.wav if present)
 //   node render.mjs <story> --cues               only writes stories/<story>/audio/cues.json (for audio/mix.py)
 //   node render.mjs <story> --stills=1,5.5,12    contact sheet of chosen seconds -> stories/<story>/out/stills.jpg
-//   options: --scale=0.5 (draft), --from=s --to=s (a part), --crf=16
+//   options: --scale=0.5 (draft), --from=s --to=s (a part), --crf=16, --silent (no audio)
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs'; import path from 'node:path'; import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -32,8 +32,9 @@ const meta = await page.evaluate(() => window.__meta);
 fs.mkdirSync(path.join(SD, 'audio'), { recursive: true });
 fs.writeFileSync(path.join(SD, 'audio', 'cues.json'), JSON.stringify({ DUR: meta.DUR, cues: meta.CUES, lines: meta.LINES }, null, 1));
 if (args.cues) { console.log('cues written'); await browser.close(); server.close(); process.exit(0); }
+const jpeg = !!args.jpeg && !args.stills;   // --jpeg: uzun videoda kare aktarimi cok daha hizli
 const grab = async t => {
-  const url = await page.evaluate(t => { window.render(t); return document.getElementById('out').toDataURL('image/png'); }, t);
+  const url = await page.evaluate((t, jpeg) => { window.render(t); return document.getElementById('out').toDataURL(...(jpeg ? ['image/jpeg', .94] : ['image/png'])); }, t, jpeg);
   return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
 };
 
@@ -58,7 +59,7 @@ if (args.stills) {
   const FPS = meta.FPS, from = +(args.from || 0), to = +(args.to || meta.DUR), N = Math.round((to - from) * FPS);
   const name = args.name || meta.NAME + (scale !== 1 ? `_x${scale}` : '');
   const silent = path.join(OUT, name + '_video.mp4');
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-',
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', jpeg ? 'mjpeg' : 'png', '-i', '-',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', String(args.crf || 16), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', silent], { stdio: ['pipe', 'inherit', 'inherit'] });
   const t1 = Date.now();
   for (let i = 0; i < N; i++) {
@@ -70,7 +71,7 @@ if (args.stills) {
   console.log(`\n${N} frames in ${((Date.now() - t1) / 1000).toFixed(1)} s`);
   const mix = path.join(SD, 'audio', 'mix.wav');
   const final = path.join(OUT, name + '.mp4');
-  if (fs.existsSync(mix)) {
+  if (fs.existsSync(mix) && !args.silent) {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-ss', String(from), '-t', String(to - from), '-i', mix, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', final]);
     fs.unlinkSync(silent);
   } else fs.renameSync(silent, final);

@@ -21,14 +21,14 @@ varying vec2 vUv;
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res;
 uniform float focus; uniform float cocMax; uniform float range; uniform float nearK;
 ${DEPTH_FN}
-const int N = 96;
+const int N = NSAMP;
 float coc(float z){ float d = z - focus; return clamp(abs(d) * (d < 0.0 ? nearK : 1.0) / max(range, 0.01), 0.0, d < 0.0 ? 1.8 : 1.0) * cocMax; }
 void main(){
   float z = linZ(texture2D(tDepth, vUv).x);
   float r = coc(z);
   // probe: does a blurred thing in FRONT of us reach this pixel? then gather over its radius, else over our own
   float R = r, Rmax = cocMax * 1.8;
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < NPROBE; i++) {
     float fi = float(i);
     float d = Rmax * (0.25 + 0.75 * fract(fi * 0.618034)); float a = fi * 2.39996;
     vec2 o = vec2(cos(a), sin(a)) * d / res;
@@ -108,7 +108,7 @@ void main(){
 }`;
 
 export class Post {
-  constructor(renderer, W, H) {
+  constructor(renderer, W, H, { samples = 96, probes = 24 } = {}) {
     this.r = renderer; this.W = W; this.H = H;
     const rt = (depth) => {
       const t = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
@@ -124,7 +124,7 @@ export class Post {
       const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m)); return { m, s };
     };
     const res = new THREE.Vector2(W, H);
-    this.lens = quad(LENS_FRAG, { tColor: { value: null }, tDepth: { value: null }, res: { value: res }, near: { value: .1 }, far: { value: 600 },
+    this.lens = quad(LENS_FRAG.replace('NSAMP', String(samples | 0)).replace('NPROBE', String(probes | 0)), { tColor: { value: null }, tDepth: { value: null }, res: { value: res }, near: { value: .1 }, far: { value: 600 },
       focus: { value: 5 }, cocMax: { value: 0 }, range: { value: 6 }, nearK: { value: 2 } });
     this.bright = quad(BRIGHT_FRAG, { tColor: { value: null }, texel: { value: new THREE.Vector2(1 / W, 1 / H) }, threshold: { value: .9 }, knee: { value: .15 } });
     this.blur = quad(BLUR_FRAG, { tColor: { value: null }, dir: { value: new THREE.Vector2() } });

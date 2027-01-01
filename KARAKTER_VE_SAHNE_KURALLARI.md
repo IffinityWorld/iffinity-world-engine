@@ -29,3 +29,15 @@
 - Kalabalik bir anda belirmez: bastan beri sahnede ve bulanik durur, ondan soz edilince netlesir.
 - Ses cinsiyeti karaktere uyar. Anlatici yavas, nefesli, anlatim tonunda.
 - Kamera `engine/src/director.js` ile surer; takilma ve sicrama olmaz.
+
+## Otomatik sahneleme (yeni video için sahne kodu yazılmaz)
+
+1. `stories/<ad>/film.json`: `{"story": "<story.json yolu>", "extra": {"<sahne no>": [["narrator", "ek cümle"]]}}`
+2. `stories/<ad>/story.js`: `stories/ten-times/story.js` dosyasının kopyası (yalnız ad değişir).
+3. Seslendirme (ücretsiz, yerel): `python tools/voice_story.py stories/<ad> <kokoro.onnx> <voices.bin>`
+4. Render: `python tools/render_long.py <ad>` (20 sn'lik parçalar; yarıda kalırsa aynı komut kaldığı yerden sürer).
+
+Mekân, hava, oyuncular, çekim, jest, ifade ve eşyalar `engine/src/autodirector.js` tarafından cümleden seçilir,
+`engine/src/film.js` oynatır. Bir sahne yanlış görünüyorsa o videoya özel düzeltme yapılmaz; kural bu iki dosyada düzeltilir.
+- Yakın çekimde kenarda yarım karakter kalmaz (kamera otomatik kaydırılır).
+- Kalabalık yalnız açık mekânlarda, sahne boyunca durur; adı geçince netleşir.

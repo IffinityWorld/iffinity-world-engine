@@ -81,11 +81,17 @@ export function drawExtra(g, s, pose = {}) {
   if (s.coat) { g.beginPath(); g.moveTo(CX - 48, top - 6); g.lineTo(CX + 8, top + 105); g.lineTo(CX + 62, top - 6); g.closePath(); shape(g, '#7fb3c8', 9); }
   mitten(g, ...handL);
   if (s.bag) { g.lineWidth = 16; g.strokeStyle = INK; g.beginPath(); g.moveTo(CX + 75, top + 5); g.lineTo(CX - 100, hem - 90); g.stroke(); g.beginPath(); rrect(g, CX - 165, hem - 110, 105, 96, 20); shape(g, '#7a5b45'); }
+  if (s.vest) {                                   // yansiticili yelek (kurtarma ekibi)
+    g.beginPath(); g.moveTo(CX - 66, top + 6); g.lineTo(CX - 98, hem - 20); g.lineTo(CX + 98, hem - 20); g.lineTo(CX + 66, top + 6); g.lineTo(CX, top + 90); g.closePath(); shape(g, '#d9862f', 9);
+    g.strokeStyle = '#eee8c8'; g.lineWidth = 22; g.beginPath(); g.moveTo(CX - 90, hem - 90); g.lineTo(CX + 90, hem - 90); g.stroke();
+  }
+  if (s.tie) { g.beginPath(); g.moveTo(CX - 14, top + 14); g.lineTo(CX + 30, top + 14); g.lineTo(CX + 20, top + 190); g.lineTo(CX + 8, top + 214); g.lineTo(CX - 4, top + 190); g.closePath(); shape(g, '#8e3b3b', 7); }
   if (s.scarf) { g.beginPath(); rrect(g, CX - 105, top - 30, 210, 66, 32); shape(g, '#b5574d'); }
   // bas
   g.beginPath(); g.ellipse(CX, hy, 142, 132, 0, 0, Math.PI * 2); shape(g, s.skin);
   g.beginPath(); g.ellipse(CX - 138, hy + 30, 28, 36, 0, 0, Math.PI * 2); shape(g, s.skin, 10);
   hairFront(g, s, hy, f);
+  if (s.helmet) { g.beginPath(); g.arc(CX, hy - 62, 150, Math.PI, Math.PI * 2); g.closePath(); shape(g, s.helmet); g.beginPath(); rrect(g, CX - 165, hy - 78, 340, 34, 17); shape(g, s.helmet, 9); }
   // gozler referanslardaki gibi: dolu siyah uzun oval + ustunde duz kas cizgisi (goz aki yok)
   const ex = [CX - 2, CX + 84], ey = hy + 22, wide = pose.expr === 'surprised', shut = pose.blink || 0;
   g.lineCap = 'round';

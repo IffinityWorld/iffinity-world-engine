@@ -4,11 +4,16 @@
 export const GESTURES = {
   panic: { near: { elbow: [62, 45], hand: [56, -108] }, far: { elbow: [135, 40], hand: [160, -104] }, tilt: -.08 },
   flex: { near: { elbow: [148, 34], hand: [222, -78] }, far: null, tilt: 0, bicep: true },
+  lift: { near: { elbow: [104, 26], hand: [176, -88] }, far: { elbow: [150, 12], hand: [214, -108] }, tilt: -.05 },
+  reach: { near: { elbow: [104, 48], hand: [224, 22] }, far: null, tilt: .04 },
+  radio: { near: { elbow: [96, 62], hand: [120, -62] }, far: null, tilt: 0 },
+  stop: { near: { elbow: [110, 20], hand: [196, -66] }, far: null, tilt: 0, open: true },
   look: { near: { elbow: [52, 88], hand: [142, 6] }, far: { elbow: [92, 70], hand: [192, -26] }, tilt: .2, open: true },
 };
 const REST = { elbow: [6, 112], hand: [10, 214] };
 export const STYLE = {
   alex: { sleeve: '#35173f', cuff: '#25102e', hand: '#1d1021', patch: '#fb921c', neck: 362, width: 76 },
+  maya: { sleeve: '#576852', cuff: '#435141', hand: '#f6d9cd', patch: null, neck: 372, width: 72 },
   eli: { sleeve: '#31594f', cuff: '#26463e', hand: '#fccfb7', patch: null, neck: 352, width: 82 },
 };
 const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];

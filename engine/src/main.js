@@ -45,7 +45,9 @@ scene.traverse((object) => {
 });
 if (imageLoads.length) await Promise.all(imageLoads);
 
-const post = new Post(renderer, W, H);
+// lens: hikaye (ya da ?lens=) bulaniklik ornek sayisini dusurerek uzun videolari hizlandirabilir
+const lens = +q.get('lens') || story.LENS;
+const post = new Post(renderer, W, H, lens ? { samples: lens, probes: Math.max(8, Math.round(lens / 2)) } : undefined);
 
 window.render = (t) => {
   const look = story.frame(t, ctx) || {};

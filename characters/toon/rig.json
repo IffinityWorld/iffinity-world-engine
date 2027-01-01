@@ -57,7 +57,34 @@
   "legColor": "#1d1021"
  },
  "maya": {
-  "face": null,
+  "face": {
+   "eye": [
+    226,
+    266,
+    11,
+    27
+   ],
+   "patch": 5,
+   "patchRy": 6,
+   "browAlways": true,
+   "browMin": 232,
+   "eyeBg": [
+    205,
+    268
+   ],
+   "mouth": [
+    226,
+    318,
+    14,
+    11
+   ],
+   "skin": [
+    194,
+    300
+   ],
+   "eyeColor": "#f8d8cb",
+   "skinColor": "#f7d9ce"
+  },
   "size": [
    317,
    1024
