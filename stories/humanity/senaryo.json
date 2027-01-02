@@ -1,0 +1,2602 @@
+{
+ "stats": {
+  "dur": 795.1,
+  "beats": 317,
+  "lines": 266,
+  "chars": 8283,
+  "words": 1532,
+  "dialog": 0.29,
+  "silent": 0.16,
+  "you": 0.59,
+  "closeups": 55
+ },
+ "chapters": [
+  {
+   "title": "The Last Seat",
+   "start": 0.0,
+   "beats": [
+    {
+     "scene": "YP: alarm saati titriyor, senin elin uzaniyor",
+     "sfx": "alarm",
+     "start": 0.0,
+     "pause": 2.0,
+     "dur": 2.0
+    },
+    {
+     "scene": "YP: tek parmak erteleme tusuna basiyor, tus coker",
+     "sfx": "click",
+     "start": 2.0,
+     "who": "narrator",
+     "text": "Your alarm rings. You hit snooze.",
+     "dur": 2.81
+    },
+    {
+     "scene": "Yatakta gozun aciliyor, kamera yavasca donuyor",
+     "sfx": "",
+     "start": 4.81,
+     "who": "narrator",
+     "text": "When you open your eyes, someone is there.",
+     "dur": 2.77
+    },
+    {
+     "scene": "Yaninda yabanci biri uyuyor, sen donup kaliyorsun",
+     "sfx": "gasp",
+     "start": 7.58,
+     "pause": 2.0,
+     "dur": 2.0
+    },
+    {
+     "scene": "Sen dogrulmus, sasirmis, yakin yuz (3/4)",
+     "sfx": "",
+     "start": 9.58,
+     "who": "you",
+     "text": "Who are you?",
+     "dur": 1.66
+    },
+    {
+     "scene": "Yabanci yorgani kendine cekiyor",
+     "sfx": "cloth",
+     "start": 11.24,
+     "who": "stranger",
+     "text": "I think I live here now.",
+     "dur": 2.12
+    },
+    {
+     "scene": "Koridorda kuyruk, herkes havlu ve dis fircasiyla",
+     "sfx": "murmur",
+     "start": 13.36,
+     "who": "narrator",
+     "text": "You walk to your bathroom. Twelve people wait.",
+     "dur": 3.13
+    },
+    {
+     "scene": "Eli kuyrukta, gozleri kisik, dis fircasi elinde",
+     "sfx": "",
+     "start": 16.49,
+     "who": "eli",
+     "text": "I've been here since four.",
+     "dur": 1.78
+    },
+    {
+     "scene": "Tika basa otobus, tek bos koltuk",
+     "sfx": "bus",
+     "start": 18.27,
+     "who": "narrator",
+     "text": "You try the bus. You see one seat.",
+     "dur": 2.87
+    },
+    {
+     "scene": "Sen ve yabanci ayni anda koltuga bakiyorsunuz, sessizlik",
+     "sfx": "heart",
+     "start": 21.14,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Goz goze, yakin plan, kas catik",
+     "sfx": "",
+     "start": 23.54,
+     "who": "you",
+     "text": "Don't even think about it.",
+     "dur": 2.04
+    },
+    {
+     "scene": "YP: iki el ayni tutamaga uzaniyor, parmaklar dolaniyor",
+     "sfx": "whoosh",
+     "start": 25.58,
+     "pause": 1.8,
+     "dur": 1.8
+    },
+    {
+     "scene": "Maya ayakta, sana bakiyor",
+     "sfx": "",
+     "start": 27.38,
+     "who": "maya",
+     "text": "Wow. You just fought a grandmother.",
+     "dur": 2.36
+    },
+    {
+     "scene": "Sen koltukta, suclu bir yuz",
+     "sfx": "",
+     "start": 29.74,
+     "who": "you",
+     "text": "She started it.",
+     "dur": 1.72
+    },
+    {
+     "scene": "Uzaydan Dunya, ustunde sayac: 6,000,000,000",
+     "sfx": "boom",
+     "start": 31.46,
+     "who": "narrator",
+     "text": "Yesterday, Earth held six billion people.",
+     "dur": 3.13
+    },
+    {
+     "scene": "Sayac iki katina firliyor",
+     "sfx": "beeps",
+     "start": 34.59,
+     "who": "narrator",
+     "text": "Today, there are twelve billion.",
+     "dur": 2.26
+    },
+    {
+     "scene": "Sayac yeniden hizla donuyor, kamera geri cekiliyor",
+     "sfx": "riser",
+     "start": 36.84,
+     "who": "narrator",
+     "text": "Tomorrow, there will be twice that again.",
+     "dur": 2.61
+    },
+    {
+     "scene": "Baslik karti; arkada altin kule ve insan halkalari",
+     "sfx": "boom",
+     "start": 39.46,
+     "who": "narrator",
+     "text": "What if humanity never stopped growing?",
+     "dur": 2.81
+    }
+   ]
+  },
+  {
+   "title": "Six Billion",
+   "start": 42.27,
+   "beats": [
+    {
+     "scene": "Takvim yapraklari geriye dogru ucuyor",
+     "sfx": "whoosh",
+     "start": 42.27,
+     "who": "narrator",
+     "text": "Let's rewind to one ordinary number.",
+     "dur": 2.99
+    },
+    {
+     "scene": "Eski telefon ekraninda 1999 yaziyor",
+     "sfx": "click",
+     "start": 45.26,
+     "who": "narrator",
+     "text": "Six billion. That was the year 1999.",
+     "dur": 4.16
+    },
+    {
+     "scene": "Genis, bos bir park; sen cimende uzaniyorsun",
+     "sfx": "birds",
+     "start": 49.42,
+     "who": "narrator",
+     "text": "Back then, you could breathe.",
+     "dur": 2.02
+    },
+    {
+     "scene": "Dunya kara parcalari karelere bolunuyor",
+     "sfx": "",
+     "start": 51.44,
+     "who": "narrator",
+     "text": "Share all land equally between everyone.",
+     "dur": 3.01
+    },
+    {
+     "scene": "Kus bakisi: senin karen ve uc saha",
+     "sfx": "whoosh",
+     "start": 54.45,
+     "who": "narrator",
+     "text": "Your square is about three football fields.",
+     "dur": 2.99
+    },
+    {
+     "scene": "Sen karenin ortasinda, etrafina bakiyorsun",
+     "sfx": "",
+     "start": 57.44,
+     "who": "you",
+     "text": "Three? What do I do with three?",
+     "dur": 2.28
+    },
+    {
+     "scene": "Maya elinde anahtarinla geliyor",
+     "sfx": "keys",
+     "start": 59.71,
+     "who": "maya",
+     "text": "Lose your keys in them, probably.",
+     "dur": 2.22
+    },
+    {
+     "scene": "YP: anahtar parmaklarinin arasinda sallaniyor",
+     "sfx": "keys",
+     "start": 61.93,
+     "pause": 2.2,
+     "dur": 2.2
+    },
+    {
+     "scene": "Sen ceplerini yokluyorsun, panik",
+     "sfx": "",
+     "start": 64.13,
+     "who": "narrator",
+     "text": "You know that feeling, don't you?",
+     "dur": 2.36
+    },
+    {
+     "scene": "YP: el cebe giriyor, bos cikiyor",
+     "sfx": "cloth",
+     "start": 66.49,
+     "who": "narrator",
+     "text": "Keys, phone, wallet. Where is your phone?",
+     "dur": 3.11
+    },
+    {
+     "scene": "YP: telefon zaten obur elinde",
+     "sfx": "",
+     "start": 69.59,
+     "who": "you",
+     "text": "It was in my hand.",
+     "dur": 2.0
+    },
+    {
+     "scene": "Maya duz bir yuzle bakiyor",
+     "sfx": "",
+     "start": 71.59,
+     "who": "maya",
+     "text": "It is in your hand.",
+     "dur": 1.64
+    },
+    {
+     "scene": "Gokyuzunde dev takvim: gun 0",
+     "sfx": "",
+     "start": 73.23,
+     "who": "narrator",
+     "text": "Here is the strange rule of this story.",
+     "dur": 2.99
+    },
+    {
+     "scene": "Gece; pencereler birer birer yaniyor",
+     "sfx": "riser",
+     "start": 76.22,
+     "who": "narrator",
+     "text": "Every single night, humanity doubles.",
+     "dur": 2.87
+    },
+    {
+     "scene": "Sen uyuyorsun, arkada golgeler cogaliyor",
+     "sfx": "",
+     "start": 79.1,
+     "who": "narrator",
+     "text": "Not in a lifetime. While you sleep.",
+     "dur": 2.65
+    },
+    {
+     "scene": "Sokak insanlarla doluyor, kimse kaybolmuyor",
+     "sfx": "murmur",
+     "start": 81.75,
+     "who": "narrator",
+     "text": "Nobody ages. Nobody leaves. They just arrive.",
+     "dur": 3.9
+    },
+    {
+     "scene": "Karanlikta gozun acik, yakin yuz",
+     "sfx": "heart",
+     "start": 85.65,
+     "who": "narrator",
+     "text": "Would you sleep, knowing that?",
+     "dur": 2.26
+    },
+    {
+     "scene": "Sen yatakta dik oturuyorsun",
+     "sfx": "",
+     "start": 87.91,
+     "who": "you",
+     "text": "Absolutely not.",
+     "dur": 1.94
+    },
+    {
+     "scene": "Saat 03:59 ... 04:00, sehir isiklari ikiye katlaniyor",
+     "sfx": "tick",
+     "start": 89.85,
+     "pause": 2.6,
+     "dur": 2.6
+    }
+   ]
+  },
+  {
+   "title": "Day One: 12 Billion",
+   "start": 92.45,
+   "beats": [
+    {
+     "scene": "Ekranda GUN 1 ve sayac",
+     "sfx": "boom",
+     "start": 92.45,
+     "who": "narrator",
+     "text": "Day one. Twelve billion.",
+     "dur": 2.18
+    },
+    {
+     "scene": "Kus bakisi karen ortadan bolunuyor, komsu cite dikiyor",
+     "sfx": "crunch",
+     "start": 94.62,
+     "who": "narrator",
+     "text": "Your square just shrank in half.",
+     "dur": 2.32
+    },
+    {
+     "scene": "Yeni komsu cit cakiyor",
+     "sfx": "hammer",
+     "start": 96.94,
+     "who": "stranger",
+     "text": "Morning, neighbor. Nice fence spot.",
+     "dur": 2.85
+    },
+    {
+     "scene": "Genis plan, iki saha kadar alan",
+     "sfx": "",
+     "start": 99.79,
+     "who": "narrator",
+     "text": "You still have room, almost two fields.",
+     "dur": 2.91
+    },
+    {
+     "scene": "Ev ici; salon insanlarla dolu",
+     "sfx": "murmur",
+     "start": 102.7,
+     "who": "narrator",
+     "text": "So why does your home feel full?",
+     "dur": 2.63
+    },
+    {
+     "scene": "Harita: insanlar sehirlere akiyor",
+     "sfx": "whoosh",
+     "start": 105.34,
+     "who": "narrator",
+     "text": "Because people don't spread out evenly.",
+     "dur": 2.71
+    },
+    {
+     "scene": "Oklar senin evinde birlesiyor",
+     "sfx": "riser",
+     "start": 108.05,
+     "who": "narrator",
+     "text": "They go where you already are.",
+     "dur": 2.2
+    },
+    {
+     "scene": "YP: el buzdolabi kolunu cekiyor",
+     "sfx": "door",
+     "start": 110.24,
+     "who": "narrator",
+     "text": "You open your fridge for breakfast.",
+     "dur": 2.49
+    },
+    {
+     "scene": "Bos raf, tek yogurt kabi, isik ustunde",
+     "sfx": "hum",
+     "start": 112.74,
+     "who": "narrator",
+     "text": "You had one yogurt left. One.",
+     "dur": 2.77
+    },
+    {
+     "scene": "YP: senin elin ve yabanci bir el ayni kaba uzaniyor",
+     "sfx": "",
+     "start": 115.51,
+     "pause": 2.0,
+     "dur": 2.0
+    },
+    {
+     "scene": "Yabanci kasigi yaliyor",
+     "sfx": "",
+     "start": 117.51,
+     "who": "stranger",
+     "text": "Was that yours? It was great.",
+     "dur": 2.53
+    },
+    {
+     "scene": "Senin yuzun, hic kipirdamiyor, kamera etrafinda donuyor",
+     "sfx": "drone",
+     "start": 120.04,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "YP: kapagin ustunde adin yaziyor",
+     "sfx": "",
+     "start": 122.44,
+     "who": "you",
+     "text": "I wrote my name on it.",
+     "dur": 2.12
+    },
+    {
+     "scene": "Yabanci omuz silkiyor",
+     "sfx": "",
+     "start": 124.56,
+     "who": "stranger",
+     "text": "Lots of people have your name.",
+     "dur": 2.63
+    },
+    {
+     "scene": "Isim etiketleri havada cogaliyor",
+     "sfx": "",
+     "start": 127.2,
+     "who": "narrator",
+     "text": "He is right. Twelve billion people.",
+     "dur": 2.79
+    },
+    {
+     "scene": "Kalabalikta herkes ayni ismi soyleyince donuyor",
+     "sfx": "",
+     "start": 129.99,
+     "who": "narrator",
+     "text": "Your name is not special anymore.",
+     "dur": 2.83
+    },
+    {
+     "scene": "Genis sokak, yuzlerce bas ayni anda donuyor",
+     "sfx": "whoosh",
+     "start": 132.82,
+     "who": "narrator",
+     "text": "Someone shouts it. Hundreds of heads turn.",
+     "dur": 3.27
+    },
+    {
+     "scene": "Sen geri cekiliyorsun",
+     "sfx": "",
+     "start": 136.09,
+     "who": "you",
+     "text": "Okay, that's creepy.",
+     "dur": 2.06
+    },
+    {
+     "scene": "Eli etrafinda Eli yaka kartli kalabalik",
+     "sfx": "",
+     "start": 138.14,
+     "who": "eli",
+     "text": "Try being called Eli today.",
+     "dur": 1.94
+    },
+    {
+     "scene": "Durak; sira koseyi donuyor",
+     "sfx": "city",
+     "start": 140.08,
+     "who": "narrator",
+     "text": "You go to work, as usual.",
+     "dur": 2.3
+    },
+    {
+     "scene": "Drone gibi yukari cikan kamera, uzun kuyruk",
+     "sfx": "riser",
+     "start": 142.38,
+     "who": "narrator",
+     "text": "The line starts three streets away.",
+     "dur": 2.75
+    },
+    {
+     "scene": "Sen sira sonuna geciyorsun",
+     "sfx": "",
+     "start": 145.13,
+     "who": "narrator",
+     "text": "You join it. What else would you do?",
+     "dur": 2.71
+    },
+    {
+     "scene": "Geri sayim saati, tek adim",
+     "sfx": "tick",
+     "start": 147.84,
+     "who": "narrator",
+     "text": "Ten minutes later, you move one step.",
+     "dur": 2.89
+    },
+    {
+     "scene": "Biri onune kayiyor",
+     "sfx": "whoosh",
+     "start": 150.74,
+     "who": "narrator",
+     "text": "Then someone cuts in front of you.",
+     "dur": 2.45
+    },
+    {
+     "scene": "Sen ona bakiyorsun, agzin aciliyor, sonra kapaniyor",
+     "sfx": "",
+     "start": 153.19,
+     "pause": 2.2,
+     "dur": 2.2
+    },
+    {
+     "scene": "Sen gozlerini kaciriyorsun",
+     "sfx": "",
+     "start": 155.39,
+     "who": "you",
+     "text": "Excuse... never mind.",
+     "dur": 2.16
+    },
+    {
+     "scene": "Maya yaninda, basini sallıyor",
+     "sfx": "",
+     "start": 157.55,
+     "who": "maya",
+     "text": "You always say never mind.",
+     "dur": 2.06
+    },
+    {
+     "scene": "Sana dogru hafif itme, yakin yuz",
+     "sfx": "",
+     "start": 159.6,
+     "who": "narrator",
+     "text": "You know you do.",
+     "dur": 1.68
+    }
+   ]
+  },
+  {
+   "title": "Day Two: 24 Billion",
+   "start": 161.29,
+   "beats": [
+    {
+     "scene": "GUN 2, sayac",
+     "sfx": "boom",
+     "start": 161.29,
+     "who": "narrator",
+     "text": "Day two. Twenty-four billion.",
+     "dur": 2.59
+    },
+    {
+     "scene": "YP: ekranda %3 pil, parmak ekrani kaydiriyor",
+     "sfx": "beeps",
+     "start": 163.88,
+     "who": "narrator",
+     "text": "Your phone is at three percent.",
+     "dur": 2.28
+    },
+    {
+     "scene": "YP: el bos prize uzaniyor",
+     "sfx": "",
+     "start": 166.16,
+     "who": "narrator",
+     "text": "You reach for your charger. It's gone.",
+     "dur": 2.97
+    },
+    {
+     "scene": "Sen odaya bakiyorsun, herkesin elinde sarj aleti",
+     "sfx": "",
+     "start": 169.13,
+     "who": "you",
+     "text": "Who took my charger?",
+     "dur": 2.06
+    },
+    {
+     "scene": "Eli kabloyu telefonuna takmis",
+     "sfx": "",
+     "start": 171.18,
+     "who": "eli",
+     "text": "Borrowed. Since yesterday.",
+     "dur": 1.94
+    },
+    {
+     "scene": "Eli'nin masum yuzu, yakin plan",
+     "sfx": "",
+     "start": 173.12,
+     "who": "narrator",
+     "text": "You know that exact face he makes.",
+     "dur": 2.57
+    },
+    {
+     "scene": "YP: iki el ayni kabloyu cekiyor, kablo geriliyor",
+     "sfx": "stretch",
+     "start": 175.7,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "YP: kablo kopuyor",
+     "sfx": "snap",
+     "start": 178.1,
+     "who": "narrator",
+     "text": "The cable snaps. Nobody wins.",
+     "dur": 2.89
+    },
+    {
+     "scene": "Ikiniz de kablonun iki ucuna bakiyorsunuz",
+     "sfx": "",
+     "start": 180.99,
+     "pause": 2.0,
+     "dur": 2.0
+    },
+    {
+     "scene": "Maya ikinizin arasinda",
+     "sfx": "",
+     "start": 182.99,
+     "who": "maya",
+     "text": "That was mine.",
+     "dur": 1.46
+    },
+    {
+     "scene": "Sen ve Eli ayni anda birbirinizi gosteriyorsunuz",
+     "sfx": "whoosh",
+     "start": 184.45,
+     "pause": 1.8,
+     "dur": 1.8
+    }
+   ]
+  },
+  {
+   "title": "Day Three: 48 Billion",
+   "start": 186.25,
+   "beats": [
+    {
+     "scene": "GUN 3 karti, sayac",
+     "sfx": "boom",
+     "start": 186.25,
+     "who": "narrator",
+     "text": "Two mornings later, there are forty-eight billion.",
+     "dur": 3.37
+    },
+    {
+     "scene": "Kus bakisi karen kuculuyor",
+     "sfx": "crunch",
+     "start": 189.62,
+     "who": "narrator",
+     "text": "Your land is now half a football field.",
+     "dur": 3.01
+    },
+    {
+     "scene": "Market kapisi, arkasinda insan duvari",
+     "sfx": "murmur",
+     "start": 192.63,
+     "who": "narrator",
+     "text": "The supermarket opens at seven.",
+     "dur": 2.69
+    },
+    {
+     "scene": "Sen karanlikta, etrafinda binlerce kisi",
+     "sfx": "",
+     "start": 195.32,
+     "who": "narrator",
+     "text": "You arrive at five. So did everyone.",
+     "dur": 3.11
+    },
+    {
+     "scene": "Eli katlanir sandalyede",
+     "sfx": "",
+     "start": 198.43,
+     "who": "eli",
+     "text": "I brought a chair. And snacks.",
+     "dur": 2.04
+    },
+    {
+     "scene": "Kalabalik akiyor, sen kosuyorsun",
+     "sfx": "stampede",
+     "start": 200.47,
+     "who": "narrator",
+     "text": "The doors open, and you run.",
+     "dur": 2.41
+    },
+    {
+     "scene": "YP: alisveris arabasinin demirine iki el yapisiyor",
+     "sfx": "rattle",
+     "start": 202.88,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "YP: tekerlek titreyerek yana cekiyor",
+     "sfx": "squeak",
+     "start": 205.48,
+     "who": "narrator",
+     "text": "Your cart has one broken wheel.",
+     "dur": 2.55
+    },
+    {
+     "scene": "Sen gozlerini kapatiyorsun",
+     "sfx": "",
+     "start": 208.04,
+     "who": "narrator",
+     "text": "Of course it does.",
+     "dur": 1.92
+    },
+    {
+     "scene": "Bos raflar, tek ekmek",
+     "sfx": "hum",
+     "start": 209.96,
+     "who": "narrator",
+     "text": "You want bread. One loaf remains.",
+     "dur": 2.83
+    },
+    {
+     "scene": "YP: parmaklarin ekmege degiyor, ekmek hafif coker",
+     "sfx": "",
+     "start": 212.79,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Yabanci ve arkasinda dokuz kucuk bas",
+     "sfx": "",
+     "start": 215.19,
+     "who": "stranger",
+     "text": "Please. I have nine kids.",
+     "dur": 2.4
+    },
+    {
+     "scene": "Ekmek, sen, cocuklar; kamera aralarinda donuyor",
+     "sfx": "drone",
+     "start": 217.58,
+     "pause": 2.8,
+     "dur": 2.8
+    },
+    {
+     "scene": "Ekrana dogru bakan yakin yuz, izleyiciye",
+     "sfx": "",
+     "start": 220.38,
+     "who": "narrator",
+     "text": "What would you do right now?",
+     "dur": 2.08
+    },
+    {
+     "scene": "Uc secenek balonu sarı parlak",
+     "sfx": "click",
+     "start": 222.46,
+     "who": "narrator",
+     "text": "Keep it? Share it? Pretend you didn't hear?",
+     "dur": 2.99
+    },
+    {
+     "scene": "YP: iki el ekmegi ortadan koparıyor",
+     "sfx": "tear",
+     "start": 225.45,
+     "who": "you",
+     "text": "Fine. Half.",
+     "dur": 1.6
+    },
+    {
+     "scene": "Cocuklardan biri sana gulumsuyor",
+     "sfx": "",
+     "start": 227.05,
+     "pause": 2.0,
+     "dur": 2.0
+    },
+    {
+     "scene": "Sen de istemsiz gulumsuyorsun",
+     "sfx": "",
+     "start": 229.05,
+     "who": "narrator",
+     "text": "It is the best half you ever gave.",
+     "dur": 2.61
+    },
+    {
+     "scene": "Etiket rakamlari hizla artiyor",
+     "sfx": "beeps",
+     "start": 231.66,
+     "who": "narrator",
+     "text": "Outside, prices change while you watch.",
+     "dur": 3.07
+    },
+    {
+     "scene": "YP: fis, kahve fiyati; yaninda ayakkabin",
+     "sfx": "printer",
+     "start": 234.73,
+     "who": "narrator",
+     "text": "Your coffee costs more than your shoes.",
+     "dur": 2.53
+    },
+    {
+     "scene": "Sen bardagi geri itiyorsun",
+     "sfx": "",
+     "start": 237.27,
+     "who": "you",
+     "text": "I'll drink water.",
+     "dur": 1.86
+    },
+    {
+     "scene": "Su damlasi agir cekim",
+     "sfx": "drip",
+     "start": 239.13,
+     "who": "narrator",
+     "text": "Good idea. Keep that thought.",
+     "dur": 2.34
+    }
+   ]
+  },
+  {
+   "title": "Day Four: 96 Billion",
+   "start": 241.46,
+   "beats": [
+    {
+     "scene": "GUN 4",
+     "sfx": "boom",
+     "start": 241.46,
+     "who": "narrator",
+     "text": "Day four. Ninety-six billion.",
+     "dur": 2.61
+    },
+    {
+     "scene": "YP: takvimde kalp, parmak dokunuyor",
+     "sfx": "sparkle",
+     "start": 244.08,
+     "who": "narrator",
+     "text": "And tonight, you have a date.",
+     "dur": 2.28
+    },
+    {
+     "scene": "Restoran, masada rezerve karti",
+     "sfx": "",
+     "start": 246.35,
+     "who": "narrator",
+     "text": "You booked the quiet table weeks ago.",
+     "dur": 2.65
+    },
+    {
+     "scene": "Ayni masada on dort kisi",
+     "sfx": "murmur",
+     "start": 249.01,
+     "who": "narrator",
+     "text": "Your quiet table now seats fourteen.",
+     "dur": 2.77
+    },
+    {
+     "scene": "Sen 3/4, masaya egilmis",
+     "sfx": "",
+     "start": 251.78,
+     "who": "you",
+     "text": "So, what do you like?",
+     "dur": 1.82
+    },
+    {
+     "scene": "Yanlis kisi cevap veriyor",
+     "sfx": "slurp",
+     "start": 253.6,
+     "who": "stranger",
+     "text": "Soup. I love soup.",
+     "dur": 1.98
+    },
+    {
+     "scene": "Sen yana bakiyorsun",
+     "sfx": "",
+     "start": 255.58,
+     "who": "you",
+     "text": "Not you.",
+     "dur": 1.5
+    },
+    {
+     "scene": "Maya karsinda, gulumsuyor",
+     "sfx": "",
+     "start": 257.08,
+     "who": "maya",
+     "text": "I like peace and quiet.",
+     "dur": 2.0
+    },
+    {
+     "scene": "Arkada davul calan biri, ikiniz ona bakiyorsunuz",
+     "sfx": "drum",
+     "start": 259.08,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Yuzler yaklasiyor, kamera etrafta donuyor",
+     "sfx": "",
+     "start": 261.48,
+     "who": "narrator",
+     "text": "You lean in to hear her.",
+     "dur": 2.18
+    },
+    {
+     "scene": "Araya ucuncu bas giriyor",
+     "sfx": "whoosh",
+     "start": 263.65,
+     "who": "narrator",
+     "text": "A stranger leans in too.",
+     "dur": 2.32
+    },
+    {
+     "scene": "Yabanci kulagini uzatiyor",
+     "sfx": "",
+     "start": 265.97,
+     "who": "stranger",
+     "text": "What did she say?",
+     "dur": 1.68
+    },
+    {
+     "scene": "Maya kahkahayi tutamiyor, sen de",
+     "sfx": "laugh",
+     "start": 267.65,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Iki bardak tokusuyor, YP",
+     "sfx": "clink",
+     "start": 270.25,
+     "who": "narrator",
+     "text": "Bad date? Somehow, your best one.",
+     "dur": 2.73
+    }
+   ]
+  },
+  {
+   "title": "Day Five: 192 Billion",
+   "start": 272.98,
+   "beats": [
+    {
+     "scene": "GUN 5, sayac",
+     "sfx": "boom",
+     "start": 272.98,
+     "who": "narrator",
+     "text": "Day five. One hundred ninety-two billion.",
+     "dur": 3.19
+    },
+    {
+     "scene": "Kus bakisi uc kort",
+     "sfx": "",
+     "start": 276.17,
+     "who": "narrator",
+     "text": "You get three tennis courts of land.",
+     "dur": 2.47
+    },
+    {
+     "scene": "Tarlalarin ustune bloklar yukseliyor",
+     "sfx": "construction",
+     "start": 278.65,
+     "who": "narrator",
+     "text": "But cities have swallowed the countryside.",
+     "dur": 2.65
+    },
+    {
+     "scene": "Sinif tasmis, ogrenciler pencerede",
+     "sfx": "bell",
+     "start": 281.3,
+     "who": "narrator",
+     "text": "Every school has a thousand grades of noise.",
+     "dur": 3.23
+    },
+    {
+     "scene": "Tek masada bes kisi, dirsek dirsege",
+     "sfx": "keyboard",
+     "start": 284.53,
+     "who": "narrator",
+     "text": "Your office desk now seats five.",
+     "dur": 2.67
+    },
+    {
+     "scene": "Iki dirsek yakin plan",
+     "sfx": "",
+     "start": 287.2,
+     "who": "stranger",
+     "text": "Is that your elbow or mine?",
+     "dur": 2.65
+    },
+    {
+     "scene": "Sen sikismis, bos bakis",
+     "sfx": "",
+     "start": 289.85,
+     "who": "you",
+     "text": "I stopped knowing at nine o'clock.",
+     "dur": 2.45
+    },
+    {
+     "scene": "Sandalye ustunde geri sayim: 5:00",
+     "sfx": "tick",
+     "start": 292.31,
+     "who": "narrator",
+     "text": "Lunch is a five-minute turn at a chair.",
+     "dur": 2.85
+    },
+    {
+     "scene": "YP: catal agzina giderken bir cift goz takip ediyor",
+     "sfx": "",
+     "start": 295.16,
+     "who": "narrator",
+     "text": "You chew fast. Someone watches every bite.",
+     "dur": 3.31
+    },
+    {
+     "scene": "Sessizlik, sadece cigneme",
+     "sfx": "chew",
+     "start": 298.47,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Yakin yuz, izleyiciye",
+     "sfx": "",
+     "start": 300.87,
+     "who": "narrator",
+     "text": "Have you ever eaten like this?",
+     "dur": 2.41
+    },
+    {
+     "scene": "Mutfakta gizlice yemek, arkada ayak sesi",
+     "sfx": "steps",
+     "start": 303.28,
+     "who": "narrator",
+     "text": "Standing in the kitchen, before anyone asks?",
+     "dur": 3.19
+    },
+    {
+     "scene": "Eli kapidan basini uzatiyor",
+     "sfx": "",
+     "start": 306.47,
+     "who": "eli",
+     "text": "Is that cake?",
+     "dur": 1.34
+    },
+    {
+     "scene": "YP: tabagi arkana sakliyorsun",
+     "sfx": "whoosh",
+     "start": 307.81,
+     "pause": 2.0,
+     "dur": 2.0
+    },
+    {
+     "scene": "Yuzunde krema",
+     "sfx": "",
+     "start": 309.81,
+     "who": "you",
+     "text": "What cake?",
+     "dur": 1.4
+    },
+    {
+     "scene": "YP: telefon titriyor",
+     "sfx": "buzz",
+     "start": 311.22,
+     "who": "narrator",
+     "text": "Then your phone buzzes.",
+     "dur": 2.08
+    },
+    {
+     "scene": "YP: ekranda okunmamis sayaci firliyor",
+     "sfx": "ping",
+     "start": 313.3,
+     "who": "narrator",
+     "text": "A group chat. Forty thousand unread messages.",
+     "dur": 3.68
+    },
+    {
+     "scene": "YP: basparmak sessize aliyor",
+     "sfx": "click",
+     "start": 316.98,
+     "who": "narrator",
+     "text": "You mute it. You always mute it.",
+     "dur": 2.43
+    },
+    {
+     "scene": "Ekranda ANNE ariyor",
+     "sfx": "ring",
+     "start": 319.41,
+     "who": "narrator",
+     "text": "Your mom calls anyway.",
+     "dur": 2.18
+    },
+    {
+     "scene": "Sen telefonda, sesini alcaltiyorsun",
+     "sfx": "",
+     "start": 321.59,
+     "who": "you",
+     "text": "Hi. Yes. I am eating.",
+     "dur": 2.12
+    },
+    {
+     "scene": "Hafif gulumseme",
+     "sfx": "",
+     "start": 323.71,
+     "who": "narrator",
+     "text": "Some things survive any number of people.",
+     "dur": 2.79
+    }
+   ]
+  },
+  {
+   "title": "Day Six: 384 Billion",
+   "start": 326.5,
+   "beats": [
+    {
+     "scene": "GUN 6",
+     "sfx": "boom",
+     "start": 326.5,
+     "who": "narrator",
+     "text": "Day six. Three hundred eighty-four billion.",
+     "dur": 3.39
+    },
+    {
+     "scene": "YP: kagitta sifre, cok el fotografliyor",
+     "sfx": "camera",
+     "start": 329.89,
+     "who": "narrator",
+     "text": "The Wi-Fi password leaked to your building.",
+     "dur": 2.99
+    },
+    {
+     "scene": "YP: ekranda donen yukleme halkasi",
+     "sfx": "hum",
+     "start": 332.88,
+     "who": "narrator",
+     "text": "Your show freezes at the best part.",
+     "dur": 2.55
+    },
+    {
+     "scene": "Sen tableti sallıyorsun",
+     "sfx": "shake",
+     "start": 335.43,
+     "who": "you",
+     "text": "No, no, not now.",
+     "dur": 2.04
+    },
+    {
+     "scene": "Halka donuyor, sen kipirdamadan bekliyorsun",
+     "sfx": "tick",
+     "start": 337.47,
+     "pause": 3.0,
+     "dur": 3.0
+    },
+    {
+     "scene": "YP: parmak modem dugmesine basiyor",
+     "sfx": "click",
+     "start": 340.47,
+     "who": "narrator",
+     "text": "You restart the router. Twice.",
+     "dur": 2.63
+    },
+    {
+     "scene": "Yuzlerce parmak ayni dugmede",
+     "sfx": "click",
+     "start": 343.1,
+     "who": "narrator",
+     "text": "Five hundred neighbors restart it after you.",
+     "dur": 3.15
+    },
+    {
+     "scene": "Eli arkadan egiliyor",
+     "sfx": "",
+     "start": 346.25,
+     "who": "eli",
+     "text": "He dies at the end.",
+     "dur": 1.62
+    },
+    {
+     "scene": "Senin yuzun yavasca Eli'ye donuyor",
+     "sfx": "drone",
+     "start": 347.87,
+     "pause": 2.8,
+     "dur": 2.8
+    },
+    {
+     "scene": "Yakin plan, tek kas",
+     "sfx": "",
+     "start": 350.67,
+     "who": "you",
+     "text": "I will never forgive you.",
+     "dur": 2.14
+    },
+    {
+     "scene": "Eli omuz silkiyor",
+     "sfx": "",
+     "start": 352.81,
+     "who": "eli",
+     "text": "Then don't ask about the dog.",
+     "dur": 1.92
+    },
+    {
+     "scene": "Sen yastigi Eli'ye firlatiyorsun",
+     "sfx": "whoosh",
+     "start": 354.73,
+     "pause": 1.8,
+     "dur": 1.8
+    }
+   ]
+  },
+  {
+   "title": "Day Seven: 768 Billion",
+   "start": 356.53,
+   "beats": [
+    {
+     "scene": "GUN 7, sayac kirmizi",
+     "sfx": "boom",
+     "start": 356.53,
+     "who": "narrator",
+     "text": "One week in. Seven hundred sixty-eight billion.",
+     "dur": 3.57
+    },
+    {
+     "scene": "Tabakta tek lokma",
+     "sfx": "drone",
+     "start": 360.1,
+     "who": "narrator",
+     "text": "Now your body faces a hard limit.",
+     "dur": 2.87
+    },
+    {
+     "scene": "Yaprak, bugday, ekmek zinciri 3B",
+     "sfx": "",
+     "start": 362.97,
+     "who": "narrator",
+     "text": "Every bite you eat begins in a plant.",
+     "dur": 2.73
+    },
+    {
+     "scene": "Zincire inek ekleniyor",
+     "sfx": "moo",
+     "start": 365.7,
+     "who": "narrator",
+     "text": "Even the meat ate plants first.",
+     "dur": 2.67
+    },
+    {
+     "scene": "Dunya yesilden griye, olcek gostergesi",
+     "sfx": "riser",
+     "start": 368.37,
+     "who": "narrator",
+     "text": "Earth's plants can feed about a trillion.",
+     "dur": 2.75
+    },
+    {
+     "scene": "Agac, cimen, yosun tabaklara giriyor",
+     "sfx": "",
+     "start": 371.12,
+     "who": "narrator",
+     "text": "And that is if you eat everything.",
+     "dur": 2.53
+    },
+    {
+     "scene": "Maya elinde bir tutam cim",
+     "sfx": "",
+     "start": 373.66,
+     "who": "maya",
+     "text": "I am not eating grass.",
+     "dur": 1.92
+    },
+    {
+     "scene": "Maya cigniyor, donuk bakis",
+     "sfx": "chew",
+     "start": 375.58,
+     "who": "narrator",
+     "text": "An hour later, she is.",
+     "dur": 2.04
+    },
+    {
+     "scene": "Maya isaret parmagi",
+     "sfx": "",
+     "start": 377.62,
+     "who": "maya",
+     "text": "Don't say a word.",
+     "dur": 1.6
+    },
+    {
+     "scene": "Dusunce balonu: parlayan patates",
+     "sfx": "sparkle",
+     "start": 379.22,
+     "who": "narrator",
+     "text": "You would trade anything for fries now.",
+     "dur": 2.95
+    },
+    {
+     "scene": "YP: iki parmak tek patatesi tutuyor",
+     "sfx": "crisp",
+     "start": 382.17,
+     "who": "narrator",
+     "text": "Just one. Hot, salty, a little crisp.",
+     "dur": 3.05
+    },
+    {
+     "scene": "Patates agzina giderken biri bakiyor; duraksiyorsun",
+     "sfx": "",
+     "start": 385.22,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Gozler sende, patates havada",
+     "sfx": "heart",
+     "start": 387.82,
+     "who": "narrator",
+     "text": "Do you eat it in front of them?",
+     "dur": 2.45
+    },
+    {
+     "scene": "Patatesi ikiye bolup uzatiyorsun",
+     "sfx": "tear",
+     "start": 390.27,
+     "pause": 1.8,
+     "dur": 1.8
+    },
+    {
+     "scene": "Sicak isik, iki kisi",
+     "sfx": "",
+     "start": 392.07,
+     "who": "narrator",
+     "text": "You surprised yourself there.",
+     "dur": 2.36
+    },
+    {
+     "scene": "Dikey tarlalar yukseliyor",
+     "sfx": "construction",
+     "start": 394.43,
+     "who": "narrator",
+     "text": "Farmers can't plant sideways, so they plant up.",
+     "dur": 3.39
+    },
+    {
+     "scene": "Park yerinde cam tarla kulesi",
+     "sfx": "",
+     "start": 397.81,
+     "who": "narrator",
+     "text": "Your old park is a ten-story farm.",
+     "dur": 2.87
+    },
+    {
+     "scene": "YP: pencerede filizlenen patates",
+     "sfx": "",
+     "start": 400.69,
+     "who": "narrator",
+     "text": "Your bedroom window grows potatoes.",
+     "dur": 2.73
+    },
+    {
+     "scene": "Sen patatese bakiyorsun",
+     "sfx": "",
+     "start": 403.42,
+     "who": "you",
+     "text": "At least something has space.",
+     "dur": 2.3
+    }
+   ]
+  },
+  {
+   "title": "Day Nine: 3 Trillion",
+   "start": 405.71,
+   "beats": [
+    {
+     "scene": "GUN 9",
+     "sfx": "boom",
+     "start": 405.71,
+     "who": "narrator",
+     "text": "Day nine. Three trillion people.",
+     "dur": 2.59
+    },
+    {
+     "scene": "Karen sinif kadar, tahta gorunur",
+     "sfx": "",
+     "start": 408.31,
+     "who": "narrator",
+     "text": "Your share is one classroom of ground.",
+     "dur": 2.85
+    },
+    {
+     "scene": "Banyo, musluk",
+     "sfx": "",
+     "start": 411.16,
+     "who": "narrator",
+     "text": "You want a shower. Just a normal one.",
+     "dur": 3.11
+    },
+    {
+     "scene": "Su seviyesi gostergesi",
+     "sfx": "water",
+     "start": 414.27,
+     "who": "narrator",
+     "text": "A normal shower uses a bathtub of water.",
+     "dur": 3.53
+    },
+    {
+     "scene": "Kuvetler sonsuza cogaliyor",
+     "sfx": "riser",
+     "start": 417.79,
+     "who": "narrator",
+     "text": "Now multiply that by three trillion.",
+     "dur": 2.81
+    },
+    {
+     "scene": "Nehir yatagi kuruyor",
+     "sfx": "wind",
+     "start": 420.61,
+     "who": "narrator",
+     "text": "Every river on Earth can't refill it daily.",
+     "dur": 3.21
+    },
+    {
+     "scene": "YP: el muslugu ceviriyor",
+     "sfx": "squeak",
+     "start": 423.81,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "YP: tek damla, parmak ucuna dusuyor",
+     "sfx": "drip",
+     "start": 426.21,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Yuzunde tek damla",
+     "sfx": "",
+     "start": 428.81,
+     "who": "you",
+     "text": "That's it? That's my shower?",
+     "dur": 2.24
+    },
+    {
+     "scene": "Yabanci bardak uzatiyor",
+     "sfx": "",
+     "start": 431.05,
+     "who": "stranger",
+     "text": "Save me some, please.",
+     "dur": 2.16
+    },
+    {
+     "scene": "Dalga cizgileri, herkes burnunu kapatiyor",
+     "sfx": "",
+     "start": 433.21,
+     "who": "narrator",
+     "text": "You smell like a long bus ride.",
+     "dur": 2.63
+    },
+    {
+     "scene": "Kalabalik ayni hareketi yapiyor",
+     "sfx": "",
+     "start": 435.84,
+     "who": "narrator",
+     "text": "Luckily, so does everyone else.",
+     "dur": 2.45
+    },
+    {
+     "scene": "Eli parfum sisesiyle, cevresi oksuruyor",
+     "sfx": "spray",
+     "start": 438.3,
+     "who": "eli",
+     "text": "I sprayed cologne. On forty people.",
+     "dur": 2.49
+    },
+    {
+     "scene": "YP: sise kapagina su dokuluyor",
+     "sfx": "drip",
+     "start": 440.79,
+     "who": "narrator",
+     "text": "Water is rationed by the bottle cap.",
+     "dur": 2.87
+    },
+    {
+     "scene": "YP: iki parmak kapagi tutuyor, titriyor",
+     "sfx": "heart",
+     "start": 443.66,
+     "who": "narrator",
+     "text": "You hold yours very carefully.",
+     "dur": 2.51
+    },
+    {
+     "scene": "Biri dirsegine carpiyor, kapak havada ucuyor, agir cekim",
+     "sfx": "whoosh",
+     "start": 446.18,
+     "pause": 2.2,
+     "dur": 2.2
+    },
+    {
+     "scene": "Senin yuzun: dehset",
+     "sfx": "",
+     "start": 448.38,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "YP: yerde kuruyan leke",
+     "sfx": "",
+     "start": 450.78,
+     "who": "narrator",
+     "text": "That hurts more than any breakup.",
+     "dur": 2.41
+    }
+   ]
+  },
+  {
+   "title": "Day Ten: 6 Trillion",
+   "start": 453.19,
+   "beats": [
+    {
+     "scene": "GUN 10",
+     "sfx": "boom",
+     "start": 453.19,
+     "who": "narrator",
+     "text": "Day ten. Six trillion.",
+     "dur": 2.3
+    },
+    {
+     "scene": "Kutu aciliyor, buhar ve isik",
+     "sfx": "sparkle",
+     "start": 455.49,
+     "who": "narrator",
+     "text": "Tonight there is one pizza.",
+     "dur": 2.26
+    },
+    {
+     "scene": "Tek dilim, cevresinde eller",
+     "sfx": "",
+     "start": 457.74,
+     "who": "narrator",
+     "text": "Eight hungry people. One last slice.",
+     "dur": 3.13
+    },
+    {
+     "scene": "Herkes dilime bakiyor, kimse kipirdamiyor",
+     "sfx": "heart",
+     "start": 460.87,
+     "pause": 3.0,
+     "dur": 3.0
+    },
+    {
+     "scene": "Sen ellerini arkanda tutuyorsun",
+     "sfx": "",
+     "start": 463.87,
+     "who": "narrator",
+     "text": "You know the rule. Nobody takes it.",
+     "dur": 2.75
+    },
+    {
+     "scene": "Gozler sirayla saga sola",
+     "sfx": "tick",
+     "start": 466.62,
+     "who": "narrator",
+     "text": "Everyone waits for someone else to move.",
+     "dur": 2.87
+    },
+    {
+     "scene": "Maya kibarca gulumsuyor",
+     "sfx": "",
+     "start": 469.5,
+     "who": "maya",
+     "text": "You can have it.",
+     "dur": 1.56
+    },
+    {
+     "scene": "Sen elinle itiyorsun",
+     "sfx": "",
+     "start": 471.06,
+     "who": "you",
+     "text": "No, no. You take it.",
+     "dur": 2.06
+    },
+    {
+     "scene": "Maya aninda aliyor",
+     "sfx": "whoosh",
+     "start": 473.12,
+     "who": "maya",
+     "text": "Okay.",
+     "dur": 1.26
+    },
+    {
+     "scene": "YP: parmaklarinin arasinda bos kutu kapagi",
+     "sfx": "",
+     "start": 474.38,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Sen saskin ve kirgin",
+     "sfx": "",
+     "start": 476.98,
+     "who": "you",
+     "text": "You were supposed to say no.",
+     "dur": 2.24
+    },
+    {
+     "scene": "Maya cigneyerek gozunun icine bakiyor",
+     "sfx": "chew",
+     "start": 479.22,
+     "pause": 2.2,
+     "dur": 2.2
+    },
+    {
+     "scene": "YP: dilim ikiye ayriliyor, peynir uzuyor",
+     "sfx": "tear",
+     "start": 481.42,
+     "who": "narrator",
+     "text": "She tears it. Half is yours.",
+     "dur": 2.47
+    }
+   ]
+  },
+  {
+   "title": "Day Eleven: 12 Trillion",
+   "start": 483.89,
+   "beats": [
+    {
+     "scene": "GUN 11",
+     "sfx": "boom",
+     "start": 483.89,
+     "who": "narrator",
+     "text": "Day eleven. Twelve trillion.",
+     "dur": 2.45
+    },
+    {
+     "scene": "Park cizgileri, ortasinda sen",
+     "sfx": "",
+     "start": 486.35,
+     "who": "narrator",
+     "text": "Your land is one parking space.",
+     "dur": 2.63
+    },
+    {
+     "scene": "Arabalar ust uste, korna",
+     "sfx": "horn",
+     "start": 488.98,
+     "who": "narrator",
+     "text": "And you still can't find parking.",
+     "dur": 2.49
+    },
+    {
+     "scene": "Yollarin ustune evler oturuyor",
+     "sfx": "construction",
+     "start": 491.47,
+     "who": "narrator",
+     "text": "Streets disappear under homes.",
+     "dur": 2.41
+    },
+    {
+     "scene": "Kuleler bulutlari geciyor, kamera yukari",
+     "sfx": "riser",
+     "start": 493.89,
+     "who": "narrator",
+     "text": "So the sky becomes your neighborhood.",
+     "dur": 2.67
+    },
+    {
+     "scene": "Kapsul odalar, petek gibi duvar",
+     "sfx": "",
+     "start": 496.56,
+     "who": "narrator",
+     "text": "Your room is a shelf with a door.",
+     "dur": 2.67
+    },
+    {
+     "scene": "Asansor kuyrugu",
+     "sfx": "",
+     "start": 499.23,
+     "who": "narrator",
+     "text": "The elevator is your new commute.",
+     "dur": 2.73
+    },
+    {
+     "scene": "YP: kapi araligina giren el",
+     "sfx": "ding",
+     "start": 501.97,
+     "who": "narrator",
+     "text": "You squeeze in. The doors almost close.",
+     "dur": 3.17
+    },
+    {
+     "scene": "Disaridan biri bagiriyor",
+     "sfx": "",
+     "start": 505.13,
+     "who": "stranger",
+     "text": "Room for one more!",
+     "dur": 1.94
+    },
+    {
+     "scene": "Iceridekiler birbirine bakiyor, sen kapi dugmesine yakinsin",
+     "sfx": "tick",
+     "start": 507.07,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "YP: parmagin kapat dugmesinin ustunde titriyor",
+     "sfx": "heart",
+     "start": 509.67,
+     "who": "narrator",
+     "text": "Would you press close? Be honest.",
+     "dur": 2.53
+    },
+    {
+     "scene": "YP: parmak dugmeye basiyor, dugme cokuyor",
+     "sfx": "click",
+     "start": 512.21,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Maya kosede, yandan bakis",
+     "sfx": "",
+     "start": 514.61,
+     "who": "maya",
+     "text": "I saw that.",
+     "dur": 1.46
+    },
+    {
+     "scene": "Sen tavana bakiyorsun",
+     "sfx": "",
+     "start": 516.07,
+     "who": "you",
+     "text": "My finger slipped.",
+     "dur": 1.88
+    },
+    {
+     "scene": "YP: dugmede tekrar tekrar basma",
+     "sfx": "click",
+     "start": 517.95,
+     "who": "maya",
+     "text": "Eleven times?",
+     "dur": 1.6
+    },
+    {
+     "scene": "Isik titriyor, sarsinti",
+     "sfx": "clunk",
+     "start": 519.55,
+     "who": "narrator",
+     "text": "Between floors, the elevator stops.",
+     "dur": 2.69
+    },
+    {
+     "scene": "YP: minik vantilator",
+     "sfx": "fan",
+     "start": 522.24,
+     "who": "narrator",
+     "text": "Fifty people. One tiny fan.",
+     "dur": 2.77
+    },
+    {
+     "scene": "Eli burnunu tutuyor",
+     "sfx": "",
+     "start": 525.02,
+     "who": "eli",
+     "text": "Who had beans?",
+     "dur": 1.48
+    },
+    {
+     "scene": "Herkes yavasca farkli yone bakiyor",
+     "sfx": "",
+     "start": 526.5,
+     "pause": 2.2,
+     "dur": 2.2
+    },
+    {
+     "scene": "Senin kacamak bakisin",
+     "sfx": "",
+     "start": 528.7,
+     "who": "narrator",
+     "text": "No one will ever confess.",
+     "dur": 2.2
+    }
+   ]
+  },
+  {
+   "title": "Day Thirteen: 49 Trillion",
+   "start": 530.9,
+   "beats": [
+    {
+     "scene": "GUN 13, ekran hafif kirmizi",
+     "sfx": "boom",
+     "start": 530.9,
+     "who": "narrator",
+     "text": "Day thirteen. Forty-nine trillion.",
+     "dur": 2.91
+    },
+    {
+     "scene": "Yatak boyu kare",
+     "sfx": "",
+     "start": 533.81,
+     "who": "narrator",
+     "text": "You now own a double bed of Earth.",
+     "dur": 2.59
+    },
+    {
+     "scene": "Yatagin cevresi insanlarla dolu",
+     "sfx": "",
+     "start": 536.4,
+     "who": "narrator",
+     "text": "Not a bedroom. Just the bed.",
+     "dur": 2.41
+    },
+    {
+     "scene": "Yatakta vardiya saati",
+     "sfx": "tick",
+     "start": 538.81,
+     "who": "narrator",
+     "text": "Sleep happens in shifts of three hours.",
+     "dur": 2.93
+    },
+    {
+     "scene": "YP: saat 01:59",
+     "sfx": "tick",
+     "start": 541.75,
+     "who": "narrator",
+     "text": "Your shift starts at two.",
+     "dur": 2.24
+    },
+    {
+     "scene": "Yastikta baskasinin izi",
+     "sfx": "",
+     "start": 543.98,
+     "who": "narrator",
+     "text": "You lie down on a warm pillow.",
+     "dur": 2.63
+    },
+    {
+     "scene": "Sen yastiga dokunup geri cekiliyorsun",
+     "sfx": "",
+     "start": 546.61,
+     "who": "you",
+     "text": "Why is it warm?",
+     "dur": 1.92
+    },
+    {
+     "scene": "Yabanci ayrilirken el sallıyor",
+     "sfx": "",
+     "start": 548.53,
+     "who": "stranger",
+     "text": "You're welcome.",
+     "dur": 1.54
+    },
+    {
+     "scene": "Karanlikta tavana bakiyorsun, fisiltilar",
+     "sfx": "whisper",
+     "start": 550.08,
+     "pause": 3.0,
+     "dur": 3.0
+    },
+    {
+     "scene": "Kamera cok yavas donuyor",
+     "sfx": "drone",
+     "start": 553.08,
+     "who": "narrator",
+     "text": "This is when the thoughts come.",
+     "dur": 2.26
+    },
+    {
+     "scene": "Yukaridan: kalabalikta tek mor nokta",
+     "sfx": "",
+     "start": 555.33,
+     "who": "narrator",
+     "text": "Does anyone even notice you anymore?",
+     "dur": 2.99
+    },
+    {
+     "scene": "Nokta kayboluyor",
+     "sfx": "wind",
+     "start": 558.32,
+     "who": "narrator",
+     "text": "Among forty-nine trillion, who would?",
+     "dur": 2.81
+    },
+    {
+     "scene": "Yakin yuz, gozler dolu",
+     "sfx": "heart",
+     "start": 561.13,
+     "who": "narrator",
+     "text": "Maybe you've felt that in a crowd.",
+     "dur": 2.47
+    },
+    {
+     "scene": "Ani: partide kosede bardakla",
+     "sfx": "muffled",
+     "start": 563.61,
+     "who": "narrator",
+     "text": "Or at a party, holding your drink.",
+     "dur": 2.79
+    },
+    {
+     "scene": "YP: parmaklarin bardagi cevirip duruyor",
+     "sfx": "",
+     "start": 566.4,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Bir parmak omzuna dokunuyor",
+     "sfx": "tap",
+     "start": 569.0,
+     "who": "narrator",
+     "text": "Then something small taps your shoulder.",
+     "dur": 2.71
+    },
+    {
+     "scene": "Maya elinde battaniye",
+     "sfx": "",
+     "start": 571.71,
+     "who": "maya",
+     "text": "I saved you the blanket.",
+     "dur": 1.96
+    },
+    {
+     "scene": "Battaniyeyi tutan iki el, sicak isik",
+     "sfx": "",
+     "start": 573.67,
+     "pause": 2.8,
+     "dur": 2.8
+    },
+    {
+     "scene": "Sen sasirmis, yumusak yuz",
+     "sfx": "",
+     "start": 576.47,
+     "who": "you",
+     "text": "You remembered I get cold.",
+     "dur": 2.24
+    },
+    {
+     "scene": "Maya gulumsuyor",
+     "sfx": "",
+     "start": 578.71,
+     "who": "maya",
+     "text": "Out of trillions, you complain the loudest.",
+     "dur": 2.79
+    },
+    {
+     "scene": "Ikiniz de guluyorsunuz",
+     "sfx": "",
+     "start": 581.5,
+     "pause": 2.0,
+     "dur": 2.0
+    }
+   ]
+  },
+  {
+   "title": "Day Fifteen: 197 Trillion",
+   "start": 583.5,
+   "beats": [
+    {
+     "scene": "GUN 15, sayac titriyor",
+     "sfx": "boom",
+     "start": 583.5,
+     "who": "narrator",
+     "text": "Day fifteen. One hundred ninety-seven trillion.",
+     "dur": 3.53
+    },
+    {
+     "scene": "Daire icinde ayak izleri",
+     "sfx": "",
+     "start": 587.03,
+     "who": "narrator",
+     "text": "Your space is smaller than a shower.",
+     "dur": 2.69
+    },
+    {
+     "scene": "Ufka kadar ayakta insanlar",
+     "sfx": "murmur",
+     "start": 589.72,
+     "who": "narrator",
+     "text": "You stand. Everyone stands.",
+     "dur": 2.45
+    },
+    {
+     "scene": "YP: dizlerin bukulmek istiyor",
+     "sfx": "creak",
+     "start": 592.17,
+     "who": "narrator",
+     "text": "Sitting down is a luxury now.",
+     "dur": 2.47
+    },
+    {
+     "scene": "Havada dalgalanma, termometre",
+     "sfx": "sizzle",
+     "start": 594.65,
+     "who": "narrator",
+     "text": "And something new is happening. Heat.",
+     "dur": 2.75
+    },
+    {
+     "scene": "Insan siluetinde 100 watt ampul",
+     "sfx": "hum",
+     "start": 597.4,
+     "who": "narrator",
+     "text": "Your body glows like an old light bulb.",
+     "dur": 3.23
+    },
+    {
+     "scene": "Tek kisi, rahat",
+     "sfx": "",
+     "start": 600.63,
+     "who": "narrator",
+     "text": "Alone, that just keeps you warm.",
+     "dur": 2.55
+    },
+    {
+     "scene": "Kus bakisi kizaran sehir",
+     "sfx": "fire",
+     "start": 603.18,
+     "who": "narrator",
+     "text": "Together, you are a furnace.",
+     "dur": 2.1
+    },
+    {
+     "scene": "Eli terlemis, arkadan nefes",
+     "sfx": "breath",
+     "start": 605.28,
+     "who": "eli",
+     "text": "Can everyone stop breathing on me?",
+     "dur": 2.28
+    },
+    {
+     "scene": "Yabanci omzunun ustunden",
+     "sfx": "",
+     "start": 607.56,
+     "who": "stranger",
+     "text": "Can you stop being there?",
+     "dur": 2.0
+    },
+    {
+     "scene": "YP: erimis buz torbasi, parmaklar sikiyor",
+     "sfx": "squish",
+     "start": 609.55,
+     "who": "narrator",
+     "text": "You reach for your ice pack.",
+     "dur": 2.36
+    },
+    {
+     "scene": "YP: parmaklarin arasindan su",
+     "sfx": "drip",
+     "start": 611.91,
+     "who": "narrator",
+     "text": "It melted an hour ago.",
+     "dur": 2.24
+    },
+    {
+     "scene": "Deniz buharlasiyor",
+     "sfx": "steam",
+     "start": 614.15,
+     "who": "narrator",
+     "text": "The oceans begin to steam.",
+     "dur": 2.22
+    },
+    {
+     "scene": "Dev radyator panelleri aciliyor",
+     "sfx": "machine",
+     "start": 616.36,
+     "who": "narrator",
+     "text": "Engineers pump heat into space.",
+     "dur": 2.69
+    },
+    {
+     "scene": "Dunya bastan basa katlarla kapli",
+     "sfx": "riser",
+     "start": 619.06,
+     "who": "narrator",
+     "text": "Your whole planet is now a building.",
+     "dur": 2.73
+    },
+    {
+     "scene": "Kesit: 336 kat, sen tek pencerede",
+     "sfx": "",
+     "start": 621.79,
+     "who": "narrator",
+     "text": "Picture every continent, a kilometer tall.",
+     "dur": 3.47
+    },
+    {
+     "scene": "Uzun koridor, tabelalar",
+     "sfx": "",
+     "start": 625.25,
+     "who": "narrator",
+     "text": "Somewhere inside, you're looking for a toilet.",
+     "dur": 3.13
+    },
+    {
+     "scene": "Sen haritaya bakiyorsun",
+     "sfx": "",
+     "start": 628.38,
+     "who": "you",
+     "text": "Left, right, up two hundred floors.",
+     "dur": 2.51
+    },
+    {
+     "scene": "Kronometre, bacaklarini kavusturuyorsun",
+     "sfx": "tick",
+     "start": 630.9,
+     "pause": 2.8,
+     "dur": 2.8
+    },
+    {
+     "scene": "Kahraman muzigi, agir cekim yuruyus",
+     "sfx": "fanfare",
+     "start": 633.7,
+     "who": "narrator",
+     "text": "This may be your bravest journey.",
+     "dur": 2.63
+    },
+    {
+     "scene": "YP: el kapi koluna uzaniyor",
+     "sfx": "",
+     "start": 636.33,
+     "who": "narrator",
+     "text": "The door is finally in front of you.",
+     "dur": 2.51
+    },
+    {
+     "scene": "Kapi arkasindan ses; kol oynamiyor",
+     "sfx": "knock",
+     "start": 638.85,
+     "who": "stranger",
+     "text": "Occupied!",
+     "dur": 1.52
+    },
+    {
+     "scene": "Alnin kapiya dayali, sessizlik",
+     "sfx": "",
+     "start": 640.37,
+     "pause": 3.0,
+     "dur": 3.0
+    }
+   ]
+  },
+  {
+   "title": "Day Sixteen: 393 Trillion",
+   "start": 643.37,
+   "beats": [
+    {
+     "scene": "GUN 16",
+     "sfx": "boom",
+     "start": 643.37,
+     "who": "narrator",
+     "text": "Day sixteen. Almost four hundred trillion.",
+     "dur": 3.45
+    },
+    {
+     "scene": "Insan dalgasi seni tasiyor",
+     "sfx": "rumble",
+     "start": 646.81,
+     "who": "narrator",
+     "text": "Nobody can walk. The crowd carries you.",
+     "dur": 3.11
+    },
+    {
+     "scene": "YP: tek corapli ayak, ayakkabi uzaklasiyor",
+     "sfx": "",
+     "start": 649.92,
+     "who": "narrator",
+     "text": "One of your shoes is gone.",
+     "dur": 2.24
+    },
+    {
+     "scene": "Sen elini uzatiyorsun",
+     "sfx": "",
+     "start": 652.16,
+     "who": "you",
+     "text": "My shoe! That's my shoe!",
+     "dur": 2.16
+    },
+    {
+     "scene": "Harita: ayakkabi ellerin ustunde geziyor",
+     "sfx": "whoosh",
+     "start": 654.32,
+     "who": "narrator",
+     "text": "It travels three countries without you.",
+     "dur": 2.81
+    },
+    {
+     "scene": "Kollar sikisik",
+     "sfx": "creak",
+     "start": 657.13,
+     "who": "narrator",
+     "text": "You try to lift your arms.",
+     "dur": 2.34
+    },
+    {
+     "scene": "YP: burun ve ulasamayan parmaklar",
+     "sfx": "",
+     "start": 659.46,
+     "who": "narrator",
+     "text": "Your nose itches. You can't reach it.",
+     "dur": 2.93
+    },
+    {
+     "scene": "Senin yuzun kasinmayla kivraniyor",
+     "sfx": "heart",
+     "start": 662.39,
+     "pause": 3.0,
+     "dur": 3.0
+    },
+    {
+     "scene": "Sen yalvaran gozler",
+     "sfx": "",
+     "start": 665.39,
+     "who": "you",
+     "text": "Maya. My nose. Please.",
+     "dur": 2.24
+    },
+    {
+     "scene": "YP: tek parmak burnunu kasiyor",
+     "sfx": "scratch",
+     "start": 667.63,
+     "who": "maya",
+     "text": "This is true friendship.",
+     "dur": 1.84
+    },
+    {
+     "scene": "Buyuk bir rahatlama yuzu",
+     "sfx": "sigh",
+     "start": 669.47,
+     "pause": 2.2,
+     "dur": 2.2
+    }
+   ]
+  },
+  {
+   "title": "Day Seventeen: One Quadrillion",
+   "start": 671.67,
+   "beats": [
+    {
+     "scene": "GUN 17, ekran sarsiliyor",
+     "sfx": "boom",
+     "start": 671.67,
+     "who": "narrator",
+     "text": "Day seventeen. Nearly eight hundred trillion.",
+     "dur": 3.41
+    },
+    {
+     "scene": "Sayac 1,000,000,000,000,000 oluyor; altin kule ve halkalar (kapak sahnesi)",
+     "sfx": "riser",
+     "start": 675.08,
+     "who": "narrator",
+     "text": "By lunch, you pass one quadrillion.",
+     "dur": 2.69
+    },
+    {
+     "scene": "Sessizlik; kamera kulenin etrafinda tam tur, insan halkalari",
+     "sfx": "choir",
+     "start": 677.77,
+     "pause": 3.5,
+     "dur": 3.5
+    },
+    {
+     "scene": "Eli sifirlari parmagiyla sayiyor",
+     "sfx": "tick",
+     "start": 681.27,
+     "who": "eli",
+     "text": "Is that a one with fifteen zeros?",
+     "dur": 2.24
+    },
+    {
+     "scene": "Sayi ekrani kapliyor",
+     "sfx": "",
+     "start": 683.51,
+     "who": "narrator",
+     "text": "It is. Let's make you feel it.",
+     "dur": 2.57
+    },
+    {
+     "scene": "Kronometre ve yuz akisi",
+     "sfx": "tick",
+     "start": 686.08,
+     "who": "narrator",
+     "text": "Count one person every second, never sleeping.",
+     "dur": 3.47
+    },
+    {
+     "scene": "Sayac: 190 yil",
+     "sfx": "",
+     "start": 689.55,
+     "who": "narrator",
+     "text": "Six billion takes you about 190 years.",
+     "dur": 4.0
+    },
+    {
+     "scene": "Takvim dinozorlara, otesine donuyor",
+     "sfx": "whoosh",
+     "start": 693.55,
+     "who": "narrator",
+     "text": "One quadrillion takes thirty-one million years.",
+     "dur": 3.29
+    },
+    {
+     "scene": "Dinozor sirada bekliyor",
+     "sfx": "roar",
+     "start": 696.84,
+     "who": "narrator",
+     "text": "Your dinosaurs would still be waiting.",
+     "dur": 2.67
+    },
+    {
+     "scene": "Insan zinciri Dunya'dan cikiyor",
+     "sfx": "",
+     "start": 699.51,
+     "who": "narrator",
+     "text": "Now line everyone up, shoulder to shoulder.",
+     "dur": 3.21
+    },
+    {
+     "scene": "Zincir Ay'a sarilip donuyor",
+     "sfx": "whoosh",
+     "start": 702.72,
+     "who": "narrator",
+     "text": "Six billion reach the Moon, eight times.",
+     "dur": 3.17
+    },
+    {
+     "scene": "Gezegenler hizla geciyor",
+     "sfx": "whoosh",
+     "start": 705.89,
+     "who": "narrator",
+     "text": "A quadrillion shoots far past Neptune.",
+     "dur": 3.09
+    },
+    {
+     "scene": "Zincirin ucu yildizlarda",
+     "sfx": "drone",
+     "start": 708.98,
+     "who": "narrator",
+     "text": "A hundred times farther, and more.",
+     "dur": 2.65
+    },
+    {
+     "scene": "Sen yukari bakiyorsun",
+     "sfx": "",
+     "start": 711.63,
+     "who": "you",
+     "text": "Where am I in that line?",
+     "dur": 2.2
+    },
+    {
+     "scene": "Zincir boyunca hizli kaydirma, sonunda mor kapusonlu sen",
+     "sfx": "sparkle",
+     "start": 713.83,
+     "pause": 3.0,
+     "dur": 3.0
+    },
+    {
+     "scene": "YP: tek mum",
+     "sfx": "",
+     "start": 716.83,
+     "who": "narrator",
+     "text": "Today is your birthday, by the way.",
+     "dur": 2.55
+    },
+    {
+     "scene": "Sonsuz pastalar, mumlar",
+     "sfx": "crowdcheer",
+     "start": 719.38,
+     "who": "narrator",
+     "text": "You share it with trillions of people.",
+     "dur": 2.63
+    },
+    {
+     "scene": "Kalabalik alkisliyor",
+     "sfx": "",
+     "start": 722.01,
+     "who": "stranger",
+     "text": "Happy birthday to us!",
+     "dur": 2.04
+    },
+    {
+     "scene": "Sen kucuk mumu koruyorsun",
+     "sfx": "",
+     "start": 724.05,
+     "who": "you",
+     "text": "I wanted just one candle.",
+     "dur": 2.32
+    },
+    {
+     "scene": "YP: avucun mumu ruzgardan koruyor",
+     "sfx": "wind",
+     "start": 726.37,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Gunes ve Dunya ayni kizillikta",
+     "sfx": "fire",
+     "start": 728.77,
+     "who": "narrator",
+     "text": "Your bodies now rival the Sun's warmth.",
+     "dur": 2.93
+    },
+    {
+     "scene": "Termometre tavana vuruyor, cam catliyor",
+     "sfx": "crack",
+     "start": 731.7,
+     "who": "narrator",
+     "text": "The planet cannot lose heat fast enough.",
+     "dur": 2.89
+    },
+    {
+     "scene": "Her sey sallaniyor",
+     "sfx": "rumble",
+     "start": 734.59,
+     "who": "narrator",
+     "text": "Something has to give.",
+     "dur": 1.92
+    },
+    {
+     "scene": "Maya sesi uzaktan, goruntu beyazliyor",
+     "sfx": "",
+     "start": 736.51,
+     "who": "maya",
+     "text": "Wake up. Please wake up.",
+     "dur": 2.04
+    }
+   ]
+  },
+  {
+   "title": "The Morning After",
+   "start": 738.55,
+   "beats": [
+    {
+     "scene": "YP: alarm saati yine calıyor",
+     "sfx": "alarm",
+     "start": 738.55,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Bos, aydinlik oda",
+     "sfx": "birds",
+     "start": 740.95,
+     "who": "narrator",
+     "text": "You open your eyes. Your room is quiet.",
+     "dur": 3.11
+    },
+    {
+     "scene": "Yastik bos",
+     "sfx": "",
+     "start": 744.06,
+     "who": "narrator",
+     "text": "You check the other side of the bed.",
+     "dur": 2.47
+    },
+    {
+     "scene": "Genis bir nefes, omuzlar iniyor",
+     "sfx": "breath",
+     "start": 746.53,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Bos koridor",
+     "sfx": "",
+     "start": 749.13,
+     "who": "narrator",
+     "text": "You walk to your bathroom. No line.",
+     "dur": 2.71
+    },
+    {
+     "scene": "Sen kollarini aciyorsun",
+     "sfx": "",
+     "start": 751.84,
+     "who": "you",
+     "text": "Nobody. Not a single person.",
+     "dur": 2.43
+    },
+    {
+     "scene": "Su akiyor, mutlu yuz",
+     "sfx": "water",
+     "start": 754.28,
+     "who": "narrator",
+     "text": "You take the longest shower of your life.",
+     "dur": 2.73
+    },
+    {
+     "scene": "YP: el kolu cekiyor",
+     "sfx": "door",
+     "start": 757.01,
+     "who": "narrator",
+     "text": "Then you open your fridge.",
+     "dur": 2.16
+    },
+    {
+     "scene": "YP: parmaklarin kaba sariliyor",
+     "sfx": "sparkle",
+     "start": 759.17,
+     "who": "narrator",
+     "text": "One yogurt. Still yours.",
+     "dur": 2.32
+    },
+    {
+     "scene": "Kapidan Eli giriyor, kasik elinde",
+     "sfx": "",
+     "start": 761.48,
+     "pause": 2.2,
+     "dur": 2.2
+    },
+    {
+     "scene": "Eli umutlu gozler",
+     "sfx": "",
+     "start": 763.68,
+     "who": "eli",
+     "text": "Are you going to finish that?",
+     "dur": 1.78
+    },
+    {
+     "scene": "Sen yogurda, sonra Eli'ye bakiyorsun",
+     "sfx": "",
+     "start": 765.46,
+     "pause": 2.4,
+     "dur": 2.4
+    },
+    {
+     "scene": "Iki kasik, tek kap",
+     "sfx": "clink",
+     "start": 767.86,
+     "who": "you",
+     "text": "Come on. We'll share.",
+     "dur": 1.98
+    },
+    {
+     "scene": "Gercek grafik: egri yatiyor",
+     "sfx": "",
+     "start": 769.84,
+     "who": "narrator",
+     "text": "In real life, growth is slowing down.",
+     "dur": 2.95
+    },
+    {
+     "scene": "Grafikte tepe: 10.3 milyar, 2080'ler",
+     "sfx": "click",
+     "start": 772.79,
+     "who": "narrator",
+     "text": "Experts expect a peak near ten billion.",
+     "dur": 3.01
+    },
+    {
+     "scene": "Otobus; sen ayaga kalkiyorsun",
+     "sfx": "bus",
+     "start": 775.8,
+     "who": "narrator",
+     "text": "So the bus seat can probably wait.",
+     "dur": 2.55
+    },
+    {
+     "scene": "Yasli kadina yerini gosteriyorsun, gulumsuyor",
+     "sfx": "",
+     "start": 778.36,
+     "pause": 2.6,
+     "dur": 2.6
+    },
+    {
+     "scene": "Buyukanne oturuyor (ilk sahnedeki)",
+     "sfx": "",
+     "start": 780.96,
+     "who": "stranger",
+     "text": "Thank you, dear.",
+     "dur": 1.66
+    },
+    {
+     "scene": "Maya sana bakiyor, 3/4, kamera etrafinizda",
+     "sfx": "",
+     "start": 782.62,
+     "who": "maya",
+     "text": "Look at you. Growing.",
+     "dur": 1.94
+    },
+    {
+     "scene": "Sen utangac",
+     "sfx": "",
+     "start": 784.56,
+     "who": "you",
+     "text": "Only once. Don't tell anyone.",
+     "dur": 2.32
+    },
+    {
+     "scene": "Uzaydan Dunya, isiklar",
+     "sfx": "choir",
+     "start": 786.87,
+     "who": "narrator",
+     "text": "Eight billion people are awake with you.",
+     "dur": 2.99
+    },
+    {
+     "scene": "Yakin plan: bir el yer aciyor",
+     "sfx": "",
+     "start": 789.86,
+     "who": "narrator",
+     "text": "One of them just made room for you.",
+     "dur": 2.69
+    },
+    {
+     "scene": "Yazi karti: soru, abone ve yorum daveti",
+     "sfx": "boom",
+     "start": 792.55,
+     "who": "narrator",
+     "text": "Who will you make room for today?",
+     "dur": 2.53
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,335 @@
+# konusan|metin (sozsuzde saniye)|sahne: ne goruyoruz (YP = 3B yakin plan)|ses
+== The Last Seat
+-|2.0|YP: alarm saati titriyor, senin elin uzaniyor|alarm
+N|Your alarm rings. You hit snooze.|YP: tek parmak erteleme tusuna basiyor, tus coker|click
+N|When you open your eyes, someone is there.|Yatakta gozun aciliyor, kamera yavasca donuyor|
+-|2.0|Yaninda yabanci biri uyuyor, sen donup kaliyorsun|gasp
+Y|Who are you?|Sen dogrulmus, sasirmis, yakin yuz (3/4)|
+X|I think I live here now.|Yabanci yorgani kendine cekiyor|cloth
+N|You walk to your bathroom. Twelve people wait.|Koridorda kuyruk, herkes havlu ve dis fircasiyla|murmur
+E|I've been here since four.|Eli kuyrukta, gozleri kisik, dis fircasi elinde|
+N|You try the bus. You see one seat.|Tika basa otobus, tek bos koltuk|bus
+-|2.4|Sen ve yabanci ayni anda koltuga bakiyorsunuz, sessizlik|heart
+Y|Don't even think about it.|Goz goze, yakin plan, kas catik|
+-|1.8|YP: iki el ayni tutamaga uzaniyor, parmaklar dolaniyor|whoosh
+M|Wow. You just fought a grandmother.|Maya ayakta, sana bakiyor|
+Y|She started it.|Sen koltukta, suclu bir yuz|
+N|Yesterday, Earth held six billion people.|Uzaydan Dunya, ustunde sayac: 6,000,000,000|boom
+N|Today, there are twelve billion.|Sayac iki katina firliyor|beeps
+N|Tomorrow, there will be twice that again.|Sayac yeniden hizla donuyor, kamera geri cekiliyor|riser
+N|What if humanity never stopped growing?|Baslik karti; arkada altin kule ve insan halkalari|boom
+== Six Billion
+N|Let's rewind to one ordinary number.|Takvim yapraklari geriye dogru ucuyor|whoosh
+N|Six billion. That was the year 1999.|Eski telefon ekraninda 1999 yaziyor|click
+N|Back then, you could breathe.|Genis, bos bir park; sen cimende uzaniyorsun|birds
+N|Share all land equally between everyone.|Dunya kara parcalari karelere bolunuyor|
+N|Your square is about three football fields.|Kus bakisi: senin karen ve uc saha|whoosh
+Y|Three? What do I do with three?|Sen karenin ortasinda, etrafina bakiyorsun|
+M|Lose your keys in them, probably.|Maya elinde anahtarinla geliyor|keys
+-|2.2|YP: anahtar parmaklarinin arasinda sallaniyor|keys
+N|You know that feeling, don't you?|Sen ceplerini yokluyorsun, panik|
+N|Keys, phone, wallet. Where is your phone?|YP: el cebe giriyor, bos cikiyor|cloth
+Y|It was in my hand.|YP: telefon zaten obur elinde|
+M|It is in your hand.|Maya duz bir yuzle bakiyor|
+N|Here is the strange rule of this story.|Gokyuzunde dev takvim: gun 0|
+N|Every single night, humanity doubles.|Gece; pencereler birer birer yaniyor|riser
+N|Not in a lifetime. While you sleep.|Sen uyuyorsun, arkada golgeler cogaliyor|
+N|Nobody ages. Nobody leaves. They just arrive.|Sokak insanlarla doluyor, kimse kaybolmuyor|murmur
+N|Would you sleep, knowing that?|Karanlikta gozun acik, yakin yuz|heart
+Y|Absolutely not.|Sen yatakta dik oturuyorsun|
+-|2.6|Saat 03:59 ... 04:00, sehir isiklari ikiye katlaniyor|tick
+== Day One: 12 Billion
+N|Day one. Twelve billion.|Ekranda GUN 1 ve sayac|boom
+N|Your square just shrank in half.|Kus bakisi karen ortadan bolunuyor, komsu cite dikiyor|crunch
+X|Morning, neighbor. Nice fence spot.|Yeni komsu cit cakiyor|hammer
+N|You still have room, almost two fields.|Genis plan, iki saha kadar alan|
+N|So why does your home feel full?|Ev ici; salon insanlarla dolu|murmur
+N|Because people don't spread out evenly.|Harita: insanlar sehirlere akiyor|whoosh
+N|They go where you already are.|Oklar senin evinde birlesiyor|riser
+N|You open your fridge for breakfast.|YP: el buzdolabi kolunu cekiyor|door
+N|You had one yogurt left. One.|Bos raf, tek yogurt kabi, isik ustunde|hum
+-|2.0|YP: senin elin ve yabanci bir el ayni kaba uzaniyor|
+X|Was that yours? It was great.|Yabanci kasigi yaliyor|
+-|2.4|Senin yuzun, hic kipirdamiyor, kamera etrafinda donuyor|drone
+Y|I wrote my name on it.|YP: kapagin ustunde adin yaziyor|
+X|Lots of people have your name.|Yabanci omuz silkiyor|
+N|He is right. Twelve billion people.|Isim etiketleri havada cogaliyor|
+N|Your name is not special anymore.|Kalabalikta herkes ayni ismi soyleyince donuyor|
+N|Someone shouts it. Hundreds of heads turn.|Genis sokak, yuzlerce bas ayni anda donuyor|whoosh
+Y|Okay, that's creepy.|Sen geri cekiliyorsun|
+E|Try being called Eli today.|Eli etrafinda Eli yaka kartli kalabalik|
+N|You go to work, as usual.|Durak; sira koseyi donuyor|city
+N|The line starts three streets away.|Drone gibi yukari cikan kamera, uzun kuyruk|riser
+N|You join it. What else would you do?|Sen sira sonuna geciyorsun|
+N|Ten minutes later, you move one step.|Geri sayim saati, tek adim|tick
+N|Then someone cuts in front of you.|Biri onune kayiyor|whoosh
+-|2.2|Sen ona bakiyorsun, agzin aciliyor, sonra kapaniyor|
+Y|Excuse... never mind.|Sen gozlerini kaciriyorsun|
+M|You always say never mind.|Maya yaninda, basini sallıyor|
+N|You know you do.|Sana dogru hafif itme, yakin yuz|
+== Day Two: 24 Billion
+N|Day two. Twenty-four billion.|GUN 2, sayac|boom
+N|Your phone is at three percent.|YP: ekranda %3 pil, parmak ekrani kaydiriyor|beeps
+N|You reach for your charger. It's gone.|YP: el bos prize uzaniyor|
+Y|Who took my charger?|Sen odaya bakiyorsun, herkesin elinde sarj aleti|
+E|Borrowed. Since yesterday.|Eli kabloyu telefonuna takmis|
+N|You know that exact face he makes.|Eli'nin masum yuzu, yakin plan|
+-|2.4|YP: iki el ayni kabloyu cekiyor, kablo geriliyor|stretch
+N|The cable snaps. Nobody wins.|YP: kablo kopuyor|snap
+-|2.0|Ikiniz de kablonun iki ucuna bakiyorsunuz|
+M|That was mine.|Maya ikinizin arasinda|
+-|1.8|Sen ve Eli ayni anda birbirinizi gosteriyorsunuz|whoosh
+== Day Three: 48 Billion
+N|Two mornings later, there are forty-eight billion.|GUN 3 karti, sayac|boom
+N|Your land is now half a football field.|Kus bakisi karen kuculuyor|crunch
+N|The supermarket opens at seven.|Market kapisi, arkasinda insan duvari|murmur
+N|You arrive at five. So did everyone.|Sen karanlikta, etrafinda binlerce kisi|
+E|I brought a chair. And snacks.|Eli katlanir sandalyede|
+N|The doors open, and you run.|Kalabalik akiyor, sen kosuyorsun|stampede
+-|2.6|YP: alisveris arabasinin demirine iki el yapisiyor|rattle
+N|Your cart has one broken wheel.|YP: tekerlek titreyerek yana cekiyor|squeak
+N|Of course it does.|Sen gozlerini kapatiyorsun|
+N|You want bread. One loaf remains.|Bos raflar, tek ekmek|hum
+-|2.4|YP: parmaklarin ekmege degiyor, ekmek hafif coker|
+X|Please. I have nine kids.|Yabanci ve arkasinda dokuz kucuk bas|
+-|2.8|Ekmek, sen, cocuklar; kamera aralarinda donuyor|drone
+N|What would you do right now?|Ekrana dogru bakan yakin yuz, izleyiciye|
+N|Keep it? Share it? Pretend you didn't hear?|Uc secenek balonu sarı parlak|click
+Y|Fine. Half.|YP: iki el ekmegi ortadan koparıyor|tear
+-|2.0|Cocuklardan biri sana gulumsuyor|
+N|It is the best half you ever gave.|Sen de istemsiz gulumsuyorsun|
+N|Outside, prices change while you watch.|Etiket rakamlari hizla artiyor|beeps
+N|Your coffee costs more than your shoes.|YP: fis, kahve fiyati; yaninda ayakkabin|printer
+Y|I'll drink water.|Sen bardagi geri itiyorsun|
+N|Good idea. Keep that thought.|Su damlasi agir cekim|drip
+== Day Four: 96 Billion
+N|Day four. Ninety-six billion.|GUN 4|boom
+N|And tonight, you have a date.|YP: takvimde kalp, parmak dokunuyor|sparkle
+N|You booked the quiet table weeks ago.|Restoran, masada rezerve karti|
+N|Your quiet table now seats fourteen.|Ayni masada on dort kisi|murmur
+Y|So, what do you like?|Sen 3/4, masaya egilmis|
+X|Soup. I love soup.|Yanlis kisi cevap veriyor|slurp
+Y|Not you.|Sen yana bakiyorsun|
+M|I like peace and quiet.|Maya karsinda, gulumsuyor|
+-|2.4|Arkada davul calan biri, ikiniz ona bakiyorsunuz|drum
+N|You lean in to hear her.|Yuzler yaklasiyor, kamera etrafta donuyor|
+N|A stranger leans in too.|Araya ucuncu bas giriyor|whoosh
+X|What did she say?|Yabanci kulagini uzatiyor|
+-|2.6|Maya kahkahayi tutamiyor, sen de|laugh
+N|Bad date? Somehow, your best one.|Iki bardak tokusuyor, YP|clink
+== Day Five: 192 Billion
+N|Day five. One hundred ninety-two billion.|GUN 5, sayac|boom
+N|You get three tennis courts of land.|Kus bakisi uc kort|
+N|But cities have swallowed the countryside.|Tarlalarin ustune bloklar yukseliyor|construction
+N|Every school has a thousand grades of noise.|Sinif tasmis, ogrenciler pencerede|bell
+N|Your office desk now seats five.|Tek masada bes kisi, dirsek dirsege|keyboard
+X|Is that your elbow or mine?|Iki dirsek yakin plan|
+Y|I stopped knowing at nine o'clock.|Sen sikismis, bos bakis|
+N|Lunch is a five-minute turn at a chair.|Sandalye ustunde geri sayim: 5:00|tick
+N|You chew fast. Someone watches every bite.|YP: catal agzina giderken bir cift goz takip ediyor|
+-|2.4|Sessizlik, sadece cigneme|chew
+N|Have you ever eaten like this?|Yakin yuz, izleyiciye|
+N|Standing in the kitchen, before anyone asks?|Mutfakta gizlice yemek, arkada ayak sesi|steps
+E|Is that cake?|Eli kapidan basini uzatiyor|
+-|2.0|YP: tabagi arkana sakliyorsun|whoosh
+Y|What cake?|Yuzunde krema|
+N|Then your phone buzzes.|YP: telefon titriyor|buzz
+N|A group chat. Forty thousand unread messages.|YP: ekranda okunmamis sayaci firliyor|ping
+N|You mute it. You always mute it.|YP: basparmak sessize aliyor|click
+N|Your mom calls anyway.|Ekranda ANNE ariyor|ring
+Y|Hi. Yes. I am eating.|Sen telefonda, sesini alcaltiyorsun|
+N|Some things survive any number of people.|Hafif gulumseme|
+== Day Six: 384 Billion
+N|Day six. Three hundred eighty-four billion.|GUN 6|boom
+N|The Wi-Fi password leaked to your building.|YP: kagitta sifre, cok el fotografliyor|camera
+N|Your show freezes at the best part.|YP: ekranda donen yukleme halkasi|hum
+Y|No, no, not now.|Sen tableti sallıyorsun|shake
+-|3.0|Halka donuyor, sen kipirdamadan bekliyorsun|tick
+N|You restart the router. Twice.|YP: parmak modem dugmesine basiyor|click
+N|Five hundred neighbors restart it after you.|Yuzlerce parmak ayni dugmede|click
+E|He dies at the end.|Eli arkadan egiliyor|
+-|2.8|Senin yuzun yavasca Eli'ye donuyor|drone
+Y|I will never forgive you.|Yakin plan, tek kas|
+E|Then don't ask about the dog.|Eli omuz silkiyor|
+-|1.8|Sen yastigi Eli'ye firlatiyorsun|whoosh
+== Day Seven: 768 Billion
+N|One week in. Seven hundred sixty-eight billion.|GUN 7, sayac kirmizi|boom
+N|Now your body faces a hard limit.|Tabakta tek lokma|drone
+N|Every bite you eat begins in a plant.|Yaprak, bugday, ekmek zinciri 3B|
+N|Even the meat ate plants first.|Zincire inek ekleniyor|moo
+N|Earth's plants can feed about a trillion.|Dunya yesilden griye, olcek gostergesi|riser
+N|And that is if you eat everything.|Agac, cimen, yosun tabaklara giriyor|
+M|I am not eating grass.|Maya elinde bir tutam cim|
+N|An hour later, she is.|Maya cigniyor, donuk bakis|chew
+M|Don't say a word.|Maya isaret parmagi|
+N|You would trade anything for fries now.|Dusunce balonu: parlayan patates|sparkle
+N|Just one. Hot, salty, a little crisp.|YP: iki parmak tek patatesi tutuyor|crisp
+-|2.6|Patates agzina giderken biri bakiyor; duraksiyorsun|
+N|Do you eat it in front of them?|Gozler sende, patates havada|heart
+-|1.8|Patatesi ikiye bolup uzatiyorsun|tear
+N|You surprised yourself there.|Sicak isik, iki kisi|
+N|Farmers can't plant sideways, so they plant up.|Dikey tarlalar yukseliyor|construction
+N|Your old park is a ten-story farm.|Park yerinde cam tarla kulesi|
+N|Your bedroom window grows potatoes.|YP: pencerede filizlenen patates|
+Y|At least something has space.|Sen patatese bakiyorsun|
+== Day Nine: 3 Trillion
+N|Day nine. Three trillion people.|GUN 9|boom
+N|Your share is one classroom of ground.|Karen sinif kadar, tahta gorunur|
+N|You want a shower. Just a normal one.|Banyo, musluk|
+N|A normal shower uses a bathtub of water.|Su seviyesi gostergesi|water
+N|Now multiply that by three trillion.|Kuvetler sonsuza cogaliyor|riser
+N|Every river on Earth can't refill it daily.|Nehir yatagi kuruyor|wind
+-|2.4|YP: el muslugu ceviriyor|squeak
+-|2.6|YP: tek damla, parmak ucuna dusuyor|drip
+Y|That's it? That's my shower?|Yuzunde tek damla|
+X|Save me some, please.|Yabanci bardak uzatiyor|
+N|You smell like a long bus ride.|Dalga cizgileri, herkes burnunu kapatiyor|
+N|Luckily, so does everyone else.|Kalabalik ayni hareketi yapiyor|
+E|I sprayed cologne. On forty people.|Eli parfum sisesiyle, cevresi oksuruyor|spray
+N|Water is rationed by the bottle cap.|YP: sise kapagina su dokuluyor|drip
+N|You hold yours very carefully.|YP: iki parmak kapagi tutuyor, titriyor|heart
+-|2.2|Biri dirsegine carpiyor, kapak havada ucuyor, agir cekim|whoosh
+-|2.4|Senin yuzun: dehset|
+N|That hurts more than any breakup.|YP: yerde kuruyan leke|
+== Day Ten: 6 Trillion
+N|Day ten. Six trillion.|GUN 10|boom
+N|Tonight there is one pizza.|Kutu aciliyor, buhar ve isik|sparkle
+N|Eight hungry people. One last slice.|Tek dilim, cevresinde eller|
+-|3.0|Herkes dilime bakiyor, kimse kipirdamiyor|heart
+N|You know the rule. Nobody takes it.|Sen ellerini arkanda tutuyorsun|
+N|Everyone waits for someone else to move.|Gozler sirayla saga sola|tick
+M|You can have it.|Maya kibarca gulumsuyor|
+Y|No, no. You take it.|Sen elinle itiyorsun|
+M|Okay.|Maya aninda aliyor|whoosh
+-|2.6|YP: parmaklarinin arasinda bos kutu kapagi|
+Y|You were supposed to say no.|Sen saskin ve kirgin|
+-|2.2|Maya cigneyerek gozunun icine bakiyor|chew
+N|She tears it. Half is yours.|YP: dilim ikiye ayriliyor, peynir uzuyor|tear
+== Day Eleven: 12 Trillion
+N|Day eleven. Twelve trillion.|GUN 11|boom
+N|Your land is one parking space.|Park cizgileri, ortasinda sen|
+N|And you still can't find parking.|Arabalar ust uste, korna|horn
+N|Streets disappear under homes.|Yollarin ustune evler oturuyor|construction
+N|So the sky becomes your neighborhood.|Kuleler bulutlari geciyor, kamera yukari|riser
+N|Your room is a shelf with a door.|Kapsul odalar, petek gibi duvar|
+N|The elevator is your new commute.|Asansor kuyrugu|
+N|You squeeze in. The doors almost close.|YP: kapi araligina giren el|ding
+X|Room for one more!|Disaridan biri bagiriyor|
+-|2.6|Iceridekiler birbirine bakiyor, sen kapi dugmesine yakinsin|tick
+N|Would you press close? Be honest.|YP: parmagin kapat dugmesinin ustunde titriyor|heart
+-|2.4|YP: parmak dugmeye basiyor, dugme cokuyor|click
+M|I saw that.|Maya kosede, yandan bakis|
+Y|My finger slipped.|Sen tavana bakiyorsun|
+M|Eleven times?|YP: dugmede tekrar tekrar basma|click
+N|Between floors, the elevator stops.|Isik titriyor, sarsinti|clunk
+N|Fifty people. One tiny fan.|YP: minik vantilator|fan
+E|Who had beans?|Eli burnunu tutuyor|
+-|2.2|Herkes yavasca farkli yone bakiyor|
+N|No one will ever confess.|Senin kacamak bakisin|
+== Day Thirteen: 49 Trillion
+N|Day thirteen. Forty-nine trillion.|GUN 13, ekran hafif kirmizi|boom
+N|You now own a double bed of Earth.|Yatak boyu kare|
+N|Not a bedroom. Just the bed.|Yatagin cevresi insanlarla dolu|
+N|Sleep happens in shifts of three hours.|Yatakta vardiya saati|tick
+N|Your shift starts at two.|YP: saat 01:59|tick
+N|You lie down on a warm pillow.|Yastikta baskasinin izi|
+Y|Why is it warm?|Sen yastiga dokunup geri cekiliyorsun|
+X|You're welcome.|Yabanci ayrilirken el sallıyor|
+-|3.0|Karanlikta tavana bakiyorsun, fisiltilar|whisper
+N|This is when the thoughts come.|Kamera cok yavas donuyor|drone
+N|Does anyone even notice you anymore?|Yukaridan: kalabalikta tek mor nokta|
+N|Among forty-nine trillion, who would?|Nokta kayboluyor|wind
+N|Maybe you've felt that in a crowd.|Yakin yuz, gozler dolu|heart
+N|Or at a party, holding your drink.|Ani: partide kosede bardakla|muffled
+-|2.6|YP: parmaklarin bardagi cevirip duruyor|
+N|Then something small taps your shoulder.|Bir parmak omzuna dokunuyor|tap
+M|I saved you the blanket.|Maya elinde battaniye|
+-|2.8|Battaniyeyi tutan iki el, sicak isik|
+Y|You remembered I get cold.|Sen sasirmis, yumusak yuz|
+M|Out of trillions, you complain the loudest.|Maya gulumsuyor|
+-|2.0|Ikiniz de guluyorsunuz|
+== Day Fifteen: 197 Trillion
+N|Day fifteen. One hundred ninety-seven trillion.|GUN 15, sayac titriyor|boom
+N|Your space is smaller than a shower.|Daire icinde ayak izleri|
+N|You stand. Everyone stands.|Ufka kadar ayakta insanlar|murmur
+N|Sitting down is a luxury now.|YP: dizlerin bukulmek istiyor|creak
+N|And something new is happening. Heat.|Havada dalgalanma, termometre|sizzle
+N|Your body glows like an old light bulb.|Insan siluetinde 100 watt ampul|hum
+N|Alone, that just keeps you warm.|Tek kisi, rahat|
+N|Together, you are a furnace.|Kus bakisi kizaran sehir|fire
+E|Can everyone stop breathing on me?|Eli terlemis, arkadan nefes|breath
+X|Can you stop being there?|Yabanci omzunun ustunden|
+N|You reach for your ice pack.|YP: erimis buz torbasi, parmaklar sikiyor|squish
+N|It melted an hour ago.|YP: parmaklarin arasindan su|drip
+N|The oceans begin to steam.|Deniz buharlasiyor|steam
+N|Engineers pump heat into space.|Dev radyator panelleri aciliyor|machine
+N|Your whole planet is now a building.|Dunya bastan basa katlarla kapli|riser
+N|Picture every continent, a kilometer tall.|Kesit: 336 kat, sen tek pencerede|
+N|Somewhere inside, you're looking for a toilet.|Uzun koridor, tabelalar|
+Y|Left, right, up two hundred floors.|Sen haritaya bakiyorsun|
+-|2.8|Kronometre, bacaklarini kavusturuyorsun|tick
+N|This may be your bravest journey.|Kahraman muzigi, agir cekim yuruyus|fanfare
+N|The door is finally in front of you.|YP: el kapi koluna uzaniyor|
+X|Occupied!|Kapi arkasindan ses; kol oynamiyor|knock
+-|3.0|Alnin kapiya dayali, sessizlik|
+== Day Sixteen: 393 Trillion
+N|Day sixteen. Almost four hundred trillion.|GUN 16|boom
+N|Nobody can walk. The crowd carries you.|Insan dalgasi seni tasiyor|rumble
+N|One of your shoes is gone.|YP: tek corapli ayak, ayakkabi uzaklasiyor|
+Y|My shoe! That's my shoe!|Sen elini uzatiyorsun|
+N|It travels three countries without you.|Harita: ayakkabi ellerin ustunde geziyor|whoosh
+N|You try to lift your arms.|Kollar sikisik|creak
+N|Your nose itches. You can't reach it.|YP: burun ve ulasamayan parmaklar|
+-|3.0|Senin yuzun kasinmayla kivraniyor|heart
+Y|Maya. My nose. Please.|Sen yalvaran gozler|
+M|This is true friendship.|YP: tek parmak burnunu kasiyor|scratch
+-|2.2|Buyuk bir rahatlama yuzu|sigh
+== Day Seventeen: One Quadrillion
+N|Day seventeen. Nearly eight hundred trillion.|GUN 17, ekran sarsiliyor|boom
+N|By lunch, you pass one quadrillion.|Sayac 1,000,000,000,000,000 oluyor; altin kule ve halkalar (kapak sahnesi)|riser
+-|3.5|Sessizlik; kamera kulenin etrafinda tam tur, insan halkalari|choir
+E|Is that a one with fifteen zeros?|Eli sifirlari parmagiyla sayiyor|tick
+N|It is. Let's make you feel it.|Sayi ekrani kapliyor|
+N|Count one person every second, never sleeping.|Kronometre ve yuz akisi|tick
+N|Six billion takes you about 190 years.|Sayac: 190 yil|
+N|One quadrillion takes thirty-one million years.|Takvim dinozorlara, otesine donuyor|whoosh
+N|Your dinosaurs would still be waiting.|Dinozor sirada bekliyor|roar
+N|Now line everyone up, shoulder to shoulder.|Insan zinciri Dunya'dan cikiyor|
+N|Six billion reach the Moon, eight times.|Zincir Ay'a sarilip donuyor|whoosh
+N|A quadrillion shoots far past Neptune.|Gezegenler hizla geciyor|whoosh
+N|A hundred times farther, and more.|Zincirin ucu yildizlarda|drone
+Y|Where am I in that line?|Sen yukari bakiyorsun|
+-|3.0|Zincir boyunca hizli kaydirma, sonunda mor kapusonlu sen|sparkle
+N|Today is your birthday, by the way.|YP: tek mum|
+N|You share it with trillions of people.|Sonsuz pastalar, mumlar|crowdcheer
+X|Happy birthday to us!|Kalabalik alkisliyor|
+Y|I wanted just one candle.|Sen kucuk mumu koruyorsun|
+-|2.4|YP: avucun mumu ruzgardan koruyor|wind
+N|Your bodies now rival the Sun's warmth.|Gunes ve Dunya ayni kizillikta|fire
+N|The planet cannot lose heat fast enough.|Termometre tavana vuruyor, cam catliyor|crack
+N|Something has to give.|Her sey sallaniyor|rumble
+M|Wake up. Please wake up.|Maya sesi uzaktan, goruntu beyazliyor|
+== The Morning After
+-|2.4|YP: alarm saati yine calıyor|alarm
+N|You open your eyes. Your room is quiet.|Bos, aydinlik oda|birds
+N|You check the other side of the bed.|Yastik bos|
+-|2.6|Genis bir nefes, omuzlar iniyor|breath
+N|You walk to your bathroom. No line.|Bos koridor|
+Y|Nobody. Not a single person.|Sen kollarini aciyorsun|
+N|You take the longest shower of your life.|Su akiyor, mutlu yuz|water
+N|Then you open your fridge.|YP: el kolu cekiyor|door
+N|One yogurt. Still yours.|YP: parmaklarin kaba sariliyor|sparkle
+-|2.2|Kapidan Eli giriyor, kasik elinde|
+E|Are you going to finish that?|Eli umutlu gozler|
+-|2.4|Sen yogurda, sonra Eli'ye bakiyorsun|
+Y|Come on. We'll share.|Iki kasik, tek kap|clink
+N|In real life, growth is slowing down.|Gercek grafik: egri yatiyor|
+N|Experts expect a peak near ten billion.|Grafikte tepe: 10.3 milyar, 2080'ler|click
+N|So the bus seat can probably wait.|Otobus; sen ayaga kalkiyorsun|bus
+-|2.6|Yasli kadina yerini gosteriyorsun, gulumsuyor|
+X|Thank you, dear.|Buyukanne oturuyor (ilk sahnedeki)|
+M|Look at you. Growing.|Maya sana bakiyor, 3/4, kamera etrafinizda|
+Y|Only once. Don't tell anyone.|Sen utangac|
+N|Eight billion people are awake with you.|Uzaydan Dunya, isiklar|choir
+N|One of them just made room for you.|Yakin plan: bir el yer aciyor|
+N|Who will you make room for today?|Yazi karti: soru, abone ve yorum daveti|boom

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iffinity World Stüdyo: Yayın</title>
+<meta name="claude:search" content="Video hazırlık stüdyosu sayfası: senaryo, karakter görseli, YouTube başlığı, açıklaması, hashtag listesi ve onay adımları.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07111f;color:#f4f7fb;font-family:system-ui,Arial,sans-serif;line-height:1.55}
+main{max-width:940px;margin:auto;padding:28px 18px 70px}.brand{color:#19c9d2;font-weight:700;letter-spacing:3px;font-size:13px}
+h1{font-size:clamp(24px,5vw,36px);line-height:1.2;margin:10px 0}h2{font-size:20px;margin:0 0 12px}
+section{background:#101e30;border:1px solid #24364d;border-radius:16px;padding:20px;margin-top:18px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}nav a{color:#dce7f2;border:1px solid #34475e;border-radius:20px;padding:6px 14px;text-decoration:none;font-size:14px}
+button{background:#087caa;color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}button:disabled{background:#33455c;cursor:default}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091525;border-radius:10px;padding:14px;font:14px/1.5 ui-monospace,monospace}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid #34475e;background:#091525;color:#fff;margin:4px 0 10px}
+img,video{max-width:100%;border-radius:10px}small,.soluk{color:#9eacbd}.uyari{color:#ffd479}
+details{border-top:1px solid #24364d;padding:8px 0}summary{cursor:pointer;font-weight:700}
+.plan{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #1b2c42}.plan time{color:#19c9d2;font-size:13px}
+.kim{font-size:12px;font-weight:700;color:#ffb86b;text-transform:uppercase}.sahne{font-size:13px;color:#9eacbd}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">IFFINITY WORLD STÜDYO</div>
+<h1 id="baslik">Yükleniyor…</h1>
+<div id="ozet" class="soluk"></div>
+<nav><a href="#metin">1. Senaryo</a><a href="#gorsel">2. Karakterler</a><a href="#video">3. Video</a><a href="#youtube">4. YouTube</a></nav>
+<section id="metin"><h2>1. Senaryo ve sahne planı</h2><div id="bolumler"></div><p data-onay="metin"></p></section>
+<section id="gorsel"><h2>2. 3B karakter modelleri</h2><p class="soluk">İlk sütun onaylı çiziminiz, diğerleri yeni 3B model.</p><img id="turn" alt="Alex, Maya ve Eli 3B modellerinin farklı açıları"><p data-onay="gorsel"></p></section>
+<section id="video"><h2>3. Video</h2><div id="oynatici" class="soluk">Video, senaryo ve karakterler onaylandıktan sonra üretilecek.</div><p data-onay="video"></p></section>
+<section id="youtube"><h2>4. YouTube başlığı, açıklaması ve yükleme</h2>
+<div id="uyarilar" class="uyari"></div>
+<label>Oynatma listesi bağlantısı<input id="pl" placeholder="https://youtube.com/playlist?list=..."></label>
+<label>Yönlendirilecek diğer video (ilk videoda boş kalır)<input id="vd" placeholder="https://youtu.be/..."></label>
+<button id="kaydet">Bağlantıları kaydet</button>
+<h3>Başlık</h3><pre id="t"></pre><button data-kopya="t">Kopyala</button>
+<h3>Açıklama <small id="say"></small></h3><pre id="d"></pre><button data-kopya="d">Kopyala</button>
+<h3>Hashtag listesi</h3><pre id="h"></pre><button data-kopya="h">Kopyala</button>
+<h3>Etiketler</h3><pre id="e"></pre><button data-kopya="e">Kopyala</button>
+<p><button id="yukle" disabled>YouTube'a gizli yükle</button> <span id="durum" class="soluk"></span></p>
+<p class="soluk">Yükleme üç onaydan sonra açılır. Google doğrulamasından geçmemiş bir API projesiyle yüklenen video gizlide kilitlenir ve sonradan herkese açılamaz.</p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id), el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const saat = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const AD = { narrator: 'Anlatıcı', you: 'Sen', maya: 'Maya', eli: 'Eli', stranger: 'Yabancı' };
+const SABIT = window.YAYIN;                    // salt okunur onizleme
+let veri;
+async function api(yol, govde) {
+  const r = await fetch('/api/yayin' + yol, govde ? { method: 'POST', body: JSON.stringify(govde) } : undefined);
+  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+}
+function ciz() {
+  const { script, paket, approvals, meta, name } = veri, s = script.stats;
+  $('baslik').textContent = meta.title;
+  $('ozet').textContent = `Tahmini süre ${saat(s.dur)} · ${s.beats} plan · ${s.lines} replik · ${s.closeups} yakın plan · ${s.chars} karakter (ElevenLabs Flash API: yaklaşık ${Math.ceil(s.chars / 2)} kredi)`;
+  $('bolumler').replaceChildren(...script.chapters.map((c, i) => {
+    const d = el('details'); d.open = i === 0; d.append(el('summary', '', `${saat(c.start)}  ${c.title}`));
+    for (const b of c.beats) {
+      const row = el('div', 'plan'), sag = el('div');
+      if (b.text) sag.append(el('div', 'kim', AD[b.who]), el('div', '', b.text)); else sag.append(el('div', 'kim', `Sözsüz, ${b.pause} sn`));
+      sag.append(el('div', 'sahne', b.scene + (b.sfx ? ' · ses: ' + b.sfx : '')));
+      row.append(el('time', '', saat(b.start)), sag); d.append(row);
+    }
+    return d;
+  }));
+  for (const p of document.querySelectorAll('[data-onay]')) {
+    const k = p.dataset.onay, a = approvals[k];
+    if (SABIT) { p.replaceChildren(el('small', '', 'Bu salt okunur bir önizleme. Onayınızı sohbette yazın.')); continue; }
+    const b = el('button', '', a.onayli ? 'Onaylandı ✓' : 'Onaylıyorum'); b.disabled = a.onayli || !a.hazir;
+    b.onclick = async () => { try { veri = await api(`/${name}/onay`, { adim: k }); ciz(); } catch (e) { p.append(' ' + e.message); } };
+    p.replaceChildren(b);
+  }
+  $('turn').src = SABIT ? SABIT.gorsel : `/api/yayin/${name}/gorsel`;
+  if (approvals.video.hazir && !SABIT) { const v = el('video'); v.controls = true; v.src = `/api/yayin/${name}/video`; $('oynatici').replaceChildren(v); }
+  $('t').textContent = paket.title; $('d').textContent = paket.description; $('h').textContent = paket.hashtags.join(' '); $('e').textContent = paket.tags.join(', ');
+  $('say').textContent = `${paket.description.length} / 5000 karakter`;
+  $('uyarilar').replaceChildren(...paket.warnings.map(w => el('p', '', w)));
+  $('pl').value = meta.playlist.url; $('vd').value = meta.nextVideo.url;
+  $('yukle').disabled = !!SABIT || !Object.values(approvals).every(a => a.onayli);
+  $('kaydet').hidden = !!SABIT;
+}
+for (const b of document.querySelectorAll('[data-kopya]')) b.onclick = () => navigator.clipboard.writeText($(b.dataset.kopya).textContent).then(() => b.textContent = 'Kopyalandı', () => b.textContent = 'Metni seçip kopyalayın');
+$('kaydet').onclick = async () => { try { veri = await api(`/${veri.name}/baglanti`, { playlist: $('pl').value, video: $('vd').value }); ciz(); } catch (e) { $('durum').textContent = e.message; } };
+$('yukle').onclick = async () => { $('yukle').disabled = true; $('durum').textContent = 'Yükleniyor…'; try { const r = await api(`/${veri.name}/yukle`, {}); $('durum').textContent = `Gizli olarak yüklendi (altyazı: ${r.captions}). ${r.url}`; } catch (e) { $('durum').textContent = e.message; $('yukle').disabled = false; } };
+(async () => { try { veri = SABIT || await api('/' + (new URLSearchParams(location.search).get('h') || (await api(''))[0])); ciz(); } catch (e) { $('baslik').textContent = 'Açılamadı: ' + e.message; } })();
+</script>
+</body>
+</html>

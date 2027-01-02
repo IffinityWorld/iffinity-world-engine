@@ -23,6 +23,8 @@ import { getPiperConfig, piperBatchCommand, piperCommand } from './core/local-tt
 import { DEFAULT_LOCAL_MODEL, isLocalModelInstalled, parsePullRecord, validateArchiveListing } from './core/local-runtime.js';
 import { STORY_PROVIDERS, VOICE_PROVIDERS, VOICE_PROFILE, PROVIDER_CONNECTIONS_ENABLED, getCatalogStatus } from './providers/catalog.js';
 
+import { handleYayin } from './youtube/routes.js';
+
 const PORT = Number(process.env.PORT || 3000);
 const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(APP_DIR, 'public');
@@ -586,6 +588,7 @@ async function readBody(req) {
 const server = http.createServer(async (req, res) => {
   try {
     const pathname = new URL(req.url, `http://${req.headers.host}`).pathname;
+  if (await handleYayin(req, res, pathname)) return;
   const draftListMatch = pathname.match(/^\/api\/projects\/([^/]+)\/image-drafts$/);
   if (req.method === 'GET' && draftListMatch) {
     try {

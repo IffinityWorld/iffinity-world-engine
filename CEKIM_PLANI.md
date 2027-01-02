@@ -7,6 +7,12 @@ videoya özel sahne kodu yazılmaz. Kurallar `engine/src/plan-rules.js` içinde 
 - İngilizce, izleyiciye **"you"** diye hitap edilir. Ana karakter (Alex) izleyicinin yerindedir.
 - Cümle en çok 9 kelime. Video süresi cümleyi uzatarak değil, olay sayısını artırarak uzar (saniyede ~2 kelime).
 - Bol diyalog (repliklerin en az %15'i), sözsüz anlar (planların en az %10'u).
+- İzleyici kendini görmeli: her bölümde en az bir günlük hayat anı (alarm, kaybolan şarj aleti, son pizza dilimi, asansör,
+  yavaş Wi-Fi, "sen al" / "yok sen al") ve "bu benim" ya da "ben de öyle yapardım" dedirten bir tepki. Arada izleyiciye soru sor.
+- Büyük sayılar tanıdık bir ölçüye çevrilir (park yeri, yatak, sınıf) ve doğrulanır.
+- Her senaryoyla `youtube.json` da yazılır: başlık, 2 anahtar kelime satırı, özet, her bölüme anahtar kelimeli alt başlık,
+  kanal tanıtımı, hashtag ve etiketler. İlk videoda başka videoya yönlendirme yoktur.
+- Sıra: senaryo onayı → karakter/sahne onayı → video onayı → YouTube'a gizli yükleme. Onaysız sonraki adıma geçilmez.
 - Anlatıcı cümlelerinin en az yarısında "you/your" geçer; ana karakterden "he/Alex" diye söz edilmez.
 - Açılış sırası: güç iş başında → şaşıran tanık → sayı karşılaştırması → başlık sorusu.
 
