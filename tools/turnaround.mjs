@@ -23,9 +23,9 @@ for (let row = 0; row < 3; row++) {
   const img = new Image(); img.src = '/characters/toon/' + names[row] + '/front.png'; await img.decode();
   const k = H / VIEW_H / 400;                                     // cizim pikseli -> ekran pikseli (S=400)
   const gy = 40 + row * H + H / 2 + 1.18 * H / VIEW_H;
-  g.drawImage(img, W / 2 - img.width * k / 2, gy - 942 * k, img.width * k, img.height * k);
-  const scene = new THREE.Scene(), ch = makeChar3d(names[row]); scene.add(ch);
-  yaws.forEach((y, i) => { ch.rotation.y = -y * Math.PI / 180; r.render(scene, cam); g.drawImage(r.domElement, (i + 1) * W, 40 + row * H); });
+  g.drawImage(img, W / 2 - img.width * k / 2, gy - (names[row] === "eli" ? 992 : 942) * k, img.width * k, img.height * k);
+  const scene = new THREE.Scene(), ch = await makeChar3d(names[row]); scene.add(ch);
+  yaws.forEach((y, i) => { ch.rotation.y = -y * Math.PI / 180; ch.userData.setView?.(y); r.render(scene, cam); g.drawImage(r.domElement, (i + 1) * W, 40 + row * H); });
 }
 window.done = true;
 </script>`;
@@ -41,6 +41,6 @@ const CHROME = findChrome();
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage(); page.on('pageerror', e => console.log('HATA', e.message)); page.on('console', m => console.log(m.text()));
 await page.setViewport({ width: 1800, height: 1600 });
-await page.goto(`http://127.0.0.1:${server.address().port}/`); await page.waitForFunction('window.done', { timeout: 60000 });
+await page.goto(`http://127.0.0.1:${server.address().port}/`); await page.waitForFunction('window.done', { timeout: 240000 });
 await (await page.$('#c')).screenshot({ path: out, type: 'jpeg', quality: 92 });
 await browser.close(); server.close(); console.log(out);

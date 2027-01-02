@@ -12,6 +12,5 @@ chrome/
 .env
 app/.env
 app/data/youtube-token.json
-stories/*/onay.json
 stories/*/yuklendi.json
 stories/*/sure-onbellek.json

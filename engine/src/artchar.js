@@ -1,0 +1,135 @@
+// artchar.js — onayli cizimden 3B karakter (Alex, Eli). Sekil taklit edilmez: her parca (bas, govde, kollar,
+// bacaklar) ON cizimdeki hattindan sisirilir, derinligi YAN cizimden alinir, uzerine cizimin KENDISI giydirilir.
+// Kameraya gore on / yan / arka cizim secilir (setView). Olculer front.png pikselidir.
+import * as THREE from 'three';
+
+const S = 400, GROUND = 942, STEP = 3, OUT = 9;
+// ON ve ARKA: front.png/back.png pikselleri. YAN: body/arm/foot.png pikselleri (rig.json ile ayni yerlesim).
+const CFG = {
+  alex: {
+    cx: 205, ground: 942, neck: 347, hip: 648, legColor: '#1d1021', side: { cx: 212, hip: 625, ankle: 872, foot: [120, 852], ground: 945, neck: 362, shoulder: 425 },
+    armL: [[130, 408], [142, 445], [130, 520], [116, 600], [124, 694], [30, 694], [30, 540], [96, 436]],
+    armR: [[278, 408], [312, 430], [392, 540], [392, 694], [286, 694], [296, 600], [280, 520], [268, 440]],
+  },
+  eli: {
+    cx: 256, ground: 992, neck: 348, hip: 665, legColor: '#2c272d', side: { cx: 268, hip: 640, ankle: 915, foot: [174, 896], ground: 993, neck: 362, shoulder: 440 },
+    armL: [[168, 420], [178, 442], [162, 500], [146, 600], [141, 718], [48, 718], [48, 560], [120, 462]],
+    armR: [[346, 420], [392, 466], [462, 560], [462, 718], [368, 718], [371, 600], [355, 500], [336, 442]],
+  },
+};
+
+const load = async url => { const i = new Image(); i.src = url; await i.decode(); return i; };
+function pixels(img) {
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, img.width, img.height).data;
+}
+const inPoly = (x, y, p) => { let r = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) r = !r; return r; };
+// maskenin kenarina uzaklik (piksel), iki gecisli
+function distance(mask, W, H) {
+  const d = new Float32Array(W * H); for (let i = 0; i < d.length; i++) d[i] = mask[i] ? 1e6 : 0;
+  const relax = (x, y, dx, dy, c) => { const i = y * W + x, X = x + dx, Y = y + dy, v = (X < 0 || Y < 0 || X >= W || Y >= H ? 0 : d[Y * W + X]) + c; if (v < d[i]) d[i] = v; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { relax(x, y, -1, 0, 1); relax(x, y, 0, -1, 1); relax(x, y, -1, -1, 1.414); relax(x, y, 1, -1, 1.414); }
+  for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { relax(x, y, 1, 0, 1); relax(x, y, 0, 1, 1); relax(x, y, 1, 1, 1.414); relax(x, y, -1, 1, 1.414); }
+  return d;
+}
+const bbox = (data, W, H, y0, y1) => { let a = W, b = 0; for (let y = y0; y < y1; y++) for (let x = 0; x < W; x++) if (data[(y * W + x) * 4 + 3] > 128) { a = Math.min(a, x); b = Math.max(b, x); } return [a, b]; };
+
+const VERT = `uniform float grow; varying vec3 vN; varying vec2 vUv;
+void main() { vUv = uv; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * grow, 1.0); }`;
+// yuzeyin yan kisimlarinda cizim esnemesin diye yumusatilmis renk kullanilir
+const FRAG = `uniform sampler2D mask, art, soft; uniform float ink; varying vec3 vN; varying vec2 vUv;
+void main() {
+  float facing = abs(normalize(vN).z);
+  if (facing > 0.45 && texture2D(mask, vUv).r < 0.5) discard;
+  if (ink > 0.5) { gl_FragColor = vec4(0.031, 0.016, 0.039, 1.0); return; }
+  vec4 sharp = texture2D(art, vUv), blur = texture2D(soft, vUv);
+  vec4 c = mix(blur, sharp, smoothstep(0.04, 0.3, facing));
+  gl_FragColor = vec4(c.a > 0.25 ? c.rgb : vec3(0.031, 0.016, 0.039), 1.0);
+}`;
+
+const tex = src => { const t = new THREE.Texture(src); t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
+const softened = img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.filter = 'blur(9px)'; g.drawImage(img, 0, 0); return tex(c); };
+
+// bir cizimin maskelenen parcasini siserir. Yerel eksenler: x = cizimde saga, y = yukari, z = derinlik.
+function inflate(sheet, part, cx, ground, ox = 0, oy = 0) {
+  const { data: F, W, H } = sheet, mask = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) mask[y * W + x] = F[(y * W + x) * 4 + 3] > 128 && part.in(x + ox, y + oy) ? 1 : 0;
+  const d = distance(mask, W, H);
+  const mc = document.createElement('canvas'); mc.width = W; mc.height = H;
+  const mg = mc.getContext('2d'), md = mg.createImageData(W, H);
+  for (let i = 0; i < W * H; i++) { const v = d[i] > OUT * .6 ? 255 : 0; md.data.set([v, v, v, 255], i * 4); }
+  mg.putImageData(md, 0, 0);
+  const dist = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 0 : Math.max(0, d[y * W + x] - OUT * .6);
+  const zAt = (x, y, s) => {                                   // on ve arka yuzeyin derinligi (kesit yuvarlak)
+    const k = dist(x, y), R = Math.min(part.round, part.depth), q = Math.min(k / R, 1);
+    return (part.zc || 0) + s * Math.sqrt(q * (2 - q)) * part.depth;
+  };
+  const nx = Math.ceil(W / STEP), ny = Math.ceil(H / STEP), pos = [], uv = [], idx = [], id = [new Map(), new Map()];
+  const near = (i, j) => { for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (dist((i + a) * STEP, (j + b) * STEP) > 0) return true; return false; };
+  const vert = (i, j, s) => {
+    const key = j * nx + i, m = id[s > 0 ? 0 : 1]; if (m.has(key)) return m.get(key);
+    const x = i * STEP, y = j * STEP, edge = dist(x, y) <= 0;
+    if (edge && s < 0 && id[0].has(key)) { m.set(key, id[0].get(key)); return m.get(key); }   // kenar ortak
+    pos.push((x + ox - cx) / S, (ground - y - oy) / S, (edge ? part.zc || 0 : zAt(x, y, s)) / S); uv.push(x / W, 1 - y / H);
+    m.set(key, pos.length / 3 - 1); return m.get(key);
+  };
+  for (const s of [1, -1]) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const c = [[i, j], [i, j + 1], [i + 1, j], [i + 1, j + 1]];
+    if (!c.every(([a, b]) => near(a, b))) continue;
+    const [a, b, e, f] = c.map(([a, b]) => vert(a, b, s));
+    if (s > 0) idx.push(a, b, e, e, b, f); else idx.push(a, e, b, e, f, b);
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const maskTex = tex(mc);
+  const mat = ink => new THREE.ShaderMaterial({ uniforms: { grow: { value: ink ? OUT / S : 0 }, ink: { value: ink }, mask: { value: maskTex }, art: { value: sheet.art }, soft: { value: sheet.soft } },
+    vertexShader: VERT, fragmentShader: FRAG, side: ink ? THREE.BackSide : THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat(0)); mesh.name = part.id; mesh.add(new THREE.Mesh(geo, mat(1)));
+  return mesh;
+}
+
+export async function artChar(name) {
+  const C = CFG[name], A = C.side, base = `/characters/toon/${name}/`;
+  const names = ['front', 'back', 'body', 'arm', 'foot'];
+  const imgs = await Promise.all(names.map(v => load(base + v + '.png')));
+  const sheet = Object.fromEntries(names.map((v, i) => [v, { data: pixels(imgs[i]), W: imgs[i].width, H: imgs[i].height, art: tex(imgs[i]), soft: softened(imgs[i]) }]));
+  const root = new THREE.Group(), front = new THREE.Group(), back = new THREE.Group(), side = new THREE.Group();
+  root.add(front, back, side);
+
+  // ---- on ve arka: ayni parca sinirlari (arkada aynali)
+  const parts = [
+    { id: 'head', in: (x, y) => y <= C.neck + 6, depth: 100, round: 70 },
+    { id: 'torso', in: (x, y) => y > C.neck - 8 && y <= C.hip && !inPoly(x, y, C.armL) && !inPoly(x, y, C.armR), depth: 58, round: 46 },
+    { id: 'armL', in: (x, y) => inPoly(x, y, C.armL), depth: 34, round: 34, zc: 6 },
+    { id: 'armR', in: (x, y) => inPoly(x, y, C.armR), depth: 34, round: 34, zc: 6 },
+    { id: 'legL', in: (x, y) => y > C.hip - 14 && y <= 858 + C.ground - 942 && x < C.cx && !inPoly(x, y, C.armL), depth: 19, round: 19 },
+    { id: 'legR', in: (x, y) => y > C.hip - 14 && y <= 858 + C.ground - 942 && x >= C.cx && !inPoly(x, y, C.armR), depth: 19, round: 19 },
+    { id: 'shoeL', in: (x, y) => y > 850 + C.ground - 942 && x < C.cx, depth: 68, round: 46, zc: 14 },
+    { id: 'shoeR', in: (x, y) => y > 850 + C.ground - 942 && x >= C.cx, depth: 68, round: 46, zc: 14 },
+  ];
+  const mid = s => { let a = s.W, b = 0; for (let y = 0; y < C.neck; y++) for (let x = 0; x < s.W; x++) if (s.data[(y * s.W + x) * 4 + 3] > 128) { a = Math.min(a, x); b = Math.max(b, x); } return (a + b) / 2; };
+  const backCx = mid(sheet.back) + (C.cx - mid(sheet.front));
+  for (const p of parts) {
+    front.add(inflate(sheet.front, p, C.cx, C.ground));
+    back.add(inflate(sheet.back, { ...p, zc: -(p.zc || 0), in: (x, y) => p.in(C.cx - (x - backCx), y) }, backCx, C.ground));
+  }
+  back.rotation.y = Math.PI;
+
+  // ---- yan: cizimin yan gorunumu; derinlik ekseni karakterin genisligi olur
+  side.add(inflate(sheet.body, { id: 'head', in: (x, y) => y <= A.neck + 4, depth: 108, round: 74 }, A.cx, A.ground));
+  side.add(inflate(sheet.body, { id: 'torso', in: (x, y) => y > A.neck - 10, depth: 68, round: 48 }, A.cx, A.ground));
+  for (const s of [-1, 1]) {
+    side.add(inflate(sheet.arm, { id: 'arm' + s, in: () => true, depth: 32, round: 32, zc: s * 84 }, A.cx, A.ground));
+    side.add(inflate(sheet.foot, { id: 'shoe' + s, in: () => true, depth: 48, round: 40, zc: s * 78 }, A.cx, A.ground, A.foot[0], A.foot[1]));
+    const a = new THREE.Vector3(0, (A.ground - A.hip) / S, s * 40 / S), b = new THREE.Vector3(0, (A.ground - A.ankle) / S, s * 78 / S), dir = b.clone().sub(a);
+    for (const [r, color, order] of [[17, C.legColor, 0], [17 + OUT, '#08040a', 1]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(r / S, r / S, dir.length(), 24, 1, true), new THREE.MeshBasicMaterial({ color, side: order ? THREE.BackSide : THREE.FrontSide }));
+      leg.position.copy(a).addScaledVector(dir, .5); leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); side.add(leg);
+    }
+  }
+  side.rotation.y = -Math.PI / 2;
+
+  // yaw (derece): kamera karakteri hangi yandan goruyorsa o cizimden yapilan govde gosterilir
+  root.userData.setView = yaw => { const a = Math.abs(((yaw % 360) + 540) % 360 - 180); front.visible = a < 55; side.visible = a >= 55 && a < 125; back.visible = a >= 125; };
+  root.userData.setView(0);
+  return root;
+}
