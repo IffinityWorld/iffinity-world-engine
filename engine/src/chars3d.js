@@ -16,6 +16,17 @@ function flat(color) {
   };
   return m;
 }
+// piksel bazinda kesim (puruzsuz kenar): py-z duzlemindeki elipsin icini atar
+function notched(m, [py, z, ry, rz, zmax]) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = sh => {
+    prev(sh);
+    sh.vertexShader = 'varying vec3 vP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvP = position;');
+    sh.fragmentShader = 'varying vec3 vP;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n  if (pow((${(GROUND - py).toFixed(1)} - vP.y * ${S}.0) / ${ry.toFixed(1)}, 2.0) + pow((vP.z * ${S}.0 - ${z.toFixed(1)}) / ${rz.toFixed(1)}, 2.0) < 1.0) discard;\n  if (vP.z * ${S}.0 > ${zmax.toFixed(1)} && vP.y * ${S}.0 > ${(GROUND - 350).toFixed(1)}) discard;`);
+  };
+  m.customProgramCacheKey = () => key + 'notch';
+  return m;
+}
 // kontur: arka yuzu normal boyunca sisirilmis murekkep kabugu
 function hull(width) {
   const m = new THREE.MeshBasicMaterial({ color: '#08040a', side: THREE.BackSide });
@@ -44,7 +55,7 @@ function builder(cx, thick = 1) {
     return m;
   }
   // elipsoid (piksel merkez + yaricaplar); keep(px, py, z) false ise ucgen atilir (yuz acikligi vb.)
-  function ball(px, py, z, rx, ry, rz, color, { outline = 6, keep, deform, rotZ = 0 } = {}) {
+  function ball(px, py, z, rx, ry, rz, color, { outline = 6, keep, deform, rotZ = 0, cut } = {}) {
     const g = new THREE.SphereGeometry(1, 64, 48); const p = g.attributes.position, n = g.attributes.normal;
     const c = Math.cos(rotZ), s = Math.sin(rotZ);
     for (let i = 0; i < p.count; i++) {
@@ -62,7 +73,9 @@ function builder(cx, thick = 1) {
       }
       g.setIndex(out);
     }
-    return add(g, color, outline);
+    const mesh = add(g, color, outline);
+    if (cut) mesh.traverse(o => notched(o.material, cut));
+    return mesh;
   }
   // halka kesitli govde: rows = [py, merkezPx, yariGenislik, yariDerinlik, merkezZ]
   function loft(rows, color, { outline = 6, caps = true } = {}) {
@@ -136,27 +149,33 @@ function builder(cx, thick = 1) {
 const oval = (px, py, rx, ry, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [px + Math.cos(a) * rx, py + Math.sin(a) * ry]; });
 
 // ---------------------------------------------------------------- MAYA
-function maya() {
+function maya(profile = false) {
   const k = builder(189, 2.4), HOOD = '#57694f', HD = '#48594a', RIM = '#7f9066', SKIN = '#f8dbd2', HAIR = '#1d141f', INK = '#1a0a0d';
-  k.ball(188, 250, 42, 93, 90, 90, SKIN);
-  const face = k.front(188, 250, 42, 93, 90, 90);
+  k.ball(188, 250, -12, 93, 90, 90, SKIN);
+  const face = k.front(188, 250, -12, 93, 90, 90);
   for (const [x, y] of [[153, 270], [235, 265]]) k.decal(oval(x, y, 17, 25), face, INK, { lift: 3 });
   k.stroke([[113, 248], [171, 243]], face, INK, 9, 6); k.stroke([[208, 237], [269, 234]], face, INK, 9, 6);
   k.decal(oval(194, 319, 13, 10), face, '#b8505c', { line: 5 }); k.decal(oval(193, 290, 3.5, 4), face, '#a77f79', { lift: 3 });
+  const cut = profile ? [262, 112, 80, 92, 82] : null;   // yan bakis: kapusonun yani acilir, yuz profili icinde gorunur
   // kapuson icindeki koyu sac
-  k.ball(188, 238, -12, 132, 122, 108, HAIR, { outline: 0, keep: (px, py, z) => !(z > 30 && ((px - 188) / 92) ** 2 + ((py - 265) / 94) ** 2 < 1) && !(z > 60 && py > 270) && py < 350 });
+  k.ball(188, 238, -12, 132, 122, 108, HAIR, { outline: 0, keep: (px, py, z) => !(z > -24 && ((px - 188) / 92) ** 2 + ((py - 265) / 94) ** 2 < 1) && !(z > 30 && py > 270) && !(z > 56) && py < 350, cut });
   const T = (a, b, c, w) => k.tuft(a, b, c, w, HAIR);
-  T([200, 160, 112], [140, 180, 142], [105, 262, 104], 30);
-  T([215, 160, 114], [190, 190, 145], [160, 240, 133], 24);
-  T([228, 160, 114], [250, 190, 140], [274, 236, 114], 24);
-  T([240, 165, 100], [285, 200, 108], [292, 285, 70], 22);
+  T([200, 160, 42], [140, 180, 66], [105, 262, 40], 30);
+  T([215, 160, 44], [190, 190, 68], [160, 240, 70], 24);
+  T([228, 160, 44], [250, 190, 66], [274, 236, 46], 24);
+  T([240, 165, 46], [285, 200, 54], [292, 285, 16], 22);
   // kapuson: onu acik, ustu sivri kabuk
-  const hoodKeep = (px, py, z) => !(z > 24 && ((px - 188) / 134) ** 2 + ((py - 252) / 108) ** 2 < 1) && !(z > 72 && py < 350);
-  k.ball(188, 230, -14, 174, 156, 140, HOOD, { keep: hoodKeep, deform: (x, y, z) => { const u = Math.abs(x / 174), v = Math.abs(y / 156), q = y > 0 ? Math.hypot(u, v) / Math.pow(u ** 1.5 + v ** 1.5 || 1, 1 / 1.5) : 1; return [x * q, y * q + Math.max(0, y / 156) ** 6 * 14, z]; } });
+  const hoodKeep = (px, py, z) => !(z > 24 && ((px - 188) / 134) ** 2 + ((py - 252) / 108) ** 2 < 1) && !(z > 92 && py < 350);
+  k.ball(188, 230, -14, 174, 156, 140, HOOD, { cut, keep: hoodKeep, deform: (x, y, z) => { const u = Math.abs(x / 174), v = Math.abs(y / 156), q = y > 0 ? Math.hypot(u, v) / Math.pow(u ** 1.5 + v ** 1.5 || 1, 1 / 1.5) : 1; return [x * q, y * q + Math.max(0, y / 156) ** 6 * 14, z]; } });
   const rim = () => 82;
   const arc = (rx, ry, a0, a1) => Array.from({ length: 61 }, (_, i) => { const a = a0 + (a1 - a0) * i / 60; return [188 + Math.cos(a) * rx, 252 + Math.sin(a) * ry]; });
   k.stroke(arc(137, 113, 0, Math.PI * 2), rim, '#08040a', 13, 0);
   k.stroke(arc(146, 121, Math.PI - .35, Math.PI * 2 + .35), rim, RIM, 7, 3);
+  if (cut) for (const side of [-1, 1]) {              // acikligin murekkep kenari
+    const pts = Array.from({ length: 49 }, (_, i) => { const a = Math.PI * (.5 + i / 48), py = cut[0] - Math.sin(a) * cut[2], z = cut[1] + Math.cos(a) * cut[3], q = 1 - ((py - 230) / 156) ** 2 - ((z + 14) / 140) ** 2;
+      return k.P(188 + side * 174 * Math.sqrt(Math.max(q, .02)), py, z); }).filter(p => p.z * 400 <= 84);
+    k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 6 / 400, 8), '#08040a', 0);
+  }
   // yaka katlari
   const col = k.loft([[356, 189, 80, 66], [386, 189, 106, 84], [402, 189, 92, 78]], HD);
   k.decal([[120, 372], [189, 392], [259, 372], [189, 404]], col.z, HOOD, { lift: 4, line: 4 });
@@ -176,4 +195,11 @@ function maya() {
 }
 
 // Maya: sekillerle modellendi (onaylandi). Alex ve Eli: onayli cizimin kendisinden (artchar.js).
-export const makeChar3d = async name => name === 'maya' ? maya() : artChar(name);
+function mayaViews() {
+  const root = new THREE.Group(), plain = maya(), profile = maya(true);
+  root.add(plain, profile);
+  root.userData.setView = yaw => { const a = Math.abs(((yaw % 360) + 540) % 360 - 180); profile.visible = a >= 65 && a < 115; plain.visible = !profile.visible; };
+  root.userData.setView(0);
+  return root;
+}
+export const makeChar3d = async name => name === 'maya' ? mayaViews() : artChar(name);

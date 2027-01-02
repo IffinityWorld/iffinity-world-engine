@@ -7,12 +7,12 @@ const S = 400, GROUND = 942, STEP = 3, OUT = 9;
 // ON ve ARKA: front.png/back.png pikselleri. YAN: body/arm/foot.png pikselleri (rig.json ile ayni yerlesim).
 const CFG = {
   alex: {
-    cx: 205, ground: 942, neck: 347, hip: 648, legColor: '#1d1021', side: { cx: 212, hip: 625, ankle: 872, foot: [120, 852], ground: 945, neck: 362, shoulder: 425 },
+    cx: 205, headW: 185, ground: 942, neck: 347, hip: 648, legColor: '#1d1021', side: { cx: 212, hip: 625, ankle: 872, foot: [120, 852], ground: 945, neck: 362, shoulder: 425 },
     armL: [[130, 408], [142, 445], [130, 520], [116, 600], [124, 694], [30, 694], [30, 540], [96, 436]],
     armR: [[278, 408], [312, 430], [392, 540], [392, 694], [286, 694], [296, 600], [280, 520], [268, 440]],
   },
   eli: {
-    cx: 256, ground: 992, neck: 348, hip: 665, legColor: '#2c272d', side: { cx: 268, hip: 640, ankle: 915, foot: [174, 896], ground: 993, neck: 362, shoulder: 440 },
+    cx: 256, headW: 210, ground: 992, neck: 348, hip: 665, legColor: '#2c272d', side: { cx: 268, hip: 640, ankle: 915, foot: [174, 896], ground: 993, neck: 362, shoulder: 440 },
     armL: [[168, 420], [178, 442], [162, 500], [146, 600], [141, 718], [48, 718], [48, 560], [120, 462]],
     armR: [[346, 420], [392, 466], [462, 560], [462, 718], [368, 718], [371, 600], [355, 500], [336, 442]],
   },
@@ -87,6 +87,20 @@ function inflate(sheet, part, cx, ground, ox = 0, oy = 0) {
   return mesh;
 }
 
+// Capraz (3/4) bakis icin cizimin kendisi silindir gibi cevrilir: dis hat sabit kalir, yuz ve kiyafet ayrintilari
+// donus yonune kayar. Boylece capraz bakista da karsidan gorulen TEMIZ bir cizim olur (yana uzayan kalinlik yok).
+function turned(sheet, C, cx, k) {
+  const { data: src, W, H } = sheet, out = new ImageData(W, H), inv = [];
+  const kAt = y => { const t = Math.max(0, Math.min(1, (y - C.neck + 24) / 48)); return k * (y < C.neck + 24 ? 1 - .65 * t : .35 * Math.max(0, (C.hip - y) / (C.hip - C.neck - 24))); };
+  const back = (x, y) => { const q = kAt(y), t = (x - cx) / C.headW; return !q || Math.abs(t) >= 1 ? x : cx + C.headW * (1 - Math.sqrt(1 - 4 * q * (t - q))) / (2 * q); };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const u = Math.max(0, Math.min(W - 1.001, back(x, y))), i = Math.floor(u), f = u - i, a = (y * W + i) * 4, o = (y * W + x) * 4;
+    for (let c = 0; c < 4; c++) out.data[o + c] = src[a + c] * (1 - f) + src[a + 4 + c] * f;
+  }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0);
+  return { sheet: { data: out.data, W, H, art: tex(cv), soft: softened(cv) }, back };
+}
+
 export async function artChar(name) {
   const C = CFG[name], A = C.side, base = `/characters/toon/${name}/`;
   const names = ['front', 'back', 'body', 'arm', 'foot'];
@@ -128,8 +142,40 @@ export async function artChar(name) {
   }
   side.rotation.y = -Math.PI / 2;
 
+  // ---- capraz: dir = +1 yuz ekranda sola donuk, -1 saga; rear = arkadan capraz
+  const quarter = (dir, rear) => {
+    const g = new THREE.Group(), base = rear ? sheet.back : sheet.front, cx = rear ? backCx : C.cx;
+    const T = turned(base, C, cx, dir * (rear ? .3 : -.37)), near = rear ? -dir : dir;
+    const inPart = p => (x, y) => { const u = T.back(x, y); return p.in(rear ? C.cx - (u - backCx) : u, y); };
+    for (const p of parts) {
+      if (p.id.startsWith('shoe')) continue;
+      const screen = (p.id.endsWith('L') ? -1 : 1) * (rear ? -1 : 1), limb = /^(arm|leg)/.test(p.id);
+      const m = inflate(T.sheet, { ...p, in: inPart(p), zc: p.id.startsWith('arm') ? (screen === near ? 44 : -44) : p.zc }, cx, C.ground);
+      if (limb) m.position.x = -screen * (p.id.startsWith('arm') ? (screen === near ? 22 : 16) : 8) / S;
+      if (p.id === 'torso') m.scale.x = .86;
+      g.add(m);
+      if (p.id.startsWith('leg')) {                 // ayak yan cizimden: burnu donus yonune bakar
+        const y = 852 + C.ground - 942; let sum = 0, n = 0;
+        for (let x = 0; x < base.W; x++) if (base.data[(y * base.W + x) * 4 + 3] > 128 && inPart(p)(x, y)) { sum += x; n++; }
+        if (!n) continue;
+        const foot = inflate(sheet.foot, { id: 'foot', in: () => true, depth: 48, round: 40, zc: screen === near ? 40 : 14 }, A.cx, A.ground, A.foot[0], A.foot[1]);
+        foot.scale.x = dir; foot.position.set((sum / n - cx - screen * 6) / S, screen === near ? 0 : 10 / S, 0); g.add(foot);
+      }
+    }
+    root.add(g); return g;
+  };
+  const quarters = { f1: quarter(1, false), f_1: quarter(-1, false), b1: quarter(1, true), b_1: quarter(-1, true) };
+
   // yaw (derece): kamera karakteri hangi yandan goruyorsa o cizimden yapilan govde gosterilir
-  root.userData.setView = yaw => { const a = Math.abs(((yaw % 360) + 540) % 360 - 180); front.visible = a < 55; side.visible = a >= 55 && a < 125; back.visible = a >= 125; };
+  root.userData.setView = yaw => {
+    const n = ((yaw % 360) + 540) % 360 - 180, a = Math.abs(n), dir = n < 0 ? -1 : 1;
+    front.visible = a < 20; side.visible = a >= 65 && a < 115; back.visible = a >= 160;
+    const active = a >= 20 && a < 65 ? 'f' : a >= 115 && a < 160 ? 'b' : '';
+    for (const [key, g] of Object.entries(quarters)) {
+      g.visible = key === active + (dir < 0 ? '_1' : '1');
+      g.rotation.y = n * Math.PI / 180;            // capraz cizim her zaman kameraya bakar
+    }
+  };
   root.userData.setView(0);
   return root;
 }
