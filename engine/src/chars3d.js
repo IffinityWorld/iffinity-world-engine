@@ -2,7 +2,7 @@
 // Tum olculer onayli ON cizimlerin piksel koordinatlaridir (characters/toon/<ad>/front.png): goz, vizor, sac ucu,
 // yama, atki cizimde neredeyse modelde de oradadir. Renkler cizimlerden alinmistir. Tasarim degistirilmez.
 import * as THREE from 'three';
-import { artChar } from './artchar.js';
+import { artChar, quarterDrawing } from './artchar.js';
 
 const S = 400, GROUND = 942;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -195,10 +195,16 @@ function maya(profile = false) {
 }
 
 // Maya: sekillerle modellendi (onaylandi). Alex ve Eli: onayli cizimin kendisinden (artchar.js).
-function mayaViews() {
+async function mayaViews() {
   const root = new THREE.Group(), plain = maya(), profile = maya(true);
-  root.add(plain, profile);
-  root.userData.setView = yaw => { const a = Math.abs(((yaw % 360) + 540) % 360 - 180); profile.visible = a >= 65 && a < 115; plain.visible = !profile.visible; };
+  const [left, right] = await quarterDrawing('maya', 189, GROUND, 14);   // capraz: kullanicinin cizimi, kalin dis kontur
+  root.add(plain, profile, left, right);
+  root.userData.setView = yaw => {
+    const n = ((yaw % 360) + 540) % 360 - 180, a = Math.abs(n), quarter = a >= 20 && a < 65;
+    profile.visible = a >= 65 && a < 115; left.visible = quarter && n >= 0; right.visible = quarter && n < 0;
+    plain.visible = !profile.visible && !quarter;
+    left.rotation.y = right.rotation.y = n * Math.PI / 180;               // cizim kameraya bakar
+  };
   root.userData.setView(0);
   return root;
 }

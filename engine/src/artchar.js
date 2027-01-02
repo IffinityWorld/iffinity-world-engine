@@ -81,14 +81,14 @@ function inflate(sheet, part, cx, ground, ox = 0, oy = 0) {
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const maskTex = tex(mc);
-  const mat = ink => new THREE.ShaderMaterial({ uniforms: { grow: { value: ink ? OUT / S : 0 }, ink: { value: ink }, mask: { value: maskTex }, art: { value: sheet.art }, soft: { value: sheet.soft } },
+  const mat = ink => new THREE.ShaderMaterial({ uniforms: { grow: { value: ink ? (part.grow || OUT) / S : 0 }, ink: { value: ink }, mask: { value: maskTex }, art: { value: sheet.art }, soft: { value: sheet.soft } },
     vertexShader: VERT, fragmentShader: FRAG, side: ink ? THREE.BackSide : THREE.DoubleSide });
   const mesh = new THREE.Mesh(geo, mat(0)); mesh.name = part.id; mesh.add(new THREE.Mesh(geo, mat(1)));
   return mesh;
 }
 
 // Capraz (3/4) bakis icin cizimin kendisi silindir gibi cevrilir: dis hat sabit kalir, yuz ve kiyafet ayrintilari
-// donus yonune kayar. Boylece capraz bakista da karsidan gorulen TEMIZ bir cizim olur (yana uzayan kalinlik yok).
+// donus yonune kayar. Yalnizca ARKA capraz icin kullanilir (onden capraz kullanicinin cizimidir).
 function turned(sheet, C, cx, k) {
   const { data: src, W, H } = sheet, out = new ImageData(W, H), inv = [];
   const kAt = y => { const t = Math.max(0, Math.min(1, (y - C.neck + 24) / 48)); return k * (y < C.neck + 24 ? 1 - .65 * t : .35 * Math.max(0, (C.hip - y) / (C.hip - C.neck - 24))); };
@@ -99,6 +99,16 @@ function turned(sheet, C, cx, k) {
   }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.getContext('2d').putImageData(out, 0, 0);
   return { sheet: { data: out.data, W, H, art: tex(cv), soft: softened(cv) }, back };
+}
+
+// CAPRAZ: kullanicinin cizdigi 3/4 gorunumun kendisi (quarter.png, yuzu sola donuk; saga donus aynalanir).
+export async function quarterDrawing(name, cx, ground, grow) {
+  const img = await load(`/characters/toon/${name}/quarter.png`);
+  const sheet = { data: pixels(img), W: img.width, H: img.height, art: tex(img), soft: softened(img) };
+  return [1, -1].map(dir => {
+    const g = new THREE.Group(); g.add(inflate(sheet, { id: 'quarter', in: () => true, depth: 24, round: 24, grow }, cx, ground));
+    g.scale.x = dir; return g;
+  });
 }
 
 export async function artChar(name) {
@@ -164,7 +174,9 @@ export async function artChar(name) {
     }
     root.add(g); return g;
   };
-  const quarters = { f1: quarter(1, false), f_1: quarter(-1, false), b1: quarter(1, true), b_1: quarter(-1, true) };
+  const [left, right] = await quarterDrawing(name, C.cx, C.ground);
+  root.add(left, right);
+  const quarters = { f1: left, f_1: right, b1: quarter(1, true), b_1: quarter(-1, true) };
 
   // yaw (derece): kamera karakteri hangi yandan goruyorsa o cizimden yapilan govde gosterilir
   root.userData.setView = yaw => {
