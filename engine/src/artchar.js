@@ -2,17 +2,18 @@
 // bacaklar) ON cizimdeki hattindan sisirilir, derinligi YAN cizimden alinir, uzerine cizimin KENDISI giydirilir.
 // Kameraya gore on / yan / arka cizim secilir (setView). Olculer front.png pikselidir.
 import * as THREE from 'three';
+import { canvasArt, joint } from './yuz.js';
 
 const S = 400, GROUND = 942, STEP = 3, OUT = 9;
 // ON ve ARKA: front.png/back.png pikselleri. YAN: body/arm/foot.png pikselleri (rig.json ile ayni yerlesim).
 const CFG = {
   alex: {
-    cx: 205, headW: 185, ground: 942, neck: 347, hip: 648, legColor: '#1d1021', side: { cx: 212, hip: 625, ankle: 872, foot: [120, 852], ground: 945, neck: 362, shoulder: 425 },
+    cx: 205, headW: 185, ground: 942, neck: 347, hip: 648, legColor: '#1d1021', side: { shoulderX: 200, cx: 212, hip: 625, ankle: 872, foot: [120, 852], ground: 945, neck: 362, shoulder: 425 },
     armL: [[130, 408], [142, 445], [130, 520], [116, 600], [124, 694], [30, 694], [30, 540], [96, 436]],
     armR: [[278, 408], [312, 430], [392, 540], [392, 694], [286, 694], [296, 600], [280, 520], [268, 440]],
   },
   eli: {
-    cx: 256, headW: 210, ground: 992, neck: 348, hip: 665, legColor: '#2c272d', side: { cx: 268, hip: 640, ankle: 915, foot: [174, 896], ground: 993, neck: 362, shoulder: 440 },
+    cx: 256, headW: 210, ground: 992, neck: 348, hip: 665, legColor: '#2c272d', side: { shoulderX: 248, cx: 268, hip: 640, ankle: 915, foot: [174, 896], ground: 993, neck: 362, shoulder: 440 },
     armL: [[168, 420], [178, 442], [162, 500], [146, 600], [141, 718], [48, 718], [48, 560], [120, 462]],
     armR: [[346, 420], [392, 466], [462, 560], [462, 718], [368, 718], [371, 600], [355, 500], [336, 442]],
   },
@@ -104,11 +105,62 @@ function turned(sheet, C, cx, k) {
 // CAPRAZ: kullanicinin cizdigi 3/4 gorunumun kendisi (quarter.png, yuzu sola donuk; saga donus aynalanir).
 export async function quarterDrawing(name, cx, ground, grow) {
   const img = await load(`/characters/toon/${name}/quarter.png`);
-  const sheet = { data: pixels(img), W: img.width, H: img.height, art: tex(img), soft: softened(img) };
-  return [1, -1].map(dir => {
+  const face = canvasArt(img, name, 'quarter');
+  const sheet = { data: pixels(img), W: img.width, H: img.height, art: face.tex, soft: softened(img) };
+  const pair = [1, -1].map(dir => {
     const g = new THREE.Group(); g.add(inflate(sheet, { id: 'quarter', in: () => true, depth: 24, round: 24, grow }, cx, ground));
     g.scale.x = dir; return g;
   });
+  pair.paint = face.paint; return pair;
+}
+
+// Yan gorunus: kullanicinin yan cizimi (govde + kol + ayak), bacaklar kalcadan ayaga silindir.
+function buildSide(side, sheet, A, C, bodyParts, grow) {
+  const upper = new THREE.Group(); side.add(upper);              // govde + kollar: yururken hafif inip cikar
+  for (const part of bodyParts) upper.add(inflate(sheet.body, { ...part, grow }, A.cx, A.ground));
+  const limbs = [];
+  for (const s of [-1, 1]) {
+    const armMesh = inflate(sheet.arm, { id: 'arm' + s, in: () => true, depth: 32, round: 32, zc: s * 84, grow }, A.cx, A.ground);
+    const arm = joint(upper, armMesh, (A.shoulderX - A.cx) / S, (A.ground - A.shoulder) / S);
+    const shoe = inflate(sheet.foot, { id: 'shoe' + s, in: () => true, depth: 48, round: 40, zc: s * 78, grow }, A.cx, A.ground, A.foot[0], A.foot[1]);
+    side.add(shoe);
+    const a = new THREE.Vector3(0, (A.ground - A.hip) / S, s * 40 / S), b = new THREE.Vector3(0, (A.ground - A.ankle) / S, s * 78 / S);
+    const bones = [[17, C.legColor, 0], [17 + (grow || OUT), '#08040a', 1]].map(([r, color, order]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(r / S, r / S, 1, 24, 1, true), new THREE.MeshBasicMaterial({ color, side: order ? THREE.BackSide : THREE.FrontSide }));
+      side.add(leg); return leg;
+    });
+    // dx: ileri (+x), lift: yerden yukseklik, hipY: kalcanin inip cikmasi (dunya birimi)
+    const step = (dx, lift, hipY) => {
+      shoe.position.set(dx, lift, 0);
+      const h = a.clone(); h.y += hipY; const f = b.clone(); f.x += dx; f.y += lift;
+      const d = f.sub(h), mid = h.clone().addScaledVector(d, .5), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      for (const leg of bones) { leg.position.copy(mid); leg.quaternion.copy(q); leg.scale.y = d.length(); }
+    };
+    step(0, 0, 0); limbs.push({ s, arm, step });
+  }
+  return { upper, limbs };
+}
+function poseSide(upper, limbs, p, nearSide) {
+  const R = Math.PI / 180, walking = p.walk != null, bob = walking ? 0.018 * Math.cos(p.walk * Math.PI * 4) : 0;
+  upper.position.y = bob;
+  for (const L of limbs) {
+    const ph = walking ? (p.walk + (L.s > 0 ? .5 : 0)) % 1 : 0, ST = .6, stride = 150 / S;
+    const u = (ph - ST) / (1 - ST), dx = !walking ? 0 : ph < ST ? stride * (.5 - ph / ST) : stride * (-.5 + u * u * (3 - 2 * u));
+    L.step(dx, walking && ph >= ST ? (36 / S) * Math.sin(Math.PI * u) : 0, bob);
+    L.arm.rotation.z = (walking ? -22 * R * Math.cos(ph * Math.PI * 2) : 0) + (L.s === nearSide ? (p.reach || 0) * R : 0);
+  }
+}
+
+// Maya'nin yan gorunusu (on ve arka modeli sekillerden, yani chars3d.js'ten gelir)
+export async function mayaSide(grow) {
+  const A = { shoulderX: 160, cx: 167, hip: 625, ankle: 872, foot: [70, 846], ground: 945, shoulder: 420 }, C = { legColor: '#221d24' };
+  const [body, arm, foot] = await Promise.all(['body', 'arm', 'foot'].map(n => load(`/characters/toon/maya/${n}.png`)));
+  const sheet = {};
+  for (const [k, img] of Object.entries({ body, arm, foot })) sheet[k] = { data: pixels(img), W: img.width, H: img.height, art: tex(img), soft: softened(img) };
+  const face = canvasArt(body, 'maya', 'side'); sheet.body.art = face.tex;
+  const side = new THREE.Group(), { upper, limbs } = buildSide(side, sheet, A, C, [{ id: 'body', in: () => true, depth: 80, round: 56 }], grow);
+  side.userData.pose = p => { face.paint(p); poseSide(upper, limbs, p, 0); };
+  return side;
 }
 
 export async function artChar(name) {
@@ -116,6 +168,8 @@ export async function artChar(name) {
   const names = ['front', 'back', 'body', 'arm', 'foot'];
   const imgs = await Promise.all(names.map(v => load(base + v + '.png')));
   const sheet = Object.fromEntries(names.map((v, i) => [v, { data: pixels(imgs[i]), W: imgs[i].width, H: imgs[i].height, art: tex(imgs[i]), soft: softened(imgs[i]) }]));
+  const faces = { front: canvasArt(imgs[0], name, 'front'), body: canvasArt(imgs[2], name, 'side') };
+  sheet.front.art = faces.front.tex; sheet.body.art = faces.body.tex;
   const root = new THREE.Group(), front = new THREE.Group(), back = new THREE.Group(), side = new THREE.Group();
   root.add(front, back, side);
 
@@ -132,24 +186,20 @@ export async function artChar(name) {
   ];
   const mid = s => { let a = s.W, b = 0; for (let y = 0; y < C.neck; y++) for (let x = 0; x < s.W; x++) if (s.data[(y * s.W + x) * 4 + 3] > 128) { a = Math.min(a, x); b = Math.max(b, x); } return (a + b) / 2; };
   const backCx = mid(sheet.back) + (C.cx - mid(sheet.front));
+  const frontArm = {};
   for (const p of parts) {
-    front.add(inflate(sheet.front, p, C.cx, C.ground));
+    const fm = inflate(sheet.front, p, C.cx, C.ground);
+    const top = p.id === 'armL' ? C.armL : p.id === 'armR' ? C.armR : null;
+    if (top) { const [x, y] = [(top[0][0] + top.at(-1)[0]) / 2, (top[0][1] + top.at(-1)[1]) / 2 + 14]; frontArm[p.id] = joint(front, fm, (x - C.cx) / S, (C.ground - y) / S); }
+    else front.add(fm);
     back.add(inflate(sheet.back, { ...p, zc: -(p.zc || 0), in: (x, y) => p.in(C.cx - (x - backCx), y) }, backCx, C.ground));
   }
   back.rotation.y = Math.PI;
 
   // ---- yan: cizimin yan gorunumu; derinlik ekseni karakterin genisligi olur
-  side.add(inflate(sheet.body, { id: 'head', in: (x, y) => y <= A.neck + 4, depth: 108, round: 74 }, A.cx, A.ground));
-  side.add(inflate(sheet.body, { id: 'torso', in: (x, y) => y > A.neck - 10, depth: 68, round: 48 }, A.cx, A.ground));
-  for (const s of [-1, 1]) {
-    side.add(inflate(sheet.arm, { id: 'arm' + s, in: () => true, depth: 32, round: 32, zc: s * 84 }, A.cx, A.ground));
-    side.add(inflate(sheet.foot, { id: 'shoe' + s, in: () => true, depth: 48, round: 40, zc: s * 78 }, A.cx, A.ground, A.foot[0], A.foot[1]));
-    const a = new THREE.Vector3(0, (A.ground - A.hip) / S, s * 40 / S), b = new THREE.Vector3(0, (A.ground - A.ankle) / S, s * 78 / S), dir = b.clone().sub(a);
-    for (const [r, color, order] of [[17, C.legColor, 0], [17 + OUT, '#08040a', 1]]) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(r / S, r / S, dir.length(), 24, 1, true), new THREE.MeshBasicMaterial({ color, side: order ? THREE.BackSide : THREE.FrontSide }));
-      leg.position.copy(a).addScaledVector(dir, .5); leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()); side.add(leg);
-    }
-  }
+  const { upper, limbs } = buildSide(side, sheet, A, C, [
+    { id: 'head', in: (x, y) => y <= A.neck + 4, depth: 108, round: 74 },
+    { id: 'torso', in: (x, y) => y > A.neck - 10, depth: 68, round: 48 }]);
   side.rotation.y = -Math.PI / 2;
 
   // ---- capraz: dir = +1 yuz ekranda sola donuk, -1 saga; rear = arkadan capraz
@@ -169,12 +219,12 @@ export async function artChar(name) {
         for (let x = 0; x < base.W; x++) if (base.data[(y * base.W + x) * 4 + 3] > 128 && inPart(p)(x, y)) { sum += x; n++; }
         if (!n) continue;
         const foot = inflate(sheet.foot, { id: 'foot', in: () => true, depth: 48, round: 40, zc: screen === near ? 40 : 14 }, A.cx, A.ground, A.foot[0], A.foot[1]);
-        foot.scale.x = dir; foot.position.set((sum / n - cx - screen * 6) / S, screen === near ? 0 : 10 / S, 0); g.add(foot);
+        foot.scale.x = -dir; foot.position.set((sum / n - cx - screen * 6) / S, screen === near ? 0 : 10 / S, 0); g.add(foot);
       }
     }
     root.add(g); return g;
   };
-  const [left, right] = await quarterDrawing(name, C.cx, C.ground);
+  const pair = await quarterDrawing(name, C.cx, C.ground), [left, right] = pair;
   root.add(left, right);
   const quarters = { f1: left, f_1: right, b1: quarter(1, true), b_1: quarter(-1, true) };
 
@@ -189,5 +239,24 @@ export async function artChar(name) {
     }
   };
   root.userData.setView(0);
+
+  // p: { walk (0..1 adim dongusu | null), raiseL, raiseR (on gorunuste kol, derece), reach (yan gorunuste yakin kol ileri, derece),
+  //      blink, talk (0..1), expr }
+  let nearSide = -1, held = null;
+  root.userData.pose = (p = {}) => {
+    faces.front.paint(p); faces.body.paint(p); pair.paint(p);
+    const R = Math.PI / 180;
+    frontArm.armL.rotation.z = -(p.raiseL || 0) * R; frontArm.armR.rotation.z = (p.raiseR || 0) * R;
+    poseSide(upper, limbs, p, nearSide);
+    if (held) held.mesh.rotation.z = -held.arm.rotation.z;          // bardak dik kalir
+  };
+  // yan gorunuste kameraya yakin ele nesne ver (yaw: 90 sola, -90 saga bakis)
+  root.userData.hold = (mesh, yaw, hand) => {
+    nearSide = yaw > 0 ? -1 : 1; const L = limbs.find(l => l.s === nearSide);
+    const inner = L.arm.children[0];
+    mesh.position.set((hand[0] - A.cx) / S - L.arm.position.x, (A.ground - hand[1]) / S - L.arm.position.y, nearSide * 125 / S);
+    L.arm.add(mesh); held = { mesh, arm: L.arm, inner };
+  };
+  root.userData.pose();
   return root;
 }

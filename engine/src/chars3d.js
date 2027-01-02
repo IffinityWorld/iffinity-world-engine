@@ -2,7 +2,8 @@
 // Tum olculer onayli ON cizimlerin piksel koordinatlaridir (characters/toon/<ad>/front.png): goz, vizor, sac ucu,
 // yama, atki cizimde neredeyse modelde de oradadir. Renkler cizimlerden alinmistir. Tasarim degistirilmez.
 import * as THREE from 'three';
-import { artChar, quarterDrawing } from './artchar.js';
+import { artChar, quarterDrawing, mayaSide } from './artchar.js';
+import { EXPRESSIONS } from './expression.js';
 
 const S = 400, GROUND = 942;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -14,17 +15,6 @@ function flat(color) {
     sh.vertexShader = 'varying vec3 vN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvN = normalize(normalMatrix * normal);');
     sh.fragmentShader = 'varying vec3 vN;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', 'vec3 n = normalize(gl_FrontFacing ? vN : -vN);\ngl_FragColor.rgb *= mix(0.74, 1.0, smoothstep(-0.05, 0.05, dot(n, normalize(vec3(0.35, 0.5, 0.8)))));\n#include <dithering_fragment>');
   };
-  return m;
-}
-// piksel bazinda kesim (puruzsuz kenar): py-z duzlemindeki elipsin icini atar
-function notched(m, [py, z, ry, rz, zmax]) {
-  const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
-  m.onBeforeCompile = sh => {
-    prev(sh);
-    sh.vertexShader = 'varying vec3 vP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvP = position;');
-    sh.fragmentShader = 'varying vec3 vP;\n' + sh.fragmentShader.replace('void main() {', `void main() {\n  if (pow((${(GROUND - py).toFixed(1)} - vP.y * ${S}.0) / ${ry.toFixed(1)}, 2.0) + pow((vP.z * ${S}.0 - ${z.toFixed(1)}) / ${rz.toFixed(1)}, 2.0) < 1.0) discard;\n  if (vP.z * ${S}.0 > ${zmax.toFixed(1)} && vP.y * ${S}.0 > ${(GROUND - 350).toFixed(1)}) discard;`);
-  };
-  m.customProgramCacheKey = () => key + 'notch';
   return m;
 }
 // kontur: arka yuzu normal boyunca sisirilmis murekkep kabugu
@@ -46,16 +36,21 @@ function outer(width) {
 }
 
 function builder(cx, thick = 1) {
-  const root = new THREE.Group();
+  const root = new THREE.Group(); let host = root; const joints = {};
+  // fn icinde eklenen parcalar (px,py,z) noktasindan donen tek bir ekleme baglanir
+  const joint = (name, px, py, z, fn) => {
+    const pivot = new THREE.Group(), inner = new THREE.Group(); pivot.position.copy(P(px, py, z)); inner.position.copy(pivot.position).negate();
+    pivot.add(inner); host.add(pivot); const prev = host; host = inner; fn(); host = prev; joints[name] = pivot; return pivot;
+  };
   const P = (px, py, z = 0) => V((px - cx) / S, (GROUND - py) / S, z / S);
   function add(geo, color, outline = 6) {
-    const m = new THREE.Mesh(geo, flat(color)); root.add(m);
+    const m = new THREE.Mesh(geo, flat(color)); host.add(m);
     if (outline) m.add(new THREE.Mesh(geo, hull(outline / S)));
     if (outline && thick > 1) m.add(new THREE.Mesh(geo, outer(outline * thick / S)));
     return m;
   }
   // elipsoid (piksel merkez + yaricaplar); keep(px, py, z) false ise ucgen atilir (yuz acikligi vb.)
-  function ball(px, py, z, rx, ry, rz, color, { outline = 6, keep, deform, rotZ = 0, cut } = {}) {
+  function ball(px, py, z, rx, ry, rz, color, { outline = 6, keep, deform, rotZ = 0 } = {}) {
     const g = new THREE.SphereGeometry(1, 64, 48); const p = g.attributes.position, n = g.attributes.normal;
     const c = Math.cos(rotZ), s = Math.sin(rotZ);
     for (let i = 0; i < p.count; i++) {
@@ -73,9 +68,7 @@ function builder(cx, thick = 1) {
       }
       g.setIndex(out);
     }
-    const mesh = add(g, color, outline);
-    if (cut) mesh.traverse(o => notched(o.material, cut));
-    return mesh;
+    return add(g, color, outline);
   }
   // halka kesitli govde: rows = [py, merkezPx, yariGenislik, yariDerinlik, merkezZ]
   function loft(rows, color, { outline = 6, caps = true } = {}) {
@@ -143,22 +136,21 @@ function builder(cx, thick = 1) {
   const shoe = (px, w, color) => {
     ball(px, 912, 14, w, 72, 92, color, { deform: (x, y, z) => [x, y < -30 ? -30 : y, z] });
   };
-  return { root, P, add, ball, loft, front, decal, stroke, tuft, limb, shoe };
+  return { root, joint, joints, P, add, ball, loft, front, decal, stroke, tuft, limb, shoe };
 }
 
 const oval = (px, py, rx, ry, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [px + Math.cos(a) * rx, py + Math.sin(a) * ry]; });
 
 // ---------------------------------------------------------------- MAYA
-function maya(profile = false) {
+function maya(closed = false) {
   const k = builder(189, 2.4), HOOD = '#57694f', HD = '#48594a', RIM = '#7f9066', SKIN = '#f8dbd2', HAIR = '#1d141f', INK = '#1a0a0d';
   k.ball(188, 250, -12, 93, 90, 90, SKIN);
   const face = k.front(188, 250, -12, 93, 90, 90);
-  for (const [x, y] of [[153, 270], [235, 265]]) k.decal(oval(x, y, 17, 25), face, INK, { lift: 3 });
-  k.stroke([[113, 248], [171, 243]], face, INK, 9, 6); k.stroke([[208, 237], [269, 234]], face, INK, 9, 6);
-  k.decal(oval(194, 319, 13, 10), face, '#b8505c', { line: 5 }); k.decal(oval(193, 290, 3.5, 4), face, '#a77f79', { lift: 3 });
-  const cut = profile ? [262, 112, 80, 92, 82] : null;   // yan bakis: kapusonun yani acilir, yuz profili icinde gorunur
+  [[153, 270], [235, 265]].forEach(([x, y], i) => k.joint('eye' + i, x, y, face(x, y), () => k.decal(oval(x, y, 17, 25), face, INK, { lift: 3 })));
+  k.joint('brow0', 142, 246, face(142, 246), () => k.stroke([[113, 248], [171, 243]], face, INK, 9, 6)); k.joint('brow1', 238, 235, face(238, 235), () => k.stroke([[208, 237], [269, 234]], face, INK, 9, 6));
+  k.joint('mouth', 194, 319, face(194, 319), () => k.decal(oval(194, 319, 13, 10), face, '#b8505c', { line: 5 })); k.decal(oval(193, 290, 3.5, 4), face, '#a77f79', { lift: 3 });
   // kapuson icindeki koyu sac
-  k.ball(188, 238, -12, 132, 122, 108, HAIR, { outline: 0, keep: (px, py, z) => !(z > -24 && ((px - 188) / 92) ** 2 + ((py - 265) / 94) ** 2 < 1) && !(z > 30 && py > 270) && !(z > 56) && py < 350, cut });
+  k.ball(188, 238, -12, 132, 122, 108, HAIR, { outline: 0, keep: (px, py, z) => !(z > -24 && ((px - 188) / 92) ** 2 + ((py - 265) / 94) ** 2 < 1) && !(z > 30 && py > 270) && !(z > 56) && py < 350 });
   const T = (a, b, c, w) => k.tuft(a, b, c, w, HAIR);
   T([200, 160, 42], [140, 180, 66], [105, 262, 40], 30);
   T([215, 160, 44], [190, 190, 68], [160, 240, 70], 24);
@@ -166,16 +158,13 @@ function maya(profile = false) {
   T([240, 165, 46], [285, 200, 54], [292, 285, 16], 22);
   // kapuson: onu acik, ustu sivri kabuk
   const hoodKeep = (px, py, z) => !(z > 24 && ((px - 188) / 134) ** 2 + ((py - 252) / 108) ** 2 < 1) && !(z > 92 && py < 350);
-  k.ball(188, 230, -14, 174, 156, 140, HOOD, { cut, keep: hoodKeep, deform: (x, y, z) => { const u = Math.abs(x / 174), v = Math.abs(y / 156), q = y > 0 ? Math.hypot(u, v) / Math.pow(u ** 1.5 + v ** 1.5 || 1, 1 / 1.5) : 1; return [x * q, y * q + Math.max(0, y / 156) ** 6 * 14, z]; } });
+  k.ball(188, 230, -14, 174, 156, 140, HOOD, { keep: closed ? undefined : hoodKeep, deform: (x, y, z) => { const u = Math.abs(x / 174), v = Math.abs(y / 156), q = y > 0 ? Math.hypot(u, v) / Math.pow(u ** 1.5 + v ** 1.5 || 1, 1 / 1.5) : 1; return [x * q, y * q + Math.max(0, y / 156) ** 6 * 14, z]; } });
   const rim = () => 82;
   const arc = (rx, ry, a0, a1) => Array.from({ length: 61 }, (_, i) => { const a = a0 + (a1 - a0) * i / 60; return [188 + Math.cos(a) * rx, 252 + Math.sin(a) * ry]; });
-  k.stroke(arc(137, 113, 0, Math.PI * 2), rim, '#08040a', 13, 0);
-  k.stroke(arc(146, 121, Math.PI - .35, Math.PI * 2 + .35), rim, RIM, 7, 3);
-  if (cut) for (const side of [-1, 1]) {              // acikligin murekkep kenari
-    const pts = Array.from({ length: 49 }, (_, i) => { const a = Math.PI * (.5 + i / 48), py = cut[0] - Math.sin(a) * cut[2], z = cut[1] + Math.cos(a) * cut[3], q = 1 - ((py - 230) / 156) ** 2 - ((z + 14) / 140) ** 2;
-      return k.P(188 + side * 174 * Math.sqrt(Math.max(q, .02)), py, z); }).filter(p => p.z * 400 <= 84);
-    k.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, 6 / 400, 8), '#08040a', 0);
-  }
+  k.joint('rim', 189, 250, 0, () => {                 // kapuson agzi: yalnizca onden gorulur
+    k.stroke(arc(137, 113, 0, Math.PI * 2), rim, '#08040a', 13, 0);
+    k.stroke(arc(146, 121, Math.PI - .35, Math.PI * 2 + .35), rim, RIM, 7, 3);
+  });
   // yaka katlari
   const col = k.loft([[356, 189, 80, 66], [386, 189, 106, 84], [402, 189, 92, 78]], HD);
   k.decal([[120, 372], [189, 392], [259, 372], [189, 404]], col.z, HOOD, { lift: 4, line: 4 });
@@ -184,28 +173,54 @@ function maya(profile = false) {
   k.loft([[598, 189, 89, 74], [632, 189, 86, 72]], HD);
   for (const [x0, x1] of [[163, 156], [217, 224]]) { k.stroke([[x0, 394], [x1, 486]], body.z, '#08040a', 19, 8); k.stroke([[x0, 396], [x1, 482]], body.z, '#29222e', 9, 16); }
   for (const s of [-1, 1]) {
-    k.limb([189 + s * 70, 428, 0], [189 + s * 126, 558, 4], 23, 33, HOOD);
-    k.limb([189 + s * 125, 552, 4], [189 + s * 134, 584, 5], 34, 35, '#2c2a30');
-    k.ball(189 + s * 132, 636, 8, 39, 41, 39, '#231a27');
-    k.limb([189 + s * 132, 580, 5], [189 + s * 132, 610, 8], 17, 17, '#231a27');
-    k.limb([189 + s * 36, 628, 0], [189 + s * 62, 870, 0], 18, 18, '#231a27');
-    k.shoe(189 + s * 100, 69, '#2a2230');
+    k.joint('arm' + s, 189 + s * 70, 428, 0, () => {
+      k.limb([189 + s * 70, 428, 0], [189 + s * 126, 558, 4], 23, 33, HOOD);
+      k.limb([189 + s * 125, 552, 4], [189 + s * 134, 584, 5], 34, 35, '#2c2a30');
+      k.ball(189 + s * 132, 636, 8, 39, 41, 39, '#231a27');
+      k.limb([189 + s * 132, 580, 5], [189 + s * 132, 610, 8], 17, 17, '#231a27');
+    });
+    k.joint('leg' + s, 189 + s * 36, 628, 0, () => {
+      k.limb([189 + s * 36, 628, 0], [189 + s * 62, 870, 0], 18, 18, '#231a27');
+      k.shoe(189 + s * 100, 69, '#2a2230');
+    });
   }
+  k.root.userData.joints = k.joints;
   return k.root;
 }
 
 // Maya: sekillerle modellendi (onaylandi). Alex ve Eli: onayli cizimin kendisinden (artchar.js).
 async function mayaViews() {
-  const root = new THREE.Group(), plain = maya(), profile = maya(true);
-  const [left, right] = await quarterDrawing('maya', 189, GROUND, 14);   // capraz: kullanicinin cizimi, kalin dis kontur
-  root.add(plain, profile, left, right);
+  const root = new THREE.Group(), plain = maya(), rear = maya(true), profile = await mayaSide(14);
+  profile.rotation.y = -Math.PI / 2;
+  const drawing = await quarterDrawing('maya', 189, GROUND, 14), [left, right] = drawing, quarterPaint = drawing.paint;   // capraz: kullanicinin cizimi, kalin dis kontur
+  root.add(plain, rear, profile, left, right);
   root.userData.setView = yaw => {
     const n = ((yaw % 360) + 540) % 360 - 180, a = Math.abs(n), quarter = a >= 20 && a < 65;
     profile.visible = a >= 65 && a < 115; left.visible = quarter && n >= 0; right.visible = quarter && n < 0;
-    plain.visible = !profile.visible && !quarter;
+    plain.visible = a < 20; rear.visible = a >= 115;
+    rear.userData.joints.rim.visible = false;
     left.rotation.y = right.rotation.y = n * Math.PI / 180;               // cizim kameraya bakar
   };
   root.userData.setView(0);
+  root.userData.pose = (p = {}) => {
+    quarterPaint(p);
+    const R = Math.PI / 180, e = p.expr ? (typeof p.expr === 'string' ? EXPRESSIONS[p.expr] : p.expr) : EXPRESSIONS.neutral;
+    profile.userData.pose(p);
+    for (const m of [plain, rear]) {
+      const J = m.userData.joints, walking = p.walk != null;
+      for (const s of [-1, 1]) {
+        const ph = walking ? (p.walk + (s > 0 ? .5 : 0)) % 1 : 0, sw = walking ? Math.sin(ph * Math.PI * 2) : 0;
+        J['leg' + s].rotation.x = 24 * R * sw;
+        J['arm' + s].rotation.x = -20 * R * sw; J['arm' + s].rotation.z = s * ((s < 0 ? p.raiseL : p.raiseR) || 0) * R;
+      }
+      for (const i of [0, 1]) {
+        J['eye' + i].scale.y = Math.max(.1, e.h * (1 - (p.blink || 0))); J['eye' + i].scale.x = e.w;
+        J['brow' + i].position.y = J['brow' + i].userData.y0 ??= J['brow' + i].position.y;
+        J['brow' + i].position.y = J['brow' + i].userData.y0 + e.lift * .8 / S; J['brow' + i].rotation.z = (i ? 1 : -1) * e.tilt;
+      }
+      J.mouth.scale.set(1 + (e.mw - 10) / 20, Math.max(.25, (p.talk ? .35 + p.talk : e.mo / 6)), 1);
+    }
+  };
   return root;
 }
 export const makeChar3d = async name => name === 'maya' ? mayaViews() : artChar(name);
